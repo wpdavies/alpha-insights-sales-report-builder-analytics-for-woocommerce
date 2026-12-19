@@ -17,7 +17,7 @@
 <li>Action Scheduler (included with WooCommerce) for daily and bulk sync</li>
 </ul>
 <h3>Settings</h3>
-<p>Go to <strong>Alpha Insights → Settings</strong> and open the <strong>Integrations</strong> tab. Find the <strong>ShipStation</strong> section.</p>
+<p>Go to <strong>Alpha Insights → Settings → Integrations</strong> and click the <strong>ShipStation</strong> card.</p>
 <h4>Enable Integration</h4>
 <p>Turn on ShipStation sync. The integration only runs when this is checked and an API key is set.</p>
 <h4>API Key</h4>
@@ -28,10 +28,11 @@
 <p>When enabled, each sync also creates a record-keeping expense in the expenses list. Record-keeping expenses are documentation only and are excluded from P&amp;L. Profit still uses order meta (<code>_wpd_ai_shipstation_shipping_cost</code> / <code>_wpd_ai_total_shipping_cost</code>).</p>
 <h4>ShipStation Sync Data section</h4>
 <ul>
-<li><strong>Next Scheduled Sync</strong> – When the next daily sync will run. The daily schedule fetches completed labels for the past 7 days.</li>
+<li><strong>Next Scheduled Sync</strong> – When the next daily sync will run. Each day it fetches completed labels from the past 7 days, then backfills recent orders still missing a cost (see <a href="#backfill">Backfilling missing costs</a>).</li>
 <li><strong>Sync stats</strong> – Number of orders with synced shipping cost and number of expenses created from ShipStation syncs.</li>
-<li><strong>Bulk Sync</strong> – Button to run a full sync of all completed labels. Only shown when the integration is enabled. Runs in the background; if rate limited, pages are rescheduled automatically.</li>
-<li><strong>Delete sync data</strong> – Removes all ShipStation data: shipping cost meta from orders and all expenses with reference starting with <strong>ShipStation - </strong>. Use with care.</li>
+<li><strong>Run bulk sync</strong> – Writes matching label costs onto all your orders, working through your ShipStation labels a week at a time in the background. It doesn't wipe existing costs first. While it runs, the section shows <strong>Bulk Sync Running</strong> and a <strong>Cancel bulk sync</strong> button. The page in progress finishes, then the sync stops; costs already written are kept.</li>
+<li><strong>Backfill missing orders</strong> – Lists processing and completed orders with no ShipStation cost and no saved shipping cost, and looks each one up in ShipStation by order number. See <a href="#backfill">Backfilling missing costs</a>.</li>
+<li><strong>Delete sync data</strong> – Removes ShipStation shipping cost meta from orders and all expenses with a reference starting with <strong>ShipStation - </strong>. It runs in small batches; if it stops early, click it again until nothing remains. Do this before a bulk sync if you want a clean rewrite. You can't delete while a bulk sync is running.</li>
 </ul>
 <h3>How to set up</h3>
 <ol>
@@ -40,7 +41,7 @@
 <li>Check <strong>Enable ShipStation integration</strong>.</li>
 <li>Enter the API key.</li>
 <li>Optionally enable <strong>Enable ShipStation logging</strong> for debugging.</li>
-<li>Click <strong>Save changes</strong>. The daily sync is scheduled on the next run of Alpha Insights’ event scheduler. Use <strong>Run bulk sync</strong> if you want to backfill past labels.</li>
+<li>Click <strong>Save changes</strong>. The daily sync is scheduled on the next run of Alpha Insights’ event scheduler. Use <strong>Run bulk sync</strong> if you want to add costs to past orders.</li>
 </ol>
 <h3>How the sync works</h3>
 <h4>Which cost is saved</h4>
@@ -59,16 +60,30 @@
 </ul>
 <h4>Bulk sync</h4>
 <ul>
-<li>Triggered by the <strong>Run bulk sync</strong> button. Schedules page 1; each page run schedules the next page until all pages are processed.</li>
-<li>Fetches all completed labels (no date filter), 500 per page. If the API returns 429 (rate limit), the same page is rescheduled in 90 seconds.</li>
-<li>Same matching and processing as daily sync: order number → order, then save cost and expense.</li>
+<li>Triggered by the <strong>Run bulk sync</strong> button. Only one bulk sync can run at a time.</li>
+<li>Walks all completed labels in week-long date windows, so very large accounts don't fail on deep pages. If the API fails or rate limits (429), it waits and resumes from the same window.</li>
+<li>Same matching and processing as the daily sync. Existing costs are updated where a matching label is found, not wiped first.</li>
+<li>Orders with several labels (multi-box shipments) store each label's cost separately and sum them, so later labels aren't dropped.</li>
 </ul>
+
+<h3 id="backfill">Backfilling missing costs</h3>
+<p>Some orders get their label after the daily 7-day window, or ShipStation can't match them straight away. Alpha Insights fills these gaps three ways:</p>
+<ul>
+<li><strong>Daily backfill</strong> – After the daily sync, about 75 recent orders still missing a cost are looked up in ShipStation by order number. Each order is retried daily for 7 days. A second pass picks up extra labels on multi-box orders.</li>
+<li><strong>Historical backfill</strong> – Runs automatically after the daily backfill. It starts at your oldest order with no ShipStation cost and works forward to the newest, one batch at a time.</li>
+<li><strong>Backfill missing orders</strong> (manual) – Click this in the Sync Data section to see every processing or completed order where both the ShipStation cost and the saved shipping cost are missing or $0, including orders the daily backfill has stopped retrying. Choose <strong>Orders per request</strong> and click <strong>Start backfill</strong>. Each order is searched in ShipStation, and when a label is found its total is saved to both cost fields. The <strong>Backfill log</strong> shows each result. You can <strong>Stop</strong> at any time and <strong>Continue backfill</strong> later; if ShipStation asks it to slow down, it waits and continues by itself.</li>
+</ul>
+
+<h3>ShipStation box on the order screen</h3>
+<p>Each order's edit screen has a <strong>ShipStation</strong> box in the sidebar. It shows the labels captured for the order with their costs, and when it was last synced. If no cost has been found yet, it shows how many automatic retries have been made. Click <strong>Resync from ShipStation</strong> to look the order up again straight away, for example after you buy a late label or once automatic retries have stopped.</p>
+
 <h3>Order matching</h3>
 <p>ShipStation uses <strong>order number</strong>, not internal WooCommerce order ID. From each label (and its linked shipment when available) Alpha Insights collects non-empty values from <code>external_order_id</code>, <code>external_shipment_id</code>, and <code>shipment_number</code>. Different store integrations populate different fields; the first value that matches a WooCommerce order is used. Then it finds the WooCommerce order by:</p>
 <ul>
 <li>If the order number is numeric, trying <code>wc_get_order( order_number )</code> and confirming the order’s <code>get_order_number()</code> matches.</li>
 <li>Otherwise searching for an order with <code>_order_number</code> meta equal to the ShipStation order number (supports custom order number plugins).</li>
 </ul>
+<p>Values that look like marketplace identifiers (such as Amazon or eBay order IDs) are skipped, and the matched order's number is always checked, so a label can't land on the wrong order.</p>
 <h3>Order meta and expenses</h3>
 <p>When a label is processed successfully:</p>
 <ul>

@@ -1,0 +1,53 @@
+<h2>Filter: wpd_ai_mcp_capability</h2>
+
+<p>Change the capability a user needs to read Alpha Insights data through the AI agent abilities, REST endpoints and MCP servers.</p>
+
+<h3>Description</h3>
+
+<p>By default only users with <code>manage_woocommerce</code> (administrators and shop managers) can use the Alpha Insights abilities, the same as the reporting REST API. The user must also be on the <strong>Allowed users</strong> list of the AI Agents (MCP) integration. This filter changes the capability check; it also changes which users appear in that list.</p>
+
+<h4>Location</h4>
+
+<p><strong>File:</strong> <code>includes/mcp/WPDAI_MCP.php</code></p>
+<p><strong>Method:</strong> <code>WPDAI_MCP::get_required_capability()</code></p>
+<p><strong>Since:</strong> 5.18.0</p>
+
+<h3>Parameters</h3>
+
+<table>
+    <tr>
+        <th>Parameter</th>
+        <th>Type</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td>$capability</td>
+        <td>string</td>
+        <td>The capability to check. Default <code>manage_woocommerce</code>.</td>
+    </tr>
+</table>
+
+<h3>Return</h3>
+
+<p><strong>string</strong>: the capability users need.</p>
+
+<h3>Example</h3>
+
+<pre><code>add_filter( 'wpd_ai_mcp_capability', function( $capability ) {
+    // Only administrators may connect AI agents.
+    return 'manage_options';
+} );</code></pre>
+
+<h3>Notes</h3>
+
+<ul>
+<li>Choose a capability your intended users have, or nobody will be listed under Allowed users.</li>
+<li>An agent can read everything Alpha Insights reports, including profit and customer details. Don't lower this to a capability that untrusted users have.</li>
+</ul>
+
+<h3>Related</h3>
+
+<ul>
+<li><a href="/documentation/alpha-insights/developers/ai-agents-api/01-abilities-rest-and-mcp-reference.html">Abilities, REST and MCP Reference</a></li>
+<li><a href="/documentation/alpha-insights/integrations/ai-agents-mcp/01-setting-up-ai-agents.html">Setting Up AI Agents</a></li>
+</ul>

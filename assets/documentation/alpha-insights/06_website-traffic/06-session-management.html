@@ -754,15 +754,20 @@ add_filter('wpd_session_timeout_seconds', function($timeout) {
   return 60 * 60; // 60 minutes
 });
 
-// Modify session data before storage
-add_filter('wpd_session_data_before_storage', function($session_data) {
-  // Custom modifications
-  return $session_data;
+// Attribution window, in seconds
+add_filter('wpd_attribution_timeout_seconds', function($seconds) {
+  return 30 * DAY_IN_SECONDS;
 });
 
-// Action after session created/updated
-add_action('wpd_session_updated', function($session_data) {
-  // Custom logic
+// How often an open page sends a heartbeat to keep the session alive, in seconds
+add_filter('wpd_ai_session_heartbeat_seconds', function($seconds) {
+  return 30;
+});
+
+// Modify an event row (it carries the session_id) before it is saved
+add_filter('wpd_ai_event_data_before_insertion', function($data) {
+  // Custom modifications
+  return $data;
 });</code></pre>
 
 <h3>Best Practices</h3>

@@ -82,7 +82,7 @@
     <li><code>_wpd_ai_product_cost</code> on the product or variation (Alpha Insights product cost field)</li>
     <li>Default cost resolution via <code>wpdai_get_default_cost_price_by_product_id()</code> (see next section)</li>
     <li>Bundle parent products (WPC Bundles / WooCommerce Product Bundles) — cost set to <code>0</code>; child items carry cost</li>
-    <li><a href="/documentation/alpha-insights/developers/filters/32-wpd_ai_cost_price_per_unit.html">wpd_ai_cost_price_per_unit</a> — final override filter on the resolved value</li>
+    <li><a href="/documentation/alpha-insights/developers/filters/01-wpd_ai_cost_price_per_unit.html">wpd_ai_cost_price_per_unit</a> — final override filter on the resolved value</li>
 </ol>
 
 <h4>Default product cost (<code>wpdai_get_default_cost_price_by_product_id()</code>) — where this filter runs</h4>
@@ -180,7 +180,7 @@ function wpd_ai_custom_only_cost_meta_keys( $meta_keys ) {
 <h3>Related filters</h3>
 
 <ul>
-    <li><a href="/documentation/alpha-insights/developers/filters/32-wpd_ai_cost_price_per_unit.html">wpd_ai_cost_price_per_unit</a> – Final per-unit cost override at the product level</li>
+    <li><a href="/documentation/alpha-insights/developers/filters/01-wpd_ai_cost_price_per_unit.html">wpd_ai_cost_price_per_unit</a> – Final per-unit cost override at the product level</li>
     <li><a href="/documentation/alpha-insights/developers/filters/60-_wpd_ai_line_item_cost_per_unit_meta_keys.html">_wpd_ai_line_item_cost_per_unit_meta_keys</a> – Line item meta keys for per-unit COGS on orders</li>
     <li><a href="/documentation/alpha-insights/developers/filters/61-_wpd_ai_override_total_product_cost.html">_wpd_ai_override_total_product_cost</a> – Override total order product COGS</li>
     <li><a href="/documentation/alpha-insights/developers/filters/02-wpd_ai_calculate_cost_profit_by_order.html">wpd_ai_calculate_cost_profit_by_order</a> – Full profit calculation</li>

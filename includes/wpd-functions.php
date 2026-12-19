@@ -221,6 +221,15 @@ function wpdai_setup_notice_hook() {
  * 	@return array|bool Wil return an associative array for of the calculation values saved for this order or false on failure
  *
  */
+if ( ! defined( 'WPD_AI_ORDER_CALCULATION_REQUEST_CACHE_SIZE' ) ) {
+	/**
+	 * Most order calculations wpdai_calculate_cost_profit_by_order() keeps in memory per request.
+	 *
+	 * @since 5.17.0
+	 */
+	define( 'WPD_AI_ORDER_CALCULATION_REQUEST_CACHE_SIZE', 200 );
+}
+
 function wpdai_calculate_cost_profit_by_order( $order_id_or_object = null, $update_values = false, $ignore_refunds = false ) {
 
 	static $request_cache = array();
@@ -234,7 +243,8 @@ function wpdai_calculate_cost_profit_by_order( $order_id_or_object = null, $upda
 
 	$cache_key = $order_id . ':' . ( $update_values ? '1' : '0' ) . ':' . ( $ignore_refunds ? '1' : '0' );
 
-	if ( $order_id > 0 && ! $update_values && isset( $request_cache[ $cache_key ] ) ) {
+	// A no-refund calculation is never saved, so it is safe to reuse within the request even when forced.
+	if ( $order_id > 0 && ( ! $update_values || $ignore_refunds ) && isset( $request_cache[ $cache_key ] ) ) {
 		return $request_cache[ $cache_key ];
 	}
 
@@ -242,9 +252,15 @@ function wpdai_calculate_cost_profit_by_order( $order_id_or_object = null, $upda
 	$result           = $order_calculator->get_results();
 
 	if ( $order_id > 0 && false !== $result ) {
-		$request_cache[ $cache_key ] = $result;
-		if ( $update_values && ! $ignore_refunds ) {
-			$request_cache[ $order_id . ':0:0' ] = $result;
+		// A forced recalculation is read back under the normal key; its own key is never looked up.
+		$store_key = ( $update_values && ! $ignore_refunds ) ? $order_id . ':0:0' : $cache_key;
+		unset( $request_cache[ $store_key ] ); // Re-adding moves it to the newest position
+		$request_cache[ $store_key ] = $result;
+
+		// Keep only the most recent calculations. Reports load thousands of orders in batches and
+		// release each batch; an unbounded copy here kept every order in memory (~20 KB each).
+		while ( count( $request_cache ) > WPD_AI_ORDER_CALCULATION_REQUEST_CACHE_SIZE ) {
+			unset( $request_cache[ array_key_first( $request_cache ) ] );
 		}
 	}
 

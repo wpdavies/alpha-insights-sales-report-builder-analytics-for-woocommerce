@@ -13,7 +13,21 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * 
+ * Keep order calculations and custom product cost options in memory for the current request only.
+ *
+ * Order calculations are stored in their own table, and changing cost settings rebuilds them by
+ * emptying that table. In a persistent object cache (Redis, Memcached) these entries outlived the
+ * table, so reports kept the old figures, such as a custom cost that had been deleted, and the
+ * background rebuild never replaced them.
+ *
+ * @since 5.17.1
+ */
+if ( function_exists( 'wp_cache_add_non_persistent_groups' ) ) {
+	wp_cache_add_non_persistent_groups( array( '_wpd_ai_order_cache', '_wpd_ai_custom_product_costs' ) );
+}
+
+/**
+ *
  * 	Deletes all stored caches
  * 
  **/

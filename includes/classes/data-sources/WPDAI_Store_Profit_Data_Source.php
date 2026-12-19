@@ -43,7 +43,8 @@ class WPDAI_Store_Profit_Data_Source extends WPDAI_Custom_Data_Source_Base {
 	 */
 	public function fetch_data( WPDAI_Data_Warehouse $data_warehouse ) {
 
-		$deps = $data_warehouse->fetch_data( array( 'orders', 'expenses', 'refunds' ) );
+		// Expenses first: it is small, so it completes even when a large order range uses up memory.
+		$deps = $data_warehouse->fetch_data( array( 'expenses', 'orders', 'refunds' ) );
 		$orders_data  = isset( $deps['orders'] ) ? $deps['orders'] : $data_warehouse->get_data( 'orders' );
 		$expense_data  = isset( $deps['expenses'] ) ? $deps['expenses'] : $data_warehouse->get_data( 'expenses' );
 		$refunds_totals = isset( $deps['refunds']['totals'] ) ? $deps['refunds']['totals'] : $data_warehouse->get_data( 'refunds', 'totals' );
@@ -66,6 +67,7 @@ class WPDAI_Store_Profit_Data_Source extends WPDAI_Custom_Data_Source_Base {
 				'payment_gateway_costs' => 0,
 				'custom_order_cost_data' => array(),
 				'total_cost_of_sales' => 0,
+				'refund_cost_adjustments' => 0, // Part of total_cost_of_sales, from refunds dated in the range
 				'gross_profit' => 0,
 				'gross_profit_percentage' => 0.00,
 				'operating_expense_breakdown' => array(),
@@ -103,8 +105,12 @@ class WPDAI_Store_Profit_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
 		$custom_order_cost_array = array();
 		if ( ! empty( $orders_data['categorized_data']['custom_order_cost_data'] ) && is_array( $orders_data['categorized_data']['custom_order_cost_data'] ) ) {
+			// Labels that clean to the same text (e.g. "packaging" and "Packaging") are summed, not overwritten,
+			// so the lines still add up to total cost of sales.
 			foreach ( $orders_data['categorized_data']['custom_order_cost_data'] as $custom_order_cost_slug => $custom_order_cost ) {
-				$custom_order_cost_array[ wpdai_clean_string( $custom_order_cost_slug ) ] = $custom_order_cost;
+				$custom_order_cost_label = wpdai_clean_string( $custom_order_cost_slug );
+				if ( ! isset( $custom_order_cost_array[ $custom_order_cost_label ] ) ) $custom_order_cost_array[ $custom_order_cost_label ] = 0;
+				$custom_order_cost_array[ $custom_order_cost_label ] += (float) $custom_order_cost;
 			}
 		}
 
@@ -117,6 +123,7 @@ class WPDAI_Store_Profit_Data_Source extends WPDAI_Custom_Data_Source_Base {
 		$categorized_data['profit_loss_statement_data']['payment_gateway_costs']                         = isset( $orders_data['totals']['total_payment_gateway_costs'] ) ? $orders_data['totals']['total_payment_gateway_costs'] : 0;
 		$categorized_data['profit_loss_statement_data']['custom_order_cost_data']                      = $custom_order_cost_array;
 		$categorized_data['profit_loss_statement_data']['total_cost_of_sales']                          = isset( $orders_data['totals']['total_order_cost'] ) ? $orders_data['totals']['total_order_cost'] : 0;
+		$categorized_data['profit_loss_statement_data']['refund_cost_adjustments']                      = isset( $orders_data['totals']['total_refund_cost_adjustment'] ) ? $orders_data['totals']['total_refund_cost_adjustment'] : 0;
 		$categorized_data['profit_loss_statement_data']['gross_profit']                                  = isset( $orders_data['totals']['total_order_profit'] ) ? $orders_data['totals']['total_order_profit'] : 0;
 		$categorized_data['profit_loss_statement_data']['gross_profit_percentage']                      = isset( $orders_data['totals']['average_order_margin'] ) ? $orders_data['totals']['average_order_margin'] : 0.00;
 		$categorized_data['profit_loss_statement_data']['operating_expense_breakdown']                  = $parent_expense_array;

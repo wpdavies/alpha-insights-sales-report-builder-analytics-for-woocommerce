@@ -413,6 +413,11 @@ class WPDAI_Database_Interactor {
 
         global $wpdb;
 
+        // Re-verify recurring Action Scheduler tasks after a database upgrade
+        if ( function_exists( 'wpdai_reset_schedule_verification' ) ) {
+            wpdai_reset_schedule_verification();
+        }
+
         // Tables
         $events_table               = $this->events_table;
         $session_data_table         = $this->session_data_table;
@@ -1117,6 +1122,9 @@ class WPDAI_Database_Interactor {
         } else {
             wpdai_write_log( 'Experiment tables verified.', 'db_upgrade' );
         }
+
+        // Drop the stored table-exists flag so the next check sees the result of this run
+        delete_option( 'wpd_ai_experiments_table_version' );
     }
 
     /**

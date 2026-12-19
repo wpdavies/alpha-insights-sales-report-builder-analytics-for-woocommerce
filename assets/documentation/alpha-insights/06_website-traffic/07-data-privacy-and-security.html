@@ -400,22 +400,23 @@ var formData = $form.serializeArray().filter(function(field) {
 <p><strong>If you need to anonymize IPs for GDPR:</strong></p>
 
 <pre><code>// Add to your theme's functions.php or custom plugin
-add_filter('wpd_session_data_before_storage', function($session_data) {
-  if (isset($session_data['ip_address'])) {
-    // IPv4 anonymization (remove last octet)
-    if (strpos($session_data['ip_address'], ':') === false) {
-      $parts = explode('.', $session_data['ip_address']);
+add_filter('wpd_ai_event_data_before_insertion', function($data) {
+  if (!empty($data['ip_address'])) {
+    if (strpos($data['ip_address'], ':') === false) {
+      // IPv4: zero the last octet
+      $parts = explode('.', $data['ip_address']);
       $parts[3] = '0';
-      $session_data['ip_address'] = implode('.', $parts);
-    } 
-    // IPv6 anonymization (remove last 80 bits)
-    else {
-      $parts = explode(':', $session_data['ip_address']);
-      $session_data['ip_address'] = implode(':', array_slice($parts, 0, 2)) . '::';
+      $data['ip_address'] = implode('.', $parts);
+    } else {
+      // IPv6: keep the first four groups
+      $parts = explode(':', $data['ip_address']);
+      $data['ip_address'] = implode(':', array_slice($parts, 0, 4)) . '::';
     }
   }
-  return $session_data;
+  return $data;
 });</code></pre>
+
+<p><strong>Note:</strong> this anonymises the IP address stored on each event. Session records still keep the full IP address, and order <a href="/documentation/alpha-insights/website-traffic/11-order-browsing-history.html">Browsing History</a> matches visits by IP, so it becomes less accurate once IPs are anonymised.</p>
 
 <p><strong>Example:</strong></p>
 <pre><code>Original IP: 192.168.1.100
@@ -620,34 +621,39 @@ if ($referring_url != $site_url) {
 
 <p><strong>Recommended setup:</strong></p>
 
-<pre><code>// Automatically delete old sessions (add to cron or manual script)
-function wpd_cleanup_old_sessions() {
+<pre><code>// Alpha Insights doesn't delete old sessions and events by itself.
+// To keep them for a set time, schedule your own cleanup:
+function my_store_cleanup_alpha_insights_sessions() {
   global $wpdb;
-  
+
   $days_to_keep = 365; // 1 year
-  
-  // Delete old session data
+
+  // Delete old events
   $wpdb->query(
     $wpdb->prepare(
-      "DELETE FROM wp_wpd_ai_session_data 
-      WHERE date_created_gmt < DATE_SUB(NOW(), INTERVAL %d DAY)",
+      "DELETE FROM {$wpdb->prefix}wpd_ai_woocommerce_events
+      WHERE date_created_gmt < DATE_SUB(UTC_TIMESTAMP(), INTERVAL %d DAY)",
       $days_to_keep
     )
   );
-  
-  // Delete events without sessions (orphaned)
+
+  // Delete old sessions
   $wpdb->query(
-    "DELETE e FROM wp_wpd_ai_events e
-    LEFT JOIN wp_wpd_ai_session_data s ON e.session_id = s.session_id
-    WHERE s.session_id IS NULL"
+    $wpdb->prepare(
+      "DELETE FROM {$wpdb->prefix}wpd_ai_session_data
+      WHERE date_created_gmt < DATE_SUB(UTC_TIMESTAMP(), INTERVAL %d DAY)",
+      $days_to_keep
+    )
   );
 }
 
-// Schedule monthly cleanup
-if (!wp_next_scheduled('wpd_cleanup_old_sessions')) {
-  wp_schedule_event(time(), 'monthly', 'wpd_cleanup_old_sessions');
-}
-add_action('wpd_cleanup_old_sessions', 'wpd_cleanup_old_sessions');</code></pre>
+// Run it once a week with Action Scheduler (bundled with WooCommerce)
+add_action('init', function() {
+  if (function_exists('as_has_scheduled_action') && !as_has_scheduled_action('my_store_cleanup_alpha_insights_sessions')) {
+    as_schedule_recurring_action(time(), WEEK_IN_SECONDS, 'my_store_cleanup_alpha_insights_sessions');
+  }
+});
+add_action('my_store_cleanup_alpha_insights_sessions', 'my_store_cleanup_alpha_insights_sessions');</code></pre>
 
 <h3>Data Access & Deletion Requests</h3>
 

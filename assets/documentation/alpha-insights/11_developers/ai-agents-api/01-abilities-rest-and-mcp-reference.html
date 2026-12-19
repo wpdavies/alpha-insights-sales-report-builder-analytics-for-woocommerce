@@ -1,0 +1,126 @@
+<h2>Abilities, REST and MCP Reference</h2>
+<p>Alpha Insights registers its read-only data tools as WordPress <strong>abilities</strong>, through the Abilities API in WordPress 6.9 and later. The same abilities are available three ways:</p>
+<ul>
+<li><strong>In PHP</strong>, with <code>wp_get_ability()</code>.</li>
+<li><strong>Over REST</strong>, through the core <code>wp-abilities/v1</code> endpoints.</li>
+<li><strong>Over MCP</strong>, through the MCP Adapter plugin: a dedicated Alpha Insights server, and the adapter's default server.</li>
+</ul>
+<p>This page is for developers who want to call them directly. For setup in an AI client, see <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/01-setting-up-ai-agents.html">Setting Up AI Agents</a>. Available since version 5.18.0, in the free and Pro versions.</p>
+
+<h3>Access Rules</h3>
+<p>Every ability uses the same permission check. A request is allowed only when all of these are true:</p>
+<ol>
+<li>Access is turned on under <strong>Settings → Integrations → AI Agents (MCP)</strong> (option <code>wpd_ai_mcp_settings</code>, key <code>enabled</code>).</li>
+<li>The current user has the <code>manage_woocommerce</code> capability. Change it with the <a href="/documentation/alpha-insights/developers/filters/63-wpd_ai_mcp_capability.html">wpd_ai_mcp_capability</a> filter.</li>
+<li>The user is on the integration's <strong>Allowed users</strong> list.</li>
+<li>The user is under the per-minute rate limit (60 by default).</li>
+</ol>
+<p>Each call is recorded in the request log on the integration screen. The abilities are not registered on WordPress versions without the Abilities API.</p>
+
+<h3>Abilities</h3>
+<p>All abilities are in the <code>alpha-insights</code> category, and are annotated as read-only, idempotent and non-destructive.</p>
+<table>
+<thead>
+<tr><th>Ability</th><th>Input</th><th>Returns</th></tr>
+</thead>
+<tbody>
+<tr><td><code>alpha-insights/list-entities</code></td><td>None</td><td><code>entities</code>: each registered entity with its label, summary, sections, categorized data keys, data tables and filters. <code>pro_only_entities</code>: Pro entities not available on this site.</td></tr>
+<tr><td><code>alpha-insights/describe-entity</code></td><td><code>entity</code> (required)</td><td>Every totals key, date series, categorized data key and data table column, with label, description and format, plus the entity's filters.</td></tr>
+<tr><td><code>alpha-insights/get-filter-options</code></td><td><code>entity</code>, <code>filter</code> (required); <code>search</code></td><td>Valid values for one filter, for use in <code>data_filters</code>.</td></tr>
+<tr><td><code>alpha-insights/query</code></td><td>See <a href="#query-input">Query input</a></td><td><code>meta</code>, <code>data</code> keyed by entity, and <code>comparison</code> when asked for.</td></tr>
+<tr><td><code>alpha-insights/profit-loss</code></td><td>Dates; <code>comparison</code></td><td><code>meta</code>, <code>current</code> (<code>statement</code> and <code>totals</code>), <code>notes</code> explaining how the lines add up, and the comparison period when asked for.</td></tr>
+<tr><td><code>alpha-insights/list-reports</code></td><td>None</td><td>Saved Report Builder reports and their widgets.</td></tr>
+<tr><td><code>alpha-insights/get-report</code></td><td><code>report_id</code> (required); dates; <code>comparison</code></td><td>The report's data, as the Report Builder builds it. Dates default to the report's own.</td></tr>
+<tr><td><code>alpha-insights/realtime</code> (Pro)</td><td><code>sessions</code> (0–100, default 0)</td><td>Website activity in the last 30 minutes, by minute, with traffic sources and pages, and optionally the most recent sessions.</td></tr>
+<tr><td><code>alpha-insights/field-schema</code></td><td>None</td><td>The full field glossary as JSON. Served as the MCP resource <code>alpha-insights://schema/fields</code>.</td></tr>
+</tbody>
+</table>
+
+<h3 id="query-input">Query Input</h3>
+<table>
+<thead>
+<tr><th>Key</th><th>Type</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>entities</code></td><td>string[] (required)</td><td>1 to 6 entities from <code>list-entities</code>, e.g. <code>["orders", "products"]</code>.</td></tr>
+<tr><td><code>sections</code></td><td>string[]</td><td>Any of <code>totals</code>, <code>data_by_date</code>, <code>categorized_data</code>, <code>data_table</code>. Default <code>["totals"]</code>.</td></tr>
+<tr><td><code>fields</code></td><td>string[]</td><td>Return only these keys from totals, data_by_date and categorized_data. A section with no matching key is returned whole, with a note.</td></tr>
+<tr><td><code>date_preset</code></td><td>string</td><td><code>today</code>, <code>yesterday</code>, <code>this_week</code>, <code>this_month</code>, <code>last_month</code>, <code>month_to_date</code>, <code>this_year</code>, <code>last_year</code>, <code>last_7_days</code>, <code>last_30_days</code>, <code>last_90_days</code>, <code>ytd</code> or <code>all_time</code>. Default <code>last_30_days</code> when no dates are given.</td></tr>
+<tr><td><code>date_from</code>, <code>date_to</code></td><td>string</td><td><code>YYYY-MM-DD</code> in the site timezone. <code>date_to</code> is inclusive and defaults to today. Ignored when <code>date_preset</code> is given.</td></tr>
+<tr><td><code>date_format_display</code></td><td>string</td><td>Grouping for <code>data_by_date</code>: <code>day</code>, <code>month</code>, <code>quarter</code> or <code>year</code>. Ranges over 120 days default to <code>month</code>.</td></tr>
+<tr><td><code>data_filters</code></td><td>object</td><td>Keyed by entity, then by filter key from <code>describe-entity</code>, e.g. <code>{"orders": {"order_status": ["wc-completed"]}}</code>.</td></tr>
+<tr><td><code>data_table</code></td><td>object</td><td><code>table</code> (one table of the entity), <code>limit</code> (1–500, default 25), <code>offset</code>, <code>order_by</code>, <code>order</code> (<code>asc</code> or <code>desc</code>) and <code>columns</code>. Sorting reads every row in the range, so it is slower.</td></tr>
+<tr><td><code>comparison</code></td><td>string</td><td><code>previous_period</code> or <code>previous_year</code>. Or give <code>comparison_date_from</code> and <code>comparison_date_to</code>. Runs the warehouse twice, and is skipped with a note in <code>meta.errors</code> when memory is low.</td></tr>
+</tbody>
+</table>
+
+<h3>The meta Block</h3>
+<p>Every query response starts with <code>meta</code>:</p>
+<ul>
+<li><code>currency</code> and <code>timezone</code>: the store currency code and site timezone.</li>
+<li><code>date_from</code>, <code>date_to</code>: the dates actually used, with presets resolved. <code>comparison_date_from</code> and <code>comparison_date_to</code> when a comparison ran.</li>
+<li><code>date_format_display</code> and <code>sections</code>.</li>
+<li><code>incomplete</code>: <code>true</code> when PHP ran low on memory and the data warehouse stopped early. Totals are then partial and must not be treated as complete.</li>
+<li><code>errors</code>: messages from the data warehouse.</li>
+<li><code>execution_time</code>: seconds.</li>
+</ul>
+<p>The query runs the same <code>WPDAI_Data_Warehouse</code> as the reports, with the same memory handling: the PHP memory limit is raised to 512M for the request when it is lower, then restored.</p>
+
+<h3>REST</h3>
+<p>Each ability has a run endpoint under the core Abilities API:</p>
+<pre><code>/wp-json/wp-abilities/v1/abilities/alpha-insights/&lt;name&gt;/run</code></pre>
+<p>Because the abilities are read-only, call them with <strong>GET</strong> and pass the input as an <code>input</code> query parameter. POST returns 405. Authenticate with an Application Password:</p>
+<pre><code>curl -G "https://example.com/wp-json/wp-abilities/v1/abilities/alpha-insights/query/run" \
+  -u "username:xxxx xxxx xxxx xxxx xxxx xxxx" \
+  --data-urlencode 'input={"entities":["orders"],"date_preset":"last_month","sections":["totals"]}'</code></pre>
+<p>List the abilities and their input schemas with <code>GET /wp-json/wp-abilities/v1/abilities?category=alpha-insights</code>.</p>
+
+<h3>PHP</h3>
+<pre><code>$ability = wp_get_ability( 'alpha-insights/profit-loss' );
+
+if ( $ability ) {
+    $result = $ability-&gt;execute( array( 'date_preset' =&gt; 'last_month' ) );
+
+    if ( ! is_wp_error( $result ) ) {
+        $net_profit = $result['current']['totals']['total_store_profit'] ?? null;
+    }
+}</code></pre>
+<p><code>execute()</code> runs the same permission check, so the current user must be allowed.</p>
+
+<h3>MCP Servers</h3>
+<p>With the MCP Adapter plugin active, the abilities are served over MCP's streamable HTTP transport at two endpoints:</p>
+<ul>
+<li><strong>Alpha Insights server:</strong> <code>/wp-json/alpha-insights/mcp</code>. Lists each ability as a separate tool, offers the field schema as a resource, and sends instructions that explain the workflow, the meaning of <code>meta.incomplete</code>, and how profit figures are defined. Registered on <code>mcp_adapter_init</code> only when access is turned on.</li>
+<li><strong>Default server:</strong> <code>/wp-json/mcp/mcp-adapter-default-server</code>. The adapter's shared server, alongside WooCommerce and other plugins. The abilities are flagged <code>mcp.public</code>, so the adapter's discover and execute tools can find and run them.</li>
+</ul>
+<p>Clients that only speak stdio can connect through <code>@automattic/mcp-wordpress-remote</code>.</p>
+
+<h3>Errors</h3>
+<table>
+<thead>
+<tr><th>Code</th><th>Status</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>wpd_ai_mcp_disabled</code></td><td>403</td><td>Access is turned off.</td></tr>
+<tr><td><code>wpd_ai_mcp_not_logged_in</code></td><td>401</td><td>No authenticated user.</td></tr>
+<tr><td><code>wpd_ai_mcp_forbidden</code></td><td>403</td><td>The user lacks the required capability.</td></tr>
+<tr><td><code>wpd_ai_mcp_user_not_allowed</code></td><td>403</td><td>The user is not on the allowed list.</td></tr>
+<tr><td><code>wpd_ai_mcp_rate_limited</code></td><td>429</td><td>Over the per-minute limit.</td></tr>
+<tr><td><code>wpd_ai_mcp_pro_entity</code></td><td>400</td><td>A Pro-only entity was asked for on the free version.</td></tr>
+<tr><td><code>wpd_ai_mcp_no_entity</code>, <code>wpd_ai_mcp_too_many_entities</code>, <code>wpd_ai_mcp_unknown_filter</code>, <code>wpd_ai_mcp_bad_date</code>, <code>wpd_ai_mcp_bad_preset</code>, <code>wpd_ai_mcp_bad_grouping</code>, <code>wpd_ai_mcp_bad_comparison</code></td><td>400</td><td>Invalid input. The message says what to change.</td></tr>
+<tr><td><code>wpd_ai_mcp_unknown_report</code></td><td>404</td><td>No saved report with that ID.</td></tr>
+<tr><td><code>wpd_ai_mcp_report_failed</code>, <code>wpd_ai_mcp_error</code></td><td>500</td><td>The data could not be built. Details go to the <code>mcp</code> log.</td></tr>
+</tbody>
+</table>
+
+<h3>Custom Data Sources</h3>
+<p>Entities added with <a href="/documentation/alpha-insights/developers/custom-data-sources/01-custom-data-sources-overview.html">custom data sources</a> appear in <code>list-entities</code> and can be queried like the built-in ones. Their field descriptions come from the data source's data mapping, so describe your fields there.</p>
+
+<h3>Hooks</h3>
+<ul>
+<li><a href="/documentation/alpha-insights/developers/filters/63-wpd_ai_mcp_capability.html">wpd_ai_mcp_capability</a>: the capability users need.</li>
+<li><a href="/documentation/alpha-insights/developers/filters/64-wpd_ai_mcp_tool_abilities.html">wpd_ai_mcp_tool_abilities</a>: the abilities the Alpha Insights MCP server lists as tools.</li>
+<li><a href="/documentation/alpha-insights/developers/filters/65-wpd_ai_mcp_server_instructions.html">wpd_ai_mcp_server_instructions</a>: the instructions sent to agents.</li>
+<li><a href="/documentation/alpha-insights/developers/filters/66-wpd_ai_mcp_register_abilities.html">wpd_ai_mcp_register_abilities</a>: action for registering more abilities.</li>
+<li><a href="/documentation/alpha-insights/developers/filters/67-wpd_ai_show_mcp_notice.html">wpd_ai_show_mcp_notice</a>: hide the upgrade notice.</li>
+</ul>

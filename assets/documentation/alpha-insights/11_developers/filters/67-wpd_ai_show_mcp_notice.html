@@ -1,0 +1,49 @@
+<h2>Filter: wpd_ai_show_mcp_notice</h2>
+
+<p>Hide the one-off admin notice announcing AI agent (MCP) access.</p>
+
+<h3>Description</h3>
+
+<p>After upgrading to 5.18.0 or later, users who can manage WooCommerce see a one-off notice that AI agents can now read Alpha Insights data, with a link to set it up. Each user can dismiss it, and it goes away once they open the AI Agents screen. Return <code>false</code> to hide it for everyone, for example on client sites.</p>
+
+<h4>Location</h4>
+
+<p><strong>File:</strong> <code>includes/mcp/WPDAI_MCP_Notice.php</code></p>
+<p><strong>Method:</strong> <code>WPDAI_MCP_Notice::should_show()</code></p>
+<p><strong>Since:</strong> 5.18.0</p>
+
+<h3>Parameters</h3>
+
+<table>
+    <tr>
+        <th>Parameter</th>
+        <th>Type</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td>$show</td>
+        <td>bool</td>
+        <td>Whether to show the notice. Default <code>true</code>.</td>
+    </tr>
+</table>
+
+<h3>Return</h3>
+
+<p><strong>bool</strong>: <code>false</code> hides the notice.</p>
+
+<h3>Example</h3>
+
+<pre><code>add_filter( 'wpd_ai_show_mcp_notice', '__return_false' );</code></pre>
+
+<h3>Notes</h3>
+
+<ul>
+<li>This only hides the notice. AI agent access stays off until someone turns it on.</li>
+</ul>
+
+<h3>Related</h3>
+
+<ul>
+<li><a href="/documentation/alpha-insights/developers/ai-agents-api/01-abilities-rest-and-mcp-reference.html">Abilities, REST and MCP Reference</a></li>
+<li><a href="/documentation/alpha-insights/integrations/ai-agents-mcp/01-setting-up-ai-agents.html">Setting Up AI Agents</a></li>
+</ul>

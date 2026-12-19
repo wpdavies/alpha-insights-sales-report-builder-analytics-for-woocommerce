@@ -161,7 +161,7 @@ class WPDAI_Webhook_Provider {
     public function setup_integration() {
 
         // Register the action scheduler
-        add_action( 'wpd_schedule_recurring_events', array( $this, 'schedule_webhook_export' ), 10, 1 );
+        add_filter( 'wpd_ai_recurring_schedules', array( $this, 'add_recurring_schedule' ) );
 
         // Execute the callback
         add_action( self::$recurring_event_hook, array( $this, 'execute_webhook_export' ) );
@@ -173,14 +173,18 @@ class WPDAI_Webhook_Provider {
      *
      * Ensures a full day of data is available for the previous period.
      * The callback handles daily/weekly/monthly logic and date ranges.
+     *
+     * @param array $schedules Recurring tasks keyed by hook.
+     * @return array
      */
-    public function schedule_webhook_export( $action_scheduler ) {
+    public function add_recurring_schedule( $schedules ) {
 
-        
-        if ( ! as_next_scheduled_action( self::$recurring_event_hook ) ) {
-            $first_run = function_exists( 'wpdai_next_1am_local_timestamp' ) ? wpdai_next_1am_local_timestamp() : strtotime( 'tomorrow 01:00:00' );
-            as_schedule_recurring_action( $first_run, DAY_IN_SECONDS, self::$recurring_event_hook, array(), $action_scheduler::EVENT_GROUP_SLUG, true );
-        }
+        $schedules[ self::$recurring_event_hook ] = array(
+            'interval'  => DAY_IN_SECONDS,
+            'first_run' => function_exists( 'wpdai_next_1am_local_timestamp' ) ? wpdai_next_1am_local_timestamp() : strtotime( 'tomorrow 01:00:00' ),
+        );
+
+        return $schedules;
 
     }
 

@@ -1,19 +1,18 @@
-<h2>Filter: wpd_ai_cost_price_support_woocommerce_native_cogs</h2>
+<h2>Filter: wpd_ai_cost_price_support_woocommerce_native_cogs (removed)</h2>
 
-<p><strong>Deprecated in 5.0.0.</strong> WooCommerce native COGS and common third-party plugin keys are now included by default in <a href="/documentation/alpha-insights/developers/filters/62-wpd_ai_default_product_cost_price_meta_keys.html">wpd_ai_default_product_cost_price_meta_keys</a>. Use that filter to add, remove, or reorder meta keys instead.</p>
+<p>This filter has been removed. It no longer runs, so code hooked to it has no effect.</p>
 
-<h3>Migration</h3>
+<h3>WooCommerce Native Cost of Goods</h3>
 
-<p>To disable WooCommerce native COGS (<code>_cogs_total_value</code>), remove it from the default meta keys array:</p>
+<p>Alpha Insights now always reads WooCommerce's native cost of goods (WooCommerce 10.0+, meta key <code>_cogs_total_value</code>) when a product has no Alpha Insights cost price. There's nothing to turn on. The order Alpha Insights looks for a product's cost price is:</p>
 
-<pre><code>add_filter( 'wpd_ai_default_product_cost_price_meta_keys', 'wpd_ai_remove_native_cogs_meta_key' );
-function wpd_ai_remove_native_cogs_meta_key( $meta_keys ) {
-    return array_values( array_diff( $meta_keys, array( '_cogs_total_value' ) ) );
-}</code></pre>
+<ol>
+    <li>The Alpha Insights cost price (<code>_wpd_ai_product_cost</code>).</li>
+    <li>WooCommerce native cost of goods (<code>_cogs_total_value</code>).</li>
+    <li>For a variation, the parent product's Alpha Insights cost price, then its native cost of goods.</li>
+    <li>The default cost price in <strong>General Settings</strong>, such as a percentage of the regular price.</li>
+</ol>
 
-<h3>Related filters</h3>
+<h3>What to Use Instead</h3>
 
-<ul>
-    <li><a href="/documentation/alpha-insights/developers/filters/62-wpd_ai_default_product_cost_price_meta_keys.html">wpd_ai_default_product_cost_price_meta_keys</a> – Default product meta keys for COGS fallback (replaces this filter)</li>
-    <li><a href="/documentation/alpha-insights/developers/filters/32-wpd_ai_cost_price_per_unit.html">wpd_ai_cost_price_per_unit</a> – Filter the final cost price value</li>
-</ul>
+<p>To change or override cost prices in code, use <a href="/documentation/alpha-insights/developers/filters/01-wpd_ai_cost_price_per_unit.html">wpd_ai_cost_price_per_unit</a>. To copy native costs into Alpha Insights, use <strong>Migrating from Another COGS Plugin</strong> in the Cost of Goods Manager.</p>

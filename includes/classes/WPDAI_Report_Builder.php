@@ -15,6 +15,14 @@ defined( 'ABSPATH' ) || exit;
 class WPDAI_Report_Builder {
 
     /**
+     * Entities that need only order totals from the sales source (see the sales_data_scope warehouse filter).
+     *
+     * @since 5.17.0
+     * @var array<string>
+     */
+    const SALES_TOTALS_ONLY_ENTITIES = array( 'store_profit', 'expenses' );
+
+    /**
      *
      * The site creation date
      *
@@ -1523,6 +1531,31 @@ class WPDAI_Report_Builder {
     }
 
     /**
+     * Raise the PHP memory limit to 512M for a report request, when it is lower.
+     *
+     * Pair with restore_memory_limit(), passing the value this returns.
+     *
+     * @since 5.18.0
+     * @return string|false The memory_limit setting before the change, for restore_memory_limit().
+     */
+    public static function raise_memory_limit_for_report() {
+        $original_setting = ini_get( 'memory_limit' );
+        if ( wpdai_get_memory_limit() < 512 ) @ini_set( 'memory_limit', '512M' );
+        return $original_setting;
+    }
+
+    /**
+     * Restore the PHP memory limit saved by raise_memory_limit_for_report().
+     *
+     * @since 5.18.0
+     * @param string|false $original_setting The memory_limit setting to restore.
+     * @return void
+     */
+    public static function restore_memory_limit( $original_setting ) {
+        if ( $original_setting ) @ini_set( 'memory_limit', $original_setting );
+    }
+
+    /**
      *
      * Get live dashboard data from config
      *
@@ -1552,7 +1585,7 @@ class WPDAI_Report_Builder {
 
             // Increase memory temporarily if low
             $server_memory_limit = wpdai_get_memory_limit();
-            if ( $server_memory_limit < 512 ) @ini_set('memory_limit', '512M');
+            $server_memory_limit_setting = self::raise_memory_limit_for_report();
             
             // Sanitize the filters passed in
             if (isset($config['filters']) && is_array($config['filters'])) {
@@ -1602,6 +1635,12 @@ class WPDAI_Report_Builder {
                     if ( ! in_array('orders', $required_data) ) $required_data[] = 'orders';
                     break;
                 }
+            }
+
+            // Reports that only need the P&L / store profit (and expenses) get order totals only from the
+            // sales source: no per-customer, product, coupon, tax or acquisition data, and no data tables.
+            if ( ! empty( $required_data ) && ! array_diff( $required_data, self::SALES_TOTALS_ONLY_ENTITIES ) ) {
+                $filters['sales_data_scope'] = 'totals';
             }
 
             // Load the warehouse
@@ -1692,7 +1731,7 @@ class WPDAI_Report_Builder {
             $memory_usage_percentage    = wpdai_calculate_percentage( $memory_peak, wpdai_get_memory_limit( true ) );
 
             // Restore the original memory limit
-            if ( $server_memory_limit ) @ini_set( 'memory_limit', $server_memory_limit );
+            self::restore_memory_limit( $server_memory_limit_setting );
 
             // Return response
             $response = array(
@@ -2134,7 +2173,7 @@ class WPDAI_Report_Builder {
      * @param array $filters The filters array that may contain presets
      * @return array The filters with calculated dates
      */
-    private static function calculate_dates_from_presets( $filters ) {
+    public static function calculate_dates_from_presets( $filters ) {
         $calculated_filters = $filters;
         
         // Handle date preset
