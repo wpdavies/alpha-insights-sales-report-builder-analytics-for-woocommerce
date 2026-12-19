@@ -1,0 +1,66 @@
+<h2>Stock Planner</h2>
+<p>The Stock Planner shows when each product will run out of stock, and when you need to reorder so new stock arrives in time. It works from your recent sales speed, your current stock, stock you have on order, and how long each item takes to arrive.</p>
+<p>The Stock Planner is part of the Expense Manager in <strong>Alpha Insights Pro</strong>.</p>
+
+<h3>Opening the Stock Planner</h3>
+<ul>
+<li>Go to <strong>Alpha Insights → Expense Manager → Stock Planner</strong>, or</li>
+<li>Click <strong>Open</strong> on the <strong>Stock Planner</strong> card on the Expense Manager dashboard. The card shows how many items need action, are out of stock or are overdue, and the three most urgent items.</li>
+</ul>
+<p>Only products and variations with <strong>Manage stock</strong> turned on in WooCommerce appear. If the planner is empty, turn on <strong>Manage stock</strong> in the <strong>Inventory</strong> tab of the products you want to plan.</p>
+
+<h3>Setting Up Your Items</h3>
+<p>Each row has three fields you can edit right in the table. Changes save as soon as you leave the field.</p>
+<ul>
+<li><strong>Stock:</strong> your stock on hand. This is the WooCommerce stock level: changing it here updates the product's stock in WooCommerce.</li>
+<li><strong>Incoming:</strong> units you have ordered but not yet received. They count towards available stock. Set it back to 0 when the stock arrives and you have updated <strong>Stock</strong>.</li>
+<li><strong>Lead (days):</strong> how many days it takes from placing an order to having the stock ready to sell. Include production, shipping and receiving time. Without a lead time, the planner can't work out a reorder date.</li>
+</ul>
+<p>Use <strong>Exclude</strong> to hide an item from the planner's alerts, for example a discontinued product or one made to order. Click <strong>Include</strong> to bring it back.</p>
+
+<h3>Reading the Planner</h3>
+<table>
+<thead>
+<tr><th>Column</th><th>What it means</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Weekly</strong></td><td>Average units sold a week, over the chosen sales window.</td></tr>
+<tr><td><strong>Days left</strong></td><td>How many days your stock on hand plus incoming stock will last at that speed.</td></tr>
+<tr><td><strong>Stockout</strong></td><td>The date you are expected to run out.</td></tr>
+<tr><td><strong>Reorder by</strong></td><td>The stockout date minus the lead time: the last day to order so new stock arrives before you run out.</td></tr>
+<tr><td><strong>Suggested qty</strong></td><td>Units needed to cover sales over one lead time, minus the stock you already have and have on order. If you already have enough to cover the lead time, it shows 0.</td></tr>
+<tr><td><strong>Status</strong></td><td>How urgent the item is (see below).</td></tr>
+</tbody>
+</table>
+
+<h4>Statuses</h4>
+<p>Rows are sorted with the most urgent first, then by reorder date.</p>
+<ul>
+<li><strong>Out of stock:</strong> the item is selling but you have no stock on hand or incoming.</li>
+<li><strong>Overdue:</strong> the reorder date has passed. Order now, and expect to run out before the stock arrives.</li>
+<li><strong>Due soon:</strong> reorder within the next 7 days.</li>
+<li><strong>Needs lead time:</strong> the item is selling, but has no lead time set, so there is no reorder date.</li>
+<li><strong>No recent sales:</strong> no units sold in the sales window, so there is nothing to forecast.</li>
+<li><strong>OK:</strong> the reorder date is more than 7 days away.</li>
+<li><strong>Excluded:</strong> you excluded the item.</li>
+</ul>
+
+<h3>Filtering and Searching</h3>
+<ul>
+<li><strong>Sales window:</strong> how many days of sales to average: 7, 14, 28, 56 or 90 days. A short window reacts quickly to recent changes; a long one smooths out spikes. The planner remembers your choice.</li>
+<li><strong>Status filter:</strong> show <strong>All SKUs</strong>, only items that <strong>Need action</strong> (out of stock, overdue or due soon), or one status.</li>
+<li><strong>Search:</strong> find an item by product name or SKU.</li>
+<li>Click a product name to open it in WooCommerce.</li>
+</ul>
+
+<h3>How Sales Speed Is Worked Out</h3>
+<p>The planner counts units sold in <strong>Processing</strong> and <strong>Completed</strong> orders over the sales window, and divides by the number of days. Dates use your site's timezone.</p>
+<p>To stay fast on large catalogues, sales figures are cached for up to 6 hours and the planner table for 15 minutes. Click <strong>Recalculate</strong> to rebuild them straight away, for example after a big sale or a stock count.</p>
+
+<h3>Tips</h3>
+<ul>
+<li>Set lead times on your best sellers first: they run out fastest.</li>
+<li>Add a safety margin to the lead time for suppliers that are often late.</li>
+<li>For seasonal products, use a short sales window as the season starts, so the forecast picks up the change in demand.</li>
+<li>Save reorder links on your expenses to reorder in one click from the <a href="/documentation/alpha-insights/expense-manager/06-purchasing.html">Purchasing</a> list.</li>
+</ul>

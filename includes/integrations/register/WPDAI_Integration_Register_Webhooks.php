@@ -188,6 +188,8 @@ class WPDAI_Integration_Register_Webhooks extends WPDAI_Integration_Base {
 				if ( function_exists( 'as_unschedule_all_actions' ) ) {
 					as_unschedule_all_actions( WPDAI_Webhook_Provider::$recurring_event_hook );
 				}
+				// Re-add it on the next request if the webhook is still configured
+				WPDAI_Action_Scheduler::reset_schedule_verification();
 			}
 		}
 		return $saved;

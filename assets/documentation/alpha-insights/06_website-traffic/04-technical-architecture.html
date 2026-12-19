@@ -715,90 +715,85 @@ _wpd_ai_google_campaign_id  = "987654321" (if google_cid present)</code></pre>
 
 <h4>Developer Hooks & Filters</h4>
 
-<h3>Actions (Hooks)</h3>
-
-<pre><code>// Before order calculations (for custom processing)
-do_action('wpd_save_post_data_to_order_before_calculations', $order, $_POST);
-
-// After event is inserted
-do_action('wpd_event_inserted', $event_data, $rows_inserted);
-
-// After session is created/updated
-do_action('wpd_session_updated', $session_data);</code></pre>
-
 <h3>Filters</h3>
 
-<pre><code>// Modify session data before storage
-apply_filters('wpd_session_data_before_storage', $session_data);
+<pre><code>// Modify or enrich an event row before it is saved (includes session_id, ip_address, event_type, page_href...)
+apply_filters('wpd_ai_event_data_before_insertion', $data);
 
-// Modify event data before insertion
-apply_filters('wpd_event_data_before_insertion', $event_data);
+// Block a tracking request based on its data (return true to drop it)
+apply_filters('wpd_ai_event_tracking_block_request_by_data', $block_request, $data);
 
-// Customize traffic source detection
-apply_filters('wpd_traffic_source', $traffic_source, $referral_url, $query_params);
+// Stop referrals from other domains being recorded as internal navigation
+apply_filters('wpd_ai_event_tracking_prevent_foreign_referrals', $prevent);
 
-// Modify bot detection result
-apply_filters('wpd_is_bot', $is_bot, $user_agent_string);</code></pre>
+// Session length and attribution window, in seconds
+apply_filters('wpd_session_timeout_seconds', 30 * MINUTE_IN_SECONDS);
+apply_filters('wpd_attribution_timeout_seconds', $seconds);
+
+// Replace the attribution when a later visit has new UTM tags
+apply_filters('wpd_ai_override_attribution_on_new_utm', $enabled);
+
+// Cookie domain and storage mode
+apply_filters('wpd_ai_cookie_domain', $host);
+apply_filters('wpd_ai_cookie_storage_mode', $mode);
+
+// Logging
+apply_filters('wpd_ai_event_tracking_enable_logging', false);
+apply_filters('wpd_ai_session_tracking_enable_logging', false);</code></pre>
+
+<p>Each filter has its own page under <a href="/documentation/alpha-insights/developers/">Developers → Filters</a>.</p>
 
 <h3>Functions Available</h3>
 
-<pre><code>// Send event programmatically
-wpd_send_woocommerce_event($data);
+<pre><code>// Record a custom event from PHP
+wpdai_track_custom_event($event_type, $args);
 
-// Get traffic type
-wpd_get_traffic_type($referral_url, $query_params);
+// Get the traffic type for a referral URL and query parameters
+wpdai_get_traffic_type($referral_url, $query_params);
 
-// Check if analytics enabled
-wpd_is_analytics_enabled();
+// Check if analytics is enabled
+wpdai_is_analytics_enabled();
 
 // Fetch session data
-wpd_fetch_session_data($session_id);
+wpdai_fetch_session_data($session_id);
 
-// Get order landing page
-wpd_get_order_meta_by_order_id($order_id, '_wpd_ai_landing_page');</code></pre>
+// Get an order's landing page
+wpdai_get_order_meta_by_order_id($order_id, '_wpd_ai_landing_page');</code></pre>
 
 <h4>Common Customizations</h4>
 
 <h3>1. Custom Event Tracking</h3>
 
-<pre><code>// Track custom event from PHP
-$event_data = array(
-  'event_type'     => 'custom_button_click',
-  'event_quantity' => 1,
-  'event_value'    => 0,
-  'object_id'      => get_the_ID(),
-  'object_type'    => 'page',
-  'additional_data' => array('button_text' => 'Learn More')
-);
-wpd_send_woocommerce_event($event_data);
+<pre><code>// Track a custom event from PHP
+wpdai_track_custom_event('custom_button_click', array(
+  'object_id'       => get_the_ID(),
+  'object_type'     => 'page',
+  'additional_data' => array('button_text' => 'Learn More'),
+));
 
-// Track custom event from JavaScript
-var payload = {
+// Track a custom event from JavaScript
+WpdAiEventTracking({
   event_type: 'video_play',
   event_value: 0,
   additional_data: {video_id: 'intro-video'}
-};
-WpdAiEventTracking(payload);</code></pre>
+});</code></pre>
+
+<p>See <a href="/documentation/alpha-insights/developers/functions/03-wpdai_track_custom_event.html">wpdai_track_custom_event</a> and <a href="/documentation/alpha-insights/website-traffic/09-tracking-custom-events.html">Tracking Custom Events</a>.</p>
 
 <h3>2. Custom Traffic Source</h3>
 
-<pre><code>// Add custom traffic source detection
-add_filter('wpd_traffic_source', function($traffic_source, $referral_url, $query_params) {
-  // Check for custom parameter
-  if (isset($query_params['partner_ref'])) {
-    return 'Partner Network';
-  }
-  return $traffic_source;
-}, 10, 3);</code></pre>
+<p>There is no filter for traffic source detection. Traffic sources come from the referral URL and query parameters, so the most reliable way to label a partner or platform is to tag its links with UTM parameters (for example <code>?utm_source=partner-network&amp;utm_medium=referral</code>). See <a href="/documentation/alpha-insights/website-traffic/03-tracking-utm-campaigns.html">Tracking UTM Campaigns</a>.</p>
 
-<h3>3. Exclude Custom User Roles</h3>
+<h3>3. Exclude Users or Requests From Tracking</h3>
 
-<pre><code>// Exclude custom role from tracking (in addition to settings)
-add_filter('wpd_track_user', function($track_user, $user) {
-  if ($user && $user->has_role('contractor')) {
-    return false; // Don't track contractors
+<p>Exclude user roles under <strong>Settings → General Settings → Exclude These Roles From Tracking</strong>. To drop other requests in code, use <code>wpd_ai_event_tracking_block_request_by_data</code>:</p>
+
+<pre><code>add_filter('wpd_ai_event_tracking_block_request_by_data', function($block_request, $data) {
+  $user = wp_get_current_user();
+  if ($user && in_array('contractor', (array) $user->roles, true)) {
+    return true; // Don't track contractors
   }
-  return $track_user;
+  return $block_request;
 }, 10, 2);</code></pre>
 
 <h3>4. Custom Session Timeout</h3>
@@ -921,7 +916,7 @@ ORDER BY count DESC;
 <li>Review <a href='/documentation/alpha-insights/website-traffic/session-management.html'>Session Management</a> for cookie and attribution details</li>
 <li>Check <a href='/documentation/alpha-insights/website-traffic/data-privacy-and-security.html'>Privacy & Security</a> for GDPR compliance</li>
 <li>See <a href='/documentation/alpha-insights/website-traffic/troubleshooting-website-traffic.html'>Troubleshooting Guide</a> for common issues</li>
-<li>Review <a href='/documentation/alpha-insights/developers/overview/developer-introduction.html'>Developer Documentation</a> for hooks and filters</li>
+<li>Review <a href='/documentation/alpha-insights/developers/'>Developer Documentation</a> for hooks and filters</li>
 <li>Learn about <a href='/documentation/alpha-insights/report-builder/creating-custom-reports.html'>Creating Custom Reports</a> to build traffic reports</li>
 <li>Understand <a href='/documentation/alpha-insights/settings/general-settings-overview.html'>General Settings</a> to configure tracking</li>
 </ul>

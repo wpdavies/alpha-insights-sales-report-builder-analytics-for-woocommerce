@@ -4,15 +4,13 @@
 </p>
 <h3>Description
 </h3>
-<p>This filter runs when retrieving the cost price for any product. It's called by <code>wpd_get_cost_price_by_product_id()</code> and affects all profit calculations using that product.
+<p>This filter runs when retrieving the cost price for any product. It's called by <code>wpdai_get_cost_price_by_product_id()</code> and affects all profit calculations using that product. It runs after Alpha Insights has worked out the cost from its usual sources (the product's cost price, WooCommerce's native cost of goods, supported cost-of-goods plugins and your default cost settings), and the result is cached for each product for the rest of the request.
 </p>
 <h4>Location
 </h4>
 <p><strong>File:</strong><code>includes/wpd-functions.php</code>
 </p>
-<p><strong>Function:</strong><code>wpd_get_cost_price_by_product_id()</code>
-</p>
-<p><strong>Line:</strong>~274
+<p><strong>Function:</strong><code>wpdai_get_cost_price_by_product_id()</code>
 </p>
 <h3>Parameters
 </h3>
@@ -199,6 +197,12 @@ function debug_cost_retrieval( $cost, $product_id ) {
 <h3>Related Filters
 </h3>
 <ul>
+<li><a href='/documentation/alpha-insights/developers/filters/62-wpd_ai_default_product_cost_price_meta_keys.html'>wpd_ai_default_product_cost_price_meta_keys</a>- Product meta keys checked for a cost price
+</li>
+<li><a href='/documentation/alpha-insights/developers/filters/60-_wpd_ai_line_item_cost_per_unit_meta_keys.html'>_wpd_ai_line_item_cost_per_unit_meta_keys</a>- Order line item meta keys checked for a per-unit cost
+</li>
+<li><a href='/documentation/alpha-insights/developers/filters/61-_wpd_ai_override_total_product_cost.html'>_wpd_ai_override_total_product_cost</a>- Override an order's total product cost
+</li>
 <li><a href='/documentation/alpha-insights/developers/filters/wpd_ai_custom_product_cost_options.html'>wpd_ai_custom_product_cost_options</a>- Register custom cost types
 </li>
 <li><a href='/documentation/alpha-insights/developers/filters/wpd_ai_custom_product_cost_default_value.html'>wpd_ai_custom_product_cost_default_value</a>- Filter custom cost values
@@ -207,9 +211,9 @@ function debug_cost_retrieval( $cost, $product_id ) {
 <h3>Related Functions
 </h3>
 <ul>
-<li><code>wpd_get_cost_price_by_product_id( $product_id )</code>- Retrieve product cost
+<li><code>wpdai_get_cost_price_by_product_id( $product_id )</code>- Retrieve product cost
 </li>
-<li><code>wpd_calculate_cost_profit_by_order( $order_id )</code>- Calculate order profit
+<li><code>wpdai_calculate_cost_profit_by_order( $order_id )</code>- Calculate order profit
 </li>
 </ul>
 </p>

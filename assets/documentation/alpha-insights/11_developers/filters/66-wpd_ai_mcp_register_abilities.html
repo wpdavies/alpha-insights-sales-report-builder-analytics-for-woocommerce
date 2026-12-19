@@ -1,0 +1,60 @@
+<h2>Action: wpd_ai_mcp_register_abilities</h2>
+
+<p>Fires after Alpha Insights registers its abilities, so add-ons can register more abilities alongside them.</p>
+
+<h3>Description</h3>
+
+<p>Runs inside <code>wp_abilities_api_init</code>, straight after the Alpha Insights abilities are registered. Alpha Insights Pro uses it to register <code>alpha-insights/realtime</code>. Register your own abilities here to be sure the <code>alpha-insights</code> category exists. Only fires when the Abilities API is available (WordPress 6.9 or later). Abilities are registered whether or not AI agent access is turned on; the permission check refuses every call while it is off.</p>
+
+<h4>Location</h4>
+
+<p><strong>File:</strong> <code>includes/mcp/WPDAI_MCP_Abilities.php</code></p>
+<p><strong>Method:</strong> <code>WPDAI_MCP_Abilities::register_abilities()</code></p>
+<p><strong>Since:</strong> 5.18.0</p>
+
+<h3>Parameters</h3>
+
+<p>None.</p>
+
+<h3>Return</h3>
+
+<p>None.</p>
+
+<h3>Example</h3>
+
+<pre><code>add_action( 'wpd_ai_mcp_register_abilities', function() {
+    // Registers alpha-insights/stock-forecast with the same permission check,
+    // rate limit, request log and read-only annotations as the built-in tools.
+    WPDAI_MCP_Abilities::register(
+        'stock-forecast',
+        'Stock forecast',
+        'Days of stock left per product, based on Alpha Insights sales. Agents read this description.',
+        array(
+            'type'                 =&gt; 'object',
+            'properties'           =&gt; array(
+                'days' =&gt; array( 'type' =&gt; 'integer', 'minimum' =&gt; 1, 'maximum' =&gt; 365 ),
+            ),
+            'additionalProperties' =&gt; false,
+        ),
+        function( array $input ) {
+            $days = isset( $input['days'] ) ? (int) $input['days'] : 30;
+            return array( 'products' =&gt; my_plugin_stock_forecast( $days ) );
+        }
+    );
+} );</code></pre>
+
+<h3>Notes</h3>
+
+<ul>
+<li><code>WPDAI_MCP_Abilities::register( $name, $label, $description, $input_schema, $callback )</code> adds the <code>alpha-insights/</code> prefix. The callback receives the input array and returns an array or <code>WP_Error</code>.</li>
+<li>To register an ability under your own namespace instead, call <code>wp_register_ability()</code> and use <code>array( 'WPDAI_MCP', 'check_permission' )</code> as its <code>permission_callback</code> to apply the same access rules. Wrap the callback in <code>WPDAI_MCP::run( $name, $input, $callback )</code> for the rate limit and request log.</li>
+<li>To list it on the Alpha Insights MCP server, add its name with <a href="/documentation/alpha-insights/developers/filters/64-wpd_ai_mcp_tool_abilities.html">wpd_ai_mcp_tool_abilities</a>. Abilities registered with the helper are flagged <code>mcp.public</code>, so they appear on the MCP Adapter's default server automatically.</li>
+<li>Read-only abilities are called over REST with GET.</li>
+</ul>
+
+<h3>Related</h3>
+
+<ul>
+<li><a href="/documentation/alpha-insights/developers/ai-agents-api/01-abilities-rest-and-mcp-reference.html">Abilities, REST and MCP Reference</a></li>
+<li><a href="/documentation/alpha-insights/integrations/ai-agents-mcp/01-setting-up-ai-agents.html">Setting Up AI Agents</a></li>
+</ul>

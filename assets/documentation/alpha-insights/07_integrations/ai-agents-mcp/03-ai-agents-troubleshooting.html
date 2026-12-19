@@ -1,0 +1,50 @@
+<h2>AI Agents Troubleshooting</h2>
+<p>Start with <strong>Test connection</strong> on the AI Agents screen (<strong>Alpha Insights → Settings → Integrations → AI Agents (MCP)</strong>). It runs the Alpha Insights tools as you, on your server, and reports what is working and what isn't. Then use this page to fix what it finds.</p>
+
+<h3>The Requirements List Shows a Red Cross</h3>
+<ul>
+<li><strong>WordPress Abilities API:</strong> your site runs a WordPress version older than 6.9. Update WordPress.</li>
+<li><strong>MCP Adapter:</strong> the MCP Adapter plugin is missing or inactive. Click <strong>Install the MCP Adapter</strong> or <strong>Activate it</strong>. Without it, there is no MCP endpoint, but developers can still use the REST endpoints.</li>
+<li><strong>HTTPS:</strong> your site does not use HTTPS. Install an SSL certificate and change your site address to https://. Your host can usually help.</li>
+<li><strong>Access turned on:</strong> tick <strong>Allow AI agents to read Alpha Insights data</strong>, allow at least one user, and click <strong>Save Changes</strong>.</li>
+</ul>
+
+<h3>"Application Passwords are not available on this site"</h3>
+<p>WordPress turns Application Passwords off when the site doesn't use HTTPS. Some security plugins (such as Wordfence, iThemes/Solid Security and some hosting control panels) also turn them off. Look in your security plugin's settings for an "Application Passwords" option and turn it back on.</p>
+
+<h3>Error Messages From Your Assistant</h3>
+<table>
+<thead>
+<tr><th>Error</th><th>Meaning</th><th>Fix</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>401</strong>: "Authenticate as a WordPress user"</td><td>The assistant didn't sign in, or the username or password is wrong.</td><td>Check the username and Application Password in your client's configuration. If you're unsure, click <strong>Connect an AI client</strong> on the AI Agents screen to create a new connection, and copy its setup again. Some hosts strip the <code>Authorization</code> header: ask your host to pass it through to PHP.</td></tr>
+<tr><td><strong>403</strong>: "AI agent access is turned off"</td><td>Access is turned off on the AI Agents screen.</td><td>Tick <strong>Allow AI agents to read Alpha Insights data</strong> and save.</td></tr>
+<tr><td><strong>403</strong>: "This user has not been given AI agent access"</td><td>The user isn't ticked under <strong>Allowed users</strong>.</td><td>Tick the user and save.</td></tr>
+<tr><td><strong>403</strong>: "This user is not allowed to read Alpha Insights data"</td><td>The user can't manage WooCommerce.</td><td>Sign the assistant in as an administrator or shop manager.</td></tr>
+<tr><td><strong>429</strong>: "Too many requests"</td><td>The user went over the rate limit.</td><td>Wait a minute. If it happens often, raise the <strong>Rate limit</strong> a little.</td></tr>
+<tr><td><strong>404</strong> on the MCP URL</td><td>The MCP server isn't registered.</td><td>Check the MCP Adapter is active, access is turned on and saved, and permalinks aren't set to "Plain". Visit <strong>Settings → Permalinks</strong> and click <strong>Save Changes</strong> to refresh them.</td></tr>
+<tr><td>"requires Alpha Insights Pro"</td><td>The assistant asked for expenses, ad campaigns, subscriptions or realtime data on the free version.</td><td>Upgrade to Pro, or ask a question that uses free data.</td></tr>
+<tr><td>"Alpha Insights could not complete this request"</td><td>Something went wrong while building the data.</td><td>Check the log files under <strong>Alpha Insights → Settings → Debug Settings</strong> for details, and contact support if it continues.</td></tr>
+</tbody>
+</table>
+
+<h3>The Assistant Says the Figures Are Incomplete</h3>
+<p>Your server ran low on PHP memory while building the data, so Alpha Insights stopped early. The figures it returned cover only part of the period. Ask for a shorter date range, or one entity at a time. Asking for totals only, rather than data tables, also uses much less memory. To fix it permanently, ask your host to raise the PHP memory limit.</p>
+
+<h3>The Assistant Can't See the Alpha Insights Tools</h3>
+<ul>
+<li>Restart your AI client after changing its configuration.</li>
+<li>If you use Claude Desktop or Cursor, check that <a href="https://nodejs.org/">Node.js</a> is installed: the configuration uses <code>npx</code>.</li>
+<li>Check that the URL in your configuration matches one shown on the AI Agents screen, including <code>https://</code>.</li>
+<li>If you connected to the <strong>Default server</strong>, the Alpha Insights tools may appear under a generic tool that lists and runs abilities, rather than as separate tools. Connect to the Alpha Insights server instead to see them listed directly.</li>
+</ul>
+
+<h3>The Figures Don't Match My Dashboard</h3>
+<p>Assistants use the same calculations as your reports, so a difference almost always comes from different settings. Ask the assistant which date range and filters it used: the answer includes the exact dates. Dates use your site's timezone, set in <strong>Settings → General</strong>.</p>
+
+<h3>Related Documentation</h3>
+<ul>
+<li><a href="/documentation/alpha-insights/integrations/ai-agents-mcp/01-setting-up-ai-agents.html">Setting Up AI Agents</a></li>
+<li><a href="/documentation/alpha-insights/integrations/ai-agents-mcp/02-what-ai-agents-can-read.html">What AI Agents Can Read</a></li>
+</ul>

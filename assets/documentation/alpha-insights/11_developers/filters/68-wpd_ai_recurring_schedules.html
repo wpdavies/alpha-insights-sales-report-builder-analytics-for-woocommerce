@@ -1,0 +1,69 @@
+<h2>Filter: wpd_ai_recurring_schedules</h2>
+
+<p>Add, change or turn off the recurring background tasks Alpha Insights keeps scheduled in Action Scheduler.</p>
+
+<h3>Description</h3>
+
+<p>Alpha Insights keeps its recurring tasks (cache rebuilds, log cleanup, product and customer analytics, migration checks, integration syncs) scheduled in WooCommerce's Action Scheduler. Each entry is keyed by the action hook that runs. Alpha Insights checks the list about once an hour and after each update: it schedules any task that is missing, and unschedules tasks marked as disabled.</p>
+
+<h4>Schedule keys</h4>
+<ul>
+<li><code>interval</code> (int, required): seconds between runs.</li>
+<li><code>first_run</code> (int): Unix timestamp of the first run. Default now.</li>
+<li><code>args</code> (array): arguments passed to the hook.</li>
+<li><code>group</code> (string): Action Scheduler group. Default <code>WP Davies</code>.</li>
+<li><code>enabled</code> (bool): <code>false</code> unschedules the task. Default <code>true</code>.</li>
+<li><code>keep_when_disabled</code> (bool): keep existing scheduled actions when <code>enabled</code> is <code>false</code>.</li>
+</ul>
+
+<h4>Location</h4>
+
+<p><strong>File:</strong> <code>includes/classes/WPDAI_Action_Scheduler.php</code></p>
+<p><strong>Method:</strong> <code>WPDAI_Action_Scheduler::get_recurring_schedules()</code></p>
+<p><strong>Since:</strong> 5.18.0</p>
+
+<h3>Parameters</h3>
+
+<table>
+    <tr>
+        <th>Parameter</th>
+        <th>Type</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td>$schedules</td>
+        <td>array</td>
+        <td>Recurring tasks, keyed by action hook.</td>
+    </tr>
+    <tr>
+        <td>$scheduler</td>
+        <td>WPDAI_Action_Scheduler</td>
+        <td>The scheduler instance.</td>
+    </tr>
+</table>
+
+<h3>Return</h3>
+
+<p><strong>array</strong>: recurring tasks, keyed by action hook.</p>
+
+<h3>Example</h3>
+
+<pre><code>// Run your own task every day, alongside the Alpha Insights tasks.
+add_filter( 'wpd_ai_recurring_schedules', function( $schedules ) {
+    $schedules['my_plugin_daily_export'] = array(
+        'interval'  =&gt; DAY_IN_SECONDS,
+        'first_run' =&gt; time() + HOUR_IN_SECONDS,
+    );
+    return $schedules;
+} );
+
+add_action( 'my_plugin_daily_export', 'my_plugin_run_daily_export' );</code></pre>
+
+<h3>Notes</h3>
+
+<ul>
+<li>Changing the interval of a task that is already scheduled doesn't reschedule it. Unschedule it first with <code>as_unschedule_all_actions( $hook )</code>.</li>
+<li>New entries can take up to an hour to be scheduled, because the list is only checked hourly.</li>
+<li>This replaces the older <code>wpd_schedule_recurring_events</code> action, which still fires when the list is checked.</li>
+</ul>
+

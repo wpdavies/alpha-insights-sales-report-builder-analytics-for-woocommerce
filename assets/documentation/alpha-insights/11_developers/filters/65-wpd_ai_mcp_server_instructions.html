@@ -1,0 +1,54 @@
+<h2>Filter: wpd_ai_mcp_server_instructions</h2>
+
+<p>Filter the instructions the Alpha Insights MCP server sends to AI agents when they connect.</p>
+
+<h3>Description</h3>
+
+<p>When an agent connects to the Alpha Insights MCP server, it receives instructions that explain the workflow (list entities, describe, then query), how to keep requests small, what <code>meta.incomplete</code> means, the store currency, and how Alpha Insights defines order cost, gross profit and net profit. Use this filter to add store-specific context, such as your financial year or which order statuses you count as sales.</p>
+
+<h4>Location</h4>
+
+<p><strong>File:</strong> <code>includes/mcp/WPDAI_MCP_Server.php</code></p>
+<p><strong>Method:</strong> <code>WPDAI_MCP_Server::get_instructions()</code></p>
+<p><strong>Since:</strong> 5.18.0</p>
+
+<h3>Parameters</h3>
+
+<table>
+    <tr>
+        <th>Parameter</th>
+        <th>Type</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td>$lines</td>
+        <td>string[]</td>
+        <td>Instruction paragraphs. They are joined with blank lines.</td>
+    </tr>
+</table>
+
+<h3>Return</h3>
+
+<p><strong>string[]</strong>: instruction paragraphs.</p>
+
+<h3>Example</h3>
+
+<pre><code>add_filter( 'wpd_ai_mcp_server_instructions', function( $lines ) {
+    $lines[] = 'Our financial year runs from 1 July to 30 June. "This year" means the current financial year.';
+    $lines[] = 'Wholesale orders use the "wc-wholesale" status; exclude them unless the user asks about wholesale.';
+    return $lines;
+} );</code></pre>
+
+<h3>Notes</h3>
+
+<ul>
+<li>Keep additions short: agents read these on every connection.</li>
+<li>Instructions only apply to the dedicated Alpha Insights server, not the MCP Adapter's default server.</li>
+</ul>
+
+<h3>Related</h3>
+
+<ul>
+<li><a href="/documentation/alpha-insights/developers/ai-agents-api/01-abilities-rest-and-mcp-reference.html">Abilities, REST and MCP Reference</a></li>
+<li><a href="/documentation/alpha-insights/integrations/ai-agents-mcp/01-setting-up-ai-agents.html">Setting Up AI Agents</a></li>
+</ul>

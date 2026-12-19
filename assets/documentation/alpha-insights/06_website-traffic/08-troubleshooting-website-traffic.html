@@ -421,15 +421,9 @@ $traffic_type = new WPDAI_Traffic_Type_Detection($referral_url, $query_params);
 $source = $traffic_type->determine_traffic_source();
 echo "Traffic source: " . $source;</code></pre>
 
-<p><strong>4. Add custom source detection</strong></p>
+<p><strong>4. Label an unrecognised platform</strong></p>
 
-<pre><code>// If platform not recognized, add via filter
-add_filter('wpd_traffic_source', function($source, $referral_url, $query_params) {
-  if (strpos($referral_url, 'custom-platform.com') !== false) {
-    return 'Custom Platform';
-  }
-  return $source;
-}, 10, 3);</code></pre>
+<p>There is no filter for traffic source detection. If a platform isn't recognised, tag the links it sends you with UTM parameters, for example <code>?utm_source=custom-platform&amp;utm_medium=referral</code>. Alpha Insights then reports the visits under that source.</p>
 
 <h3>Issue 7: Data Appears Delayed or Missing</h3>
 
@@ -789,6 +783,6 @@ ALTER TABLE wp_wpd_ai_events ADD INDEX idx_date (date_created_gmt);</code></pre>
 <li><a href='/documentation/alpha-insights/website-traffic/understanding-website-analytics.html'>Website Analytics Overview</a> - Core tracking concepts</li>
 <li><a href='/documentation/alpha-insights/website-traffic/traffic-source-analysis.html'>Traffic Source Analysis</a> - Optimize based on sources</li>
 <li><a href='/documentation/alpha-insights/settings/general-settings-overview.html'>General Settings</a> - Configure tracking options</li>
-<li><a href='/documentation/alpha-insights/developers/overview/developer-introduction.html'>Developer Documentation</a> - Custom implementations</li>
+<li><a href='/documentation/alpha-insights/developers/'>Developer Documentation</a> - Custom implementations</li>
 </ul>
 

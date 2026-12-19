@@ -162,6 +162,16 @@ class WPDAI_Integrations_Manager {
 			)
 		);
 		$manager->register_integration_metadata(
+			'ai-agents',
+			array(
+				'label'       => __( 'AI Agents (MCP)', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'description' => __( 'Let AI assistants like Claude, Cursor and VS Code read your Alpha Insights data through a secure, read-only MCP server', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'is_pro'      => false,
+				'logo_url'    => WPD_AI_URL_PATH . 'assets/img/integrations/ai-agents.svg',
+				'category'    => __( 'Data Management', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+			)
+		);
+		$manager->register_integration_metadata(
 			'shipstation',
 			array(
 				'label'       => __( 'ShipStation', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),

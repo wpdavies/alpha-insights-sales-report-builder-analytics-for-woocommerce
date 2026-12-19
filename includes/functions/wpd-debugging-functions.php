@@ -329,24 +329,20 @@ function wpdai_send_json( $data, $status_code = null ) {
  * 
  */
 function wpdai_get_memory_limit( $return_bytes = false ) {
-	
-    $val 	= trim( ini_get('memory_limit') );
-    $last 	= strtolower($val[strlen($val)-1]);
-    $val 	= substr($val, 0, -1);
 
-    switch($last) {
-        // The 'G' modifier is available since PHP 5.1.0
-        case 'g':
-            $val *= 1024;
-        case 'm':
-            $val *= 1024;
-        case 'k':
-            $val *= 1024;
+    $setting = trim( (string) ini_get( 'memory_limit' ) );
+
+    // Handles K/M/G suffixes and plain byte values. An empty or -1 setting means no limit.
+    $bytes = ( '' === $setting ) ? -1 : wp_convert_hr_to_bytes( $setting );
+    if ( $bytes <= 0 ) {
+        $bytes = PHP_INT_MAX;
     }
 
-    if ( $return_bytes !== true ) $val = round( $val / 1024 / 1024, 2 );
+    if ( true === $return_bytes ) {
+        return $bytes;
+    }
 
-    return $val;
+    return round( $bytes / 1024 / 1024, 2 );
 }
 
 /**

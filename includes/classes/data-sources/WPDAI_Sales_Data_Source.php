@@ -55,6 +55,14 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
         $products_data_table_limit      = $data_warehouse->get_data_table_limit('products');
         $customers_data_table_limit     = $data_warehouse->get_data_table_limit('customers');
 
+        // Totals only (P&L, store profit): order totals and order by-date series, nothing per customer, product, coupon or tax.
+        $totals_only = ( 'totals' === $data_warehouse->get_filter( 'sales_data_scope' ) );
+        if ( $totals_only ) {
+            $orders_data_table_limit    = 0;
+            $products_data_table_limit  = 0;
+            $customers_data_table_limit = 0;
+        }
+
         // Filters
         $order_status_filter            = $data_warehouse->get_data_filter('orders', 'order_status');
         $billing_email_filter           = $data_warehouse->get_data_filter('orders', 'billing_email');
@@ -116,6 +124,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                 'total_tax_collected' 					    => 0,
                 'total_custom_order_costs'                  => 0,
                 'total_custom_product_costs'                => 0,
+                'total_refund_cost_adjustment'              => 0,
                 'total_product_cost_of_goods'               => 0,
                 'largest_order_revenue' 				    => 0,
                 'largest_order_cost' 					    => 0,
@@ -436,6 +445,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
         $customers_with_refund_count                = 0;
         $total_custom_order_costs                   = 0;
         $total_custom_product_costs                 = 0;
+        $total_refund_cost_adjustment               = 0; // Change to total cost from refunds dated in this range
         $total_product_cost_of_goods                = 0;
 
         // Build Query
@@ -997,54 +1007,28 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                     if( isset($data_by_date['tax_metrics']['taxes_collected_by_date'][$date_range_key]) ) $data_by_date['tax_metrics']['taxes_collected_by_date'][$date_range_key] += $order_data['total_order_tax'];
                 }
 
-                // Custom Order Costs
-                if ( is_array($order_data['custom_order_cost_data']) && ! empty($order_data['custom_order_cost_data']) ) {
+                // Custom order and product costs, by label. Totals come from the order's own cost
+                // components, so they match what total_order_cost was built from.
+                $total_custom_order_costs   += isset( $order_data['total_custom_order_costs'] ) ? (float) $order_data['total_custom_order_costs'] : 0;
+                $total_custom_product_costs += isset( $order_data['total_product_custom_costs'] ) ? (float) $order_data['total_product_custom_costs'] : 0;
 
-                    foreach( $order_data['custom_order_cost_data'] as $custom_order_cost_slug => $custom_order_cost_value ) {
-
-                        // Only add if its a number
-                        if ( is_numeric($custom_order_cost_value) && $custom_order_cost_value > 0 ) {
-
-                            // Get the clean label
-                            $custom_order_cost_label = ( isset($custom_order_cost_options[$custom_order_cost_slug]) ) ? $custom_order_cost_options[$custom_order_cost_slug]['label'] : $custom_order_cost_slug;
-
-                            // Setup default variable
-                            if ( ! isset($custom_order_cost_data[$custom_order_cost_label]) ) $custom_order_cost_data[$custom_order_cost_label] = 0;
-
-                            // Add to total
-                            $custom_order_cost_data[$custom_order_cost_label] += $custom_order_cost_value;
-
-                            // Add to total
-                            $total_custom_order_costs += $custom_order_cost_value;
-
-                        }
-
+                $order_custom_product_cost_lines = array();
+                if ( isset( $order_data['custom_product_cost_data'] ) && is_array( $order_data['custom_product_cost_data'] ) ) {
+                    foreach ( $order_data['custom_product_cost_data'] as $custom_product_cost_slug => $custom_product_cost_item ) {
+                        if ( ! is_array( $custom_product_cost_item ) ) continue;
+                        $custom_product_cost_label = ! empty( $custom_product_cost_item['label'] ) ? $custom_product_cost_item['label'] : wpdai_clean_string( $custom_product_cost_slug );
+                        if ( ! isset( $order_custom_product_cost_lines[ $custom_product_cost_label ] ) ) $order_custom_product_cost_lines[ $custom_product_cost_label ] = 0;
+                        $order_custom_product_cost_lines[ $custom_product_cost_label ] += isset( $custom_product_cost_item['total_value'] ) && is_numeric( $custom_product_cost_item['total_value'] ) ? (float) $custom_product_cost_item['total_value'] : 0;
                     }
-
                 }
 
-                // Total Custom Product Costs
-                if ( is_array($order_data['custom_product_cost_data']) && ! empty($order_data['custom_product_cost_data']) ) {
-
-                    foreach( $order_data['custom_product_cost_data'] as $custom_product_cost_slug => $custom_product_cost_data ) {
-
-                        // Only add if its a number
-                        if ( is_numeric($custom_product_cost_data['total_value']) && $custom_product_cost_data['total_value'] > 0 ) {
-
-                            // Setup default variable
-                            if ( ! isset($custom_order_cost_data[$custom_product_cost_data['label']]) ) $custom_order_cost_data[$custom_product_cost_data['label']] = 0;
-
-                            // Add to total
-                            $custom_order_cost_data[$custom_product_cost_data['label']] += $custom_product_cost_data['total_value'];
-
-                            // Increment Total
-                            $total_custom_product_costs += (float) $custom_product_cost_data['total_value'];
-
-                        }
-
-                    }
-
-                }
+                $this->add_cost_lines(
+                    $custom_order_cost_data,
+                    $order_data,
+                    isset( $order_data['custom_order_cost_data'] ) && is_array( $order_data['custom_order_cost_data'] ) ? $order_data['custom_order_cost_data'] : array(),
+                    $order_custom_product_cost_lines,
+                    $custom_order_cost_options
+                );
 
                 // Inside the order loop, after processing the order:
                 $gateway_id = $payment_gateway;
@@ -1113,6 +1097,21 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                 // Data By Date
                 if( isset($data_by_date['product_metrics']['product_revenue_by_date'][$date_range_key]) ) $data_by_date['product_metrics']['product_revenue_by_date'][$date_range_key] += $order_data['total_product_revenue'];
                 if( isset($data_by_date['product_metrics']['quantity_sold_by_date'][$date_range_key]) ) $data_by_date['product_metrics']['quantity_sold_by_date'][$date_range_key] += $order_data['total_qty_sold'];
+
+                // Totals only: everything below is acquisition, customer, coupon, product and tax detail.
+                // Keep the scalar product totals, which cost nothing to hold, so order and product totals match a full fetch.
+                if ( $totals_only ) {
+                    if ( isset( $order_data['product_data'] ) && is_array( $order_data['product_data'] ) ) {
+                        foreach ( $order_data['product_data'] as $product_data ) {
+                            $unique_sku_array[ $product_data['product_id'] ] = true;
+                            $total_product_line_items_sold++;
+                            $total_product_profit_at_rrp += $product_data['product_revenue_at_rrp'] - $product_data['total_cost_of_goods'];
+                            $total_product_profit        += $product_data['total_profit'];
+                            if ( $product_data['qty_sold'] > $largest_quantity_sold_per_order ) $largest_quantity_sold_per_order = $product_data['qty_sold'];
+                        }
+                    }
+                    continue;
+                }
 
 
                 /**
@@ -1238,8 +1237,9 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                 $device_browser         = ( isset( $order_data['device_browser'] ) ) ? $order_data['device_browser'] : 'Unknown';
 
                 // Track unique customers
-                if ( ! in_array($billing_email, $unique_customer_daily_data_tracking) ) {
-                    $unique_customer_daily_data_tracking[] = $billing_email;
+                // Keyed by email: an isset() lookup stays fast on large stores, where in_array() scanned every customer seen so far.
+                if ( ! isset( $unique_customer_daily_data_tracking[ (string) $billing_email ] ) ) {
+                    $unique_customer_daily_data_tracking[ (string) $billing_email ] = true;
                     if ( isset($data_by_date['customer_metrics']['unique_customer_orders_by_date'][$date_range_key]) ) $data_by_date['customer_metrics']['unique_customer_orders_by_date'][$date_range_key]++;
                 }
 
@@ -1494,7 +1494,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                     foreach( $order_data['product_data'] as $product_id => $product_data ) {
                         
                         // Required for all reports
-                        $unique_sku_array[] = $product_data['product_id'];
+                        $unique_sku_array[ $product_data['product_id'] ] = true; // Keyed set, so it grows by product rather than by line item
                         $total_product_line_items_sold++;
 
                         /**
@@ -1844,8 +1844,15 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
             
         }
 
+        // Totals only: the brand and supplier passes below build per-product series that are not needed.
+        // Brand and supplier filters were already applied to the orders above.
+        if ( $totals_only ) {
+            $brand_reporting_enabled    = false;
+            $supplier_reporting_enabled = false;
+        }
+
         // Any Figures we need for easy calculation
-        $total_skus_sold = (is_array($unique_sku_array)) ? count( array_unique( $unique_sku_array ) ) : 0;
+        $total_skus_sold = (is_array($unique_sku_array)) ? count( $unique_sku_array ) : 0;
 
         // Additional Product Data Calculations
         $average_qty_sold_per_day                   = wpdai_divide( $total_qty_sold, $n_days_period );
@@ -2011,50 +2018,102 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
             }
         }
 
-        // Handle some refund adjustments
-        // Pick up the orders that we've marked as refunded in this timeline, so we can make the correct GP adjustments
-        // Chris working here
-        $original_order_ids_with_refund_adjustments_already_calculated = array();
+        /**
+         * 
+         *  Refund adjustments
+         * 
+         *  Orders above are counted at their pre-refund values on the order date. Each refund dated in
+         *  this range now applies its own recorded change, component by component, on the refund date
+         *  (see WPDAI_Order_Calculator::allocate_refund_changes()). Adjusting every cost component keeps
+         *  the cost lines adding up to total cost, and applying each refund's own change keeps an order
+         *  with several refunds from being counted in full in every period that holds one of them.
+         * 
+         **/
+        $refund_adjustments_by_order = array(); // order_id => adjustments array, or false
+        $orders_recalculated_for_refund_adjustments = array();
         foreach( $data_table['refund_metrics']['refunds'] as $refund_data ) {
 
-            $date_key = wpdai_utc_timestamp_to_date_key( $refund_data['refund_date'], $date_format );
-            $original_order_id = $refund_data['parent_order_id'];
+            // Memory Check
+            if ( wpdai_is_memory_usage_greater_than() ) {
+                $data_warehouse->mark_memory_exhausted();
+                $data_warehouse->set_error(
+                    sprintf(
+                        /* translators: %s: PHP memory limit */
+                        __( 'You\'ve exhausted your memory usage while applying refund adjustments, so costs and profit may not include every refund in this range. Increase your PHP memory limit or reduce the date range. Your current PHP memory limit is %s.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+                        $memory_limit
+                    )
+                );
+                break;
+            }
 
-            // Skip orders we've already looked at
-            if ( in_array( $original_order_id, $original_order_ids_with_refund_adjustments_already_calculated ) ) {
+            $refund_id       = isset( $refund_data['refund_id'] ) ? (int) $refund_data['refund_id'] : 0;
+            $parent_order_id = isset( $refund_data['parent_order_id'] ) ? (int) $refund_data['parent_order_id'] : 0;
+            if ( $refund_id <= 0 || $parent_order_id <= 0 ) continue;
+
+            if ( ! array_key_exists( $parent_order_id, $refund_adjustments_by_order ) ) {
+                $refund_adjustments_by_order[ $parent_order_id ] = $this->get_stored_refund_adjustments( $parent_order_id );
+            }
+
+            // Cached before refund adjustments were stored, or before this refund existed: recalculate and save once.
+            $adjustments = $refund_adjustments_by_order[ $parent_order_id ];
+            if ( ! isset( $adjustments['refund_changes'][ $refund_id ] ) && ! isset( $orders_recalculated_for_refund_adjustments[ $parent_order_id ] ) ) {
+                $orders_recalculated_for_refund_adjustments[ $parent_order_id ] = true;
+                $refund_adjustments_by_order[ $parent_order_id ] = $this->get_stored_refund_adjustments( $parent_order_id, true );
+                $adjustments = $refund_adjustments_by_order[ $parent_order_id ];
+            }
+
+            if ( ! isset( $adjustments['refund_changes'][ $refund_id ] ) ) {
+                wpdai_write_log( sprintf( 'No refund adjustment found for refund #%d on order #%d.', $refund_id, $parent_order_id ), 'refund_adjustments' );
                 continue;
             }
 
-            // Fetch the old & new order data
-            $order_calculations_before_refund_applied = wpdai_calculate_cost_profit_by_order( $original_order_id );
-            $order_calculations_after_refund_applied = wpdai_calculate_cost_profit_by_order( $original_order_id, true, true );
+            $refund_change = $adjustments['refund_changes'][ $refund_id ];
+            $change_totals = isset( $refund_change['totals'] ) && is_array( $refund_change['totals'] ) ? $refund_change['totals'] : array();
+            $change        = function( $key ) use ( $change_totals ) {
+                return isset( $change_totals[ $key ] ) ? (float) $change_totals[ $key ] : 0.0;
+            };
 
-            // Must have valid data
-            if ( ! is_array($order_calculations_before_refund_applied) || ! is_array($order_calculations_after_refund_applied) ) {
-                continue;
+            // Headline totals
+            $total_profit                 += $change( 'total_order_profit' );
+            $total_cost                   += $change( 'total_order_cost' );
+            $total_tax_owed               += $change( 'total_order_tax' );
+            $total_refund_cost_adjustment += $change( 'total_order_cost' );
+
+            // Cost components, so they still add up to total cost
+            $total_product_cost_of_goods  += $change( 'total_product_cost_of_goods' );
+            $total_custom_product_costs   += $change( 'total_product_custom_costs' );
+            $total_product_cost           += $change( 'total_product_cost' );
+            $total_shipping_cost          += $change( 'total_shipping_cost' );
+            $total_payment_gateway_costs  += $change( 'payment_gateway_cost' );
+            $total_custom_order_costs     += $change( 'total_custom_order_costs' );
+
+            // Custom cost lines, grouped by label as in the order loop
+            $custom_product_cost_change_lines = array();
+            $custom_product_cost_changes = isset( $refund_change['custom_product_costs'] ) && is_array( $refund_change['custom_product_costs'] ) ? $refund_change['custom_product_costs'] : array();
+            foreach ( $custom_product_cost_changes as $custom_product_cost_slug => $custom_product_cost_change ) {
+                $custom_product_cost_label = ! empty( $adjustments['custom_product_cost_labels'][ $custom_product_cost_slug ] ) ? $adjustments['custom_product_cost_labels'][ $custom_product_cost_slug ] : wpdai_clean_string( $custom_product_cost_slug );
+                if ( ! isset( $custom_product_cost_change_lines[ $custom_product_cost_label ] ) ) $custom_product_cost_change_lines[ $custom_product_cost_label ] = 0;
+                $custom_product_cost_change_lines[ $custom_product_cost_label ] += (float) $custom_product_cost_change;
             }
 
-            // Calculate any variances we need to adjust for with our refunded orders
-	        $gross_profit_difference = $order_calculations_before_refund_applied['total_order_profit'] - $order_calculations_after_refund_applied['total_order_profit'];
-            $cost_difference = $order_calculations_before_refund_applied['total_order_cost'] - $order_calculations_after_refund_applied['total_order_cost'];
-            $tax_difference = $order_calculations_before_refund_applied['total_order_tax'] - $order_calculations_after_refund_applied['total_order_tax'];
+            $this->add_cost_lines(
+                $custom_order_cost_data,
+                $change_totals,
+                isset( $refund_change['custom_order_costs'] ) && is_array( $refund_change['custom_order_costs'] ) ? $refund_change['custom_order_costs'] : array(),
+                $custom_product_cost_change_lines,
+                $custom_order_cost_options
+            );
 
-            // Adjust the GP when a refund is applied
-            if( is_numeric($gross_profit_difference) && isset($data_by_date['order_metrics']['profit_by_date'][$date_key]) ) {
-                $data_by_date['order_metrics']['profit_by_date'][$date_key] += $gross_profit_difference;
+            // Profit on the refund date
+            $refund_date_key = wpdai_utc_timestamp_to_date_key( $refund_data['refund_date'], $date_format );
+            if ( isset( $data_by_date['order_metrics']['profit_by_date'][ $refund_date_key ] ) ) {
+                $data_by_date['order_metrics']['profit_by_date'][ $refund_date_key ] += $change( 'total_order_profit' );
             }
-
-            // Adjust the total values according to our data coming back in for refund adjustments
-            $total_profit += $gross_profit_difference;
-            $total_cost += $cost_difference;
-            $total_tax_owed += $tax_difference;
-
-            // Add the order id into our array so we don't double calculate, timing may be loose, but calculations will be accurate
-            $original_order_ids_with_refund_adjustments_already_calculated[] = $original_order_id;
 
         }
+        unset( $refund_adjustments_by_order, $orders_recalculated_for_refund_adjustments );
 
-        foreach( $data_warehouse->get_data_by_date_range_container() as $date_range_key => $array_values ) { // Chris
+        foreach( $data_warehouse->get_data_by_date_range_container() as $date_range_key => $array_values ) {
 
             $refund_amount = ( isset($data_by_date['refund_metrics']['amount_refunded_by_date'][$date_range_key]) ) ? $data_by_date['refund_metrics']['amount_refunded_by_date'][$date_range_key] : 0;
             $refund_amount_ex_tax = ( isset($data_by_date['refund_metrics']['amount_refunded_ex_tax_by_date'][$date_range_key]) ) ? $data_by_date['refund_metrics']['amount_refunded_ex_tax_by_date'][$date_range_key] : 0;
@@ -2062,6 +2121,11 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
             // Adjust the revenue by date
             if( isset($data_by_date['order_metrics']['revenue_by_date'][$date_range_key]) ) $data_by_date['order_metrics']['revenue_by_date'][$date_range_key] -= $refund_amount;
             if( isset($data_by_date['order_metrics']['revenue_excluding_tax_by_date'][$date_range_key]) ) $data_by_date['order_metrics']['revenue_excluding_tax_by_date'][$date_range_key] -= $refund_amount_ex_tax;
+
+            // Margin by date, now that profit and revenue both include refunds
+            if( isset($data_by_date['order_metrics']['average_order_margin_by_date'][$date_range_key]) && isset($data_by_date['order_metrics']['profit_by_date'][$date_range_key]) && isset($data_by_date['order_metrics']['revenue_excluding_tax_by_date'][$date_range_key]) ) {
+                $data_by_date['order_metrics']['average_order_margin_by_date'][$date_range_key] = wpdai_calculate_margin( $data_by_date['order_metrics']['profit_by_date'][$date_range_key], $data_by_date['order_metrics']['revenue_excluding_tax_by_date'][$date_range_key] );
+            }
 
         }
 
@@ -2347,6 +2411,11 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
             unset( $data );
         }
 
+        // Drop cost lines that net to nothing over the range (e.g. a cost fully reversed by refunds)
+        foreach ( $custom_order_cost_data as $custom_order_cost_label => $custom_order_cost_value ) {
+            if ( abs( (float) $custom_order_cost_value ) < 0.005 ) unset( $custom_order_cost_data[ $custom_order_cost_label ] );
+        }
+
         // Calculate order costs (custom product costs are included in this)
         $categorized_data['order_metrics']['order_cost_breakdown'] = array( 'cost_of_goods' => $total_product_cost_of_goods, 'shipping_cost' => $total_shipping_cost, 'payment_gateway_fees' => $total_payment_gateway_costs );
         if ( is_array($custom_order_cost_data) && ! empty($custom_order_cost_data) ) {
@@ -2386,6 +2455,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
         // Custom Costs
         $totals['order_metrics']['total_custom_order_costs']                  = $total_custom_order_costs;
+        $totals['order_metrics']['total_refund_cost_adjustment']              = $total_refund_cost_adjustment;
 
         $categorized_data['order_metrics']['custom_order_cost_data']          = $custom_order_cost_data;
         $totals['order_metrics']['total_custom_product_costs']                = $total_custom_product_costs;
@@ -2670,6 +2740,90 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
         );
 
         return apply_filters( 'wpd_alpha_insights_data_source_sales', $sales_data, $data_warehouse );
+    }
+
+    /**
+     * Adds one order's custom cost lines, or one refund's change to them, to the report's lines by label.
+     *
+     * The lines are drawn from the same figures that make up total_order_cost, so cost of goods,
+     * shipping, payment gateway fees and these lines always add up to it. Where a labelled breakdown
+     * does not cover its total, the difference gets its own line instead of being lost. That covers
+     * order-level overrides (_wpd_ai_total_order_product_custom_cost), costs changed by the
+     * wpd_ai_calculate_cost_profit_by_order filter, and refund records saved before a fix.
+     * A custom order cost that has since been deleted from settings keeps its line, named from its slug.
+     *
+     * @since 5.17.1
+     * @param array $cost_lines                Report lines, label => amount. Updated in place.
+     * @param array $amounts                   Order calculation, or a refund change's totals. Uses total_order_cost,
+     *                                         total_product_cost_of_goods, total_shipping_cost, payment_gateway_cost,
+     *                                         total_custom_order_costs and total_product_custom_costs.
+     * @param array $custom_order_costs        Custom order cost slug => amount.
+     * @param array $custom_product_cost_lines Custom product cost label => amount.
+     * @param array $custom_order_cost_options Saved custom order cost settings, for labels.
+     * @return void
+     */
+    private function add_cost_lines( array &$cost_lines, array $amounts, array $custom_order_costs, array $custom_product_cost_lines, array $custom_order_cost_options ) {
+
+        $amount = function( $key ) use ( $amounts ) {
+            return isset( $amounts[ $key ] ) && is_numeric( $amounts[ $key ] ) ? (float) $amounts[ $key ] : 0.0;
+        };
+        $add = function( $label, $value ) use ( &$cost_lines ) {
+            if ( 0.0 === (float) $value ) return;
+            if ( ! isset( $cost_lines[ $label ] ) ) $cost_lines[ $label ] = 0;
+            $cost_lines[ $label ] += (float) $value;
+        };
+
+        // Custom order costs
+        $custom_order_cost_sum = 0.0;
+        foreach ( $custom_order_costs as $slug => $value ) {
+            if ( ! is_numeric( $value ) ) continue;
+            $label = ( isset( $custom_order_cost_options[ $slug ]['label'] ) && '' !== $custom_order_cost_options[ $slug ]['label'] ) ? $custom_order_cost_options[ $slug ]['label'] : wpdai_clean_string( $slug );
+            $add( $label, $value );
+            $custom_order_cost_sum += (float) $value;
+        }
+        $add( __( 'Other Custom Order Costs', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ), round( $amount( 'total_custom_order_costs' ) - $custom_order_cost_sum, 6 ) );
+
+        // Custom product costs
+        $custom_product_cost_sum = 0.0;
+        foreach ( $custom_product_cost_lines as $label => $value ) {
+            if ( ! is_numeric( $value ) ) continue;
+            $add( $label, $value );
+            $custom_product_cost_sum += (float) $value;
+        }
+        $add( __( 'Other Custom Product Costs', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ), round( $amount( 'total_product_custom_costs' ) - $custom_product_cost_sum, 6 ) );
+
+        // Anything in total cost outside the standard components
+        $components = $amount( 'total_product_cost_of_goods' ) + $amount( 'total_shipping_cost' ) + $amount( 'payment_gateway_cost' ) + $amount( 'total_custom_order_costs' ) + $amount( 'total_product_custom_costs' );
+        $add( __( 'Other Order Costs', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ), round( $amount( 'total_order_cost' ) - $components, 6 ) );
+
+    }
+
+    /**
+     * Refund adjustments stored on an order's calculation.
+     *
+     * @since 5.17.0
+     * @param int  $order_id    Parent order ID.
+     * @param bool $recalculate Recalculate and save the order first (for caches older than this format).
+     * @return array|false Adjustments array (refund_changes, custom_product_cost_labels), or false.
+     */
+    private function get_stored_refund_adjustments( $order_id, $recalculate = false ) {
+        $order_calculations = wpdai_calculate_cost_profit_by_order( $order_id, $recalculate );
+        if ( ! is_array( $order_calculations ) || empty( $order_calculations['refund_adjustments'] ) || ! is_array( $order_calculations['refund_adjustments'] ) ) {
+            return false;
+        }
+
+        $adjustments = $order_calculations['refund_adjustments'];
+        if ( ! isset( $adjustments['version'] ) || (int) $adjustments['version'] !== WPDAI_Order_Calculator::REFUND_ADJUSTMENTS_VERSION ) {
+            return false;
+        }
+
+        return wp_parse_args(
+            $adjustments,
+            array(
+                'refund_changes'             => array(),
+                'custom_product_cost_labels' => array(),
+            )
+        );
     }
 
     /**

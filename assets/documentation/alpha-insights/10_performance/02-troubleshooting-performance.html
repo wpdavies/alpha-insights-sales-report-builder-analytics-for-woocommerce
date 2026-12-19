@@ -62,12 +62,29 @@
     <strong>Solutions:</strong>
 </p>
 <ol>
-    <li>Check Tools → System Status → PHP Memory Limit</li>
+    <li>Check WooCommerce → Status → PHP Memory Limit</li>
     <li>Should be 256MB minimum, 512MB recommended</li>
     <li>Contact host to increase memory limit</li>
-    <li>Or add to wp-config.php:<code>define('WP_MEMORY_LIMIT', '512M');</code>
-    </li>
+    <li>Or add to wp-config.php:<code>define('WP_MAX_MEMORY_LIMIT', '512M');</code> (admin screens, where reports run, use <code>WP_MAX_MEMORY_LIMIT</code> rather than <code>WP_MEMORY_LIMIT</code>). Your host's PHP limit still caps this.</li>
 </ol>
+<p>Alpha Insights already raises the PHP memory limit to 512M while it builds a report or the Expense Manager dashboard, if your server allows it, and puts it back afterwards.</p>
+<h3>Issue: "Report Stopped Early" or Incomplete Figures</h3>
+<p>
+    <strong>Symptoms:</strong> A report shows an error saying it stopped early or some data could not be loaded, or the Expense Manager dashboard shows a notice that figures may be incomplete.
+</p>
+<p>
+    <strong>Why:</strong> Before PHP runs out of memory, Alpha Insights stops reading more data and shows what it has collected so far, with a warning, instead of crashing or showing partial totals as if they were complete. Comparison data is skipped in that case.
+</p>
+<p>
+    <strong>Solutions:</strong>
+</p>
+<ol>
+    <li>Use a shorter date range, or split a long period into smaller ones (for example, months instead of a full year).</li>
+    <li>Turn off the comparison period for very long ranges: it runs the report twice.</li>
+    <li>Keep Profit &amp; Loss and expense reports separate from order, product and customer tables. Reports that only use Profit &amp; Loss or expense widgets load much less data.</li>
+    <li>Ask your host to raise the PHP memory limit.</li>
+</ol>
+<p>If a report still runs out of memory or time, the error is written to the Alpha Insights logs (<strong>Settings → Debug Settings</strong>) and the PHP error log.</p>
 <h3>Issue: Background Tasks Not Processing</h3>
 <p>
     <strong>Symptoms:</strong> Historical data not processing, tasks queued but not completing
@@ -76,7 +93,7 @@
     <strong>Check:</strong>
 </p>
 <ol>
-    <li>Tools → Background Tasks</li>
+    <li>Tools → Scheduled Actions (WP Davies group)</li>
     <li>See task queue status</li>
     <li>Check last processed time</li>
 </ol>
@@ -92,7 +109,7 @@
 <h4>Diagnostic Tools</h4>
 <h3>System Status Check</h3>
 <ol>
-    <li>Alpha Insights → Tools → System Status</li>
+    <li>WooCommerce → Status</li>
     <li>
         <ul>
             <li>PHP version and settings</li>

@@ -1,78 +1,49 @@
 ﻿<h2>Setting Up Custom Product Costs</h2>
-<p>Beyond standard product costs, Alpha Insights supports advanced cost calculation methods for complex scenarios like variable costs, tiered pricing, or dynamic cost calculations.</p>
-<h3>Standard Product Cost</h3>
-<p>Simple cost per unit:</p>
+<p>Custom product costs let you add your own costs to every unit sold, on top of the product's cost price. Use them for costs that scale with quantity, such as packaging per item, labels, royalties or per-item handling.</p>
+<p>Custom product costs are included in each order's product costs and profit, and each gets its own line under <strong>Cost Of Sales</strong> on the Profit &amp; Loss statement.</p>
+<p>To set a product's main cost price, use the <a href="/documentation/alpha-insights/cost-of-goods-manager/01-understanding-cost-of-goods-manager.html">Cost of Goods Manager</a> or the product's <strong>Alpha Insights Cost Of Goods</strong> tab.</p>
+
+<h3>Creating a Custom Product Cost</h3>
 <ol>
-<li>Edit product in WooCommerce</li>
-<li>Find Alpha Insights tab</li>
-<li>Enter cost (e.g., $25.00)</li>
-<li>Save</li>
+<li>Go to <strong>Alpha Insights → Settings → General Settings</strong>.</li>
+<li>Scroll to <strong>Custom Order &amp; Product Costs</strong>, then <strong>Create Custom Product Costs</strong>.</li>
+<li>In the empty row, enter a <strong>Name</strong>, for example "Packing Fees".</li>
+<li>Set the default cost per unit:
+<ul>
+<li><strong>Percent Of Sell Price:</strong> a percentage of the price the customer paid for each unit, including tax.</li>
+<li><strong>+ Static Fee:</strong> a fixed amount per unit, in your store currency.</li>
+</ul>
+For example, a $0.80 static fee adds $2.40 to a line of 3 units.</li>
+<li>Click <strong>Save Changes</strong>.</li>
 </ol>
-<h3>Variable Product Costs</h3>
-<p>Different costs for different variations:</p>
+<p>Once saved, the cost gets a <strong>Unique Key</strong>. Alpha Insights stores values against this key, so you can rename the cost later without losing its history.</p>
+
+<h3>Setting a Different Cost for One Product</h3>
 <ol>
-<li>Edit variable product</li>
-<li>Go to Variations tab</li>
-<li>Expand each variation</li>
-<li>Enter cost specific to that variation</li>
+<li>Edit the product in WooCommerce.</li>
+<li>Open the <strong>Alpha Insights Cost Of Goods</strong> tab in the <strong>Product data</strong> box.</li>
+<li>Enter this product's amount for the custom cost, and update the product.</li>
 </ol>
-<p>
-<strong>Example:</strong>
-</p>
+<p>Orders for that product use its amount instead of the default.</p>
+
+<h3>Changing the Cost on One Order</h3>
+<p>On the order edit screen, each product line shows its custom product costs. Enter a different amount for a line item and update the order to override it for that order only.</p>
+<p>Developers can also set defaults in code with the <a href="/documentation/alpha-insights/developers/filters/07-wpd_ai_custom_product_cost_default_value.html">wpd_ai_custom_product_cost_default_value</a> filter.</p>
+
+<h3>Refunds</h3>
+<p>When items are refunded, custom product costs are reduced by the refunded quantity, on the refund date. On a full refund they're removed, unless you tick <strong>Product Custom Costs</strong> under <strong>Costs to include when an order is fully refunded</strong> in General Settings. See <a href="/documentation/alpha-insights/faqs/10-how-to-handle-refunds.html">How Alpha Insights Handles Refunds</a>.</p>
+
+<h3>Deleting a Custom Product Cost</h3>
+<p>Click <strong>Delete</strong> next to the cost and save. The cost is removed from every order and every report, including past periods and recorded refund adjustments. Amounts set on products and orders for that cost are ignored once it's deleted.</p>
+<h3>Changing a Default Later</h3>
+<p>Defaults aren't stored on each order: Alpha Insights works them out when it calculates the order. Saving a change to a default, or setting it to 0, applies to all orders, past and future. Only amounts entered on individual order lines stay as they are.</p>
+<p>If your cost changed from a certain date, a developer can use the <a href="/documentation/alpha-insights/developers/filters/07-wpd_ai_custom_product_cost_default_value.html">wpd_ai_custom_product_cost_default_value</a> filter to apply each amount by order date.</p>
+
+<h3>On the Profit &amp; Loss Statement</h3>
+<p>Each custom product cost has its own line under <strong>Cost Of Sales</strong>. Any amount that can't be matched to a current cost name shows as <strong>Other Custom Product Costs</strong>, so the lines always add up to <strong>Total Cost Of Sales</strong>.</p>
+
+<h3>Related Documentation</h3>
 <ul>
-<li>Small T-Shirt: $10.00 cost</li>
-<li>Large T-Shirt: $12.00 cost</li>
-<li>XL T-Shirt: $14.00 cost</li>
-</ul>
-<h3>Tiered Costs Based on Quantity</h3>
-<p>Cost changes based on order quantity:</p>
-<ol>
-<li>Enable <strong>Quantity-Based Costs</strong> in product settings</li>
-<li>
-<ul>
-<li>1-10 units: $15.00 each</li>
-<li>11-50 units: $12.00 each</li>
-<li>51+ units: $10.00 each</li>
-</ul>
-</li>
-</ol>
-<h4>Time-Based Costs</h4>
-<p>Costs that change over time (seasonal, supplier changes):</p>
-<ol>
-<li>Set cost with effective date</li>
-<li>Historical orders use cost from that date</li>
-<li>Future orders use current cost</li>
-</ol>
-<h3>Formula-Based Costs</h3>
-<p>Calculate cost dynamically:</p>
-<ul>
-<li>
-<strong>Base cost + options:</strong>$20 + $5 per selected option
-</li>
-<li>
-<strong>Percentage of price:</strong>40% of sale price
-</li>
-<li>
-<strong>Weight-based:</strong>$2 per lb Ã— product weight
-</li>
-</ul>
-<h4>Advanced Cost Options</h4>
-<h3>Include in Cost Calculation</h3>
-<p>Choose what to include:</p>
-<ul>
-<li>Base product cost</li>
-<li>Addon costs (product add-ons)</li>
-<li>Custom fees</li>
-</ul>
-<h3>Cost Allocation Methods</h3>
-<ul>
-<li>
-<strong>Per unit:</strong> Standard method
-</li>
-<li>
-<strong>Per order:</strong> Split evenly across line items
-</li>
-<li>
-<strong>Weighted by price:</strong> Higher-priced items get more cost allocated
-</li>
+<li><a href="/documentation/alpha-insights/additional-features/custom-product-costs/02-custom-product-cost-examples.html">Custom Product Cost Examples</a></li>
+<li><a href="/documentation/alpha-insights/additional-features/custom-order-costs/01-setting-up-custom-order-costs.html">Setting Up Custom Order Costs</a></li>
 </ul>

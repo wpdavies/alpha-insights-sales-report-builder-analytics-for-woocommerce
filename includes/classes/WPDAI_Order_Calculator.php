@@ -133,6 +133,45 @@ class WPDAI_Order_Calculator {
     private $ignore_refunds = false;
 
     /**
+     * 
+     *  Result keys whose refund impact is stored in refund_adjustments['totals']
+     * 
+     *  @var array
+     * 
+     **/
+    const REFUND_ADJUSTMENT_KEYS = array(
+        'total_order_revenue',
+        'total_order_revenue_excluding_tax',
+        'total_order_tax',
+        'total_order_cost',
+        'total_order_profit',
+        'total_product_cost_of_goods',
+        'total_product_custom_costs',
+        'total_product_cost',
+        'total_shipping_cost',
+        'payment_gateway_cost',
+        'total_custom_order_costs',
+    );
+
+    /**
+     * 
+     *  Format version of the stored refund_adjustments array
+     * 
+     *  @var int
+     * 
+     **/
+    const REFUND_ADJUSTMENTS_VERSION = 1;
+
+    /**
+     * 
+     *  Order meta holding each refund's recorded change (refund ID => change)
+     * 
+     *  @var string
+     * 
+     **/
+    const REFUND_CHANGES_META_KEY = '_wpd_ai_refund_changes';
+
+    /**
      *
      *	Calculate the profit of an order by order_id or order object.
      *
@@ -250,6 +289,9 @@ class WPDAI_Order_Calculator {
          *
          **/
         $this->results = apply_filters( 'wpd_ai_calculate_cost_profit_by_order', $this->results, $this->order );
+
+        // Store what this order's refunds changed, so reports can apply it on each refund's date
+        $this->calculate_refund_adjustments();
         
         // Save calculations to data store
         $this->save_calculations();
@@ -1245,8 +1287,11 @@ class WPDAI_Order_Calculator {
 
         if ( is_array($custom_product_cost_defaults) && ! empty($custom_product_cost_defaults) ) {
 
-            // Collect Vars
-            $qty_refunded = ( $this->results['full_refund'] ) ? $quantity : abs( $this->order->get_qty_refunded_for_item( $item->get_id() ) );
+            // Collect Vars. Same guard as product costs: when refunds are ignored, total_refund_amount is 0 and nothing is deducted.
+            $qty_refunded = 0;
+            if ( $this->results['total_refund_amount'] > 0 || $this->results['full_refund'] ) {
+                $qty_refunded = ( $this->results['full_refund'] ) ? $quantity : abs( $this->order->get_qty_refunded_for_item( $item->get_id() ) );
+            }
             $quantity = $quantity - $qty_refunded;
             
             // Check meta storage
@@ -1424,7 +1469,14 @@ class WPDAI_Order_Calculator {
             foreach( $product_data as $product_data_item_id => $product_data_item_data ) {
                 if ( isset($product_data_item_data['custom_product_cost_data']) && is_array($product_data_item_data['custom_product_cost_data']) && ! empty($product_data_item_data['custom_product_cost_data']) ) {
                     foreach( $product_data_item_data['custom_product_cost_data'] as $custom_product_cost_item_slug => $custom_product_cost_item_data ) {
-                        $this->results['total_product_custom_costs'] += $custom_product_cost_item_data['unit_cost'] * $product_data_item_data['qty_refunded'];
+                        $kept_custom_product_cost = $custom_product_cost_item_data['unit_cost'] * $product_data_item_data['qty_refunded'];
+                        $this->results['total_product_custom_costs'] += $kept_custom_product_cost;
+
+                        // Keep the per-cost breakdown in step with the total, so report lines add up
+                        if ( isset( $this->results['custom_product_cost_data'][ $custom_product_cost_item_slug ] ) && is_array( $this->results['custom_product_cost_data'][ $custom_product_cost_item_slug ] ) ) {
+                            $this->results['custom_product_cost_data'][ $custom_product_cost_item_slug ]['total_value']    += $kept_custom_product_cost;
+                            $this->results['custom_product_cost_data'][ $custom_product_cost_item_slug ]['total_quantity'] += $product_data_item_data['qty_refunded'];
+                        }
                     }
                 }
             }
@@ -1466,6 +1518,333 @@ class WPDAI_Order_Calculator {
         $this->results['full_refund'] = 1;
         $this->results['partial_refund'] = 0;
 
+    }
+
+    /**
+     * 
+     *  Stores the impact of this order's refunds in $this->results['refund_adjustments']
+     * 
+     *  Reports count an order at its pre-refund values on the order date, then apply each
+     *  refund's change on the refund date. Each refund's change is fixed when the refund is first
+     *  seen and kept in order meta, so a later refund (for example one that makes the order fully
+     *  refunded and triggers the refunded order cost settings) does not rewrite earlier periods.
+     * 
+     *  @since 5.17.0
+     *  @return void
+     * 
+     **/
+    private function calculate_refund_adjustments() {
+
+        unset( $this->results['refund_adjustments'] );
+
+        // The no-refund calculation itself never carries adjustments
+        if ( $this->ignore_refunds ) return;
+
+        $refund_amounts = array();
+        foreach ( $this->order->get_refunds() as $refund ) {
+            if ( ! is_a( $refund, 'WC_Order_Refund' ) ) continue;
+            $refund_amounts[ (int) $refund->get_id() ] = abs( (float) $refund->get_amount() );
+        }
+
+        $meta_changes   = $this->order->get_meta( self::REFUND_CHANGES_META_KEY );
+        $meta_changes   = is_array( $meta_changes ) ? $meta_changes : array();
+        $stored_changes = ! empty( $meta_changes ) ? $meta_changes : $this->get_cached_refund_changes();
+
+        if ( empty( $refund_amounts ) ) {
+            if ( ! empty( $meta_changes ) ) $this->save_refund_changes_meta( null );
+            return;
+        }
+
+        // Same order, calculated as if no refund had been made (never saved)
+        $calculator_without_refunds = new WPDAI_Order_Calculator( $this->order, true, true );
+        $results_without_refunds    = $calculator_without_refunds->get_results();
+
+        if ( ! is_array( $results_without_refunds ) ) return;
+
+        $total_change   = self::build_refund_change( $this->results, $results_without_refunds );
+        $stored_changes = self::remove_deleted_custom_costs( $stored_changes, $results_without_refunds );
+        $refund_changes = self::allocate_refund_changes( $total_change, $refund_amounts, $stored_changes );
+
+        if ( $refund_changes != $meta_changes ) $this->save_refund_changes_meta( $refund_changes );
+
+        $this->results['refund_adjustments'] = array(
+            'version'                    => self::REFUND_ADJUSTMENTS_VERSION,
+            'refund_changes'             => $refund_changes,
+            'custom_product_cost_labels' => self::get_custom_product_cost_labels( $this->results, $results_without_refunds ),
+        );
+
+    }
+
+    /**
+     * 
+     *  Refund changes recorded in this order's previous calculation cache, if any
+     * 
+     *  @since 5.17.0
+     *  @return array Refund ID => change
+     * 
+     **/
+    private function get_cached_refund_changes() {
+
+        $previous = wpdai_get_order_calculation_cache( $this->order_id );
+
+        if ( is_array( $previous ) && isset( $previous['refund_adjustments']['refund_changes'] ) && is_array( $previous['refund_adjustments']['refund_changes'] ) ) {
+            return $previous['refund_adjustments']['refund_changes'];
+        }
+
+        return array();
+
+    }
+
+    /**
+     * 
+     *  Keeps recorded refund changes in order meta, so they survive a calculation cache rebuild
+     * 
+     *  Only written while the order is being saved (which is when a new refund is first seen).
+     *  Saving order meta at other times makes WooCommerce re-save the order and bump its modified
+     *  date, which a report request must not do. Until then the calculation cache holds the record.
+     * 
+     *  @since 5.17.0
+     *  @param array|null $refund_changes Refund ID => change, or null to remove
+     *  @return void
+     * 
+     **/
+    private function save_refund_changes_meta( $refund_changes ) {
+
+        if ( ! doing_action( 'woocommerce_update_order' ) && ! doing_action( 'woocommerce_new_order' ) ) return;
+
+        if ( null === $refund_changes ) {
+            $this->order->delete_meta_data( self::REFUND_CHANGES_META_KEY );
+        } else {
+            $this->order->update_meta_data( self::REFUND_CHANGES_META_KEY, $refund_changes );
+        }
+
+        $this->order->save_meta_data();
+
+    }
+
+    /**
+     * 
+     *  The change refunds make to an order: result with refunds minus result without.
+     * 
+     *  @since 5.17.0
+     *  @param array $results_with_refunds    Order calculation with refunds applied
+     *  @param array $results_without_refunds Order calculation ignoring refunds
+     *  @return array {
+     *      @type array $totals               Result key (REFUND_ADJUSTMENT_KEYS) => change.
+     *      @type array $custom_order_costs   Custom order cost slug => change.
+     *      @type array $custom_product_costs Custom product cost slug => change.
+     *  }
+     * 
+     **/
+    public static function build_refund_change( array $results_with_refunds, array $results_without_refunds ) {
+
+        $change = self::empty_refund_change();
+
+        foreach ( self::REFUND_ADJUSTMENT_KEYS as $key ) {
+            $with    = isset( $results_with_refunds[ $key ] ) ? (float) $results_with_refunds[ $key ] : 0.0;
+            $without = isset( $results_without_refunds[ $key ] ) ? (float) $results_without_refunds[ $key ] : 0.0;
+            $change['totals'][ $key ] = $with - $without;
+        }
+
+        $with_order_costs    = ( isset( $results_with_refunds['custom_order_cost_data'] ) && is_array( $results_with_refunds['custom_order_cost_data'] ) ) ? $results_with_refunds['custom_order_cost_data'] : array();
+        $without_order_costs = ( isset( $results_without_refunds['custom_order_cost_data'] ) && is_array( $results_without_refunds['custom_order_cost_data'] ) ) ? $results_without_refunds['custom_order_cost_data'] : array();
+        foreach ( array_unique( array_merge( array_keys( $with_order_costs ), array_keys( $without_order_costs ) ) ) as $slug ) {
+            $with    = isset( $with_order_costs[ $slug ] ) && is_numeric( $with_order_costs[ $slug ] ) ? (float) $with_order_costs[ $slug ] : 0.0;
+            $without = isset( $without_order_costs[ $slug ] ) && is_numeric( $without_order_costs[ $slug ] ) ? (float) $without_order_costs[ $slug ] : 0.0;
+            $change['custom_order_costs'][ $slug ] = $with - $without;
+        }
+
+        $with_product_costs    = ( isset( $results_with_refunds['custom_product_cost_data'] ) && is_array( $results_with_refunds['custom_product_cost_data'] ) ) ? $results_with_refunds['custom_product_cost_data'] : array();
+        $without_product_costs = ( isset( $results_without_refunds['custom_product_cost_data'] ) && is_array( $results_without_refunds['custom_product_cost_data'] ) ) ? $results_without_refunds['custom_product_cost_data'] : array();
+        foreach ( array_unique( array_merge( array_keys( $with_product_costs ), array_keys( $without_product_costs ) ) ) as $slug ) {
+            $with    = isset( $with_product_costs[ $slug ]['total_value'] ) ? (float) $with_product_costs[ $slug ]['total_value'] : 0.0;
+            $without = isset( $without_product_costs[ $slug ]['total_value'] ) ? (float) $without_product_costs[ $slug ]['total_value'] : 0.0;
+            $change['custom_product_costs'][ $slug ] = $with - $without;
+        }
+
+        return self::round_refund_change( $change );
+
+    }
+
+    /**
+     * 
+     *  Splits an order's total refund change across its refunds.
+     * 
+     *  Refunds already recorded keep their change. Refunds not yet recorded share what is left
+     *  (total change minus the recorded changes), by refund amount. When every refund is already
+     *  recorded but the total moved (cost settings or prices edited, a refund deleted), the
+     *  difference is shared across all refunds by amount, so the changes always sum to the total.
+     * 
+     *  @since 5.17.0
+     *  @param array $total_change   Change from build_refund_change()
+     *  @param array $refund_amounts Refund ID => refund amount, for the order's current refunds
+     *  @param array $stored_changes Refund ID => change, as previously recorded
+     *  @return array Refund ID => change
+     * 
+     **/
+    public static function allocate_refund_changes( array $total_change, array $refund_amounts, array $stored_changes ) {
+
+        $changes = array();
+        foreach ( $refund_amounts as $refund_id => $amount ) {
+            if ( isset( $stored_changes[ $refund_id ] ) && is_array( $stored_changes[ $refund_id ] ) ) {
+                $changes[ $refund_id ] = self::round_refund_change( wp_parse_args( $stored_changes[ $refund_id ], self::empty_refund_change() ) );
+            }
+        }
+
+        $remaining = $total_change;
+        foreach ( $changes as $recorded_change ) {
+            $remaining = self::combine_refund_changes( $remaining, $recorded_change, -1 );
+        }
+
+        $new_refund_amounts = array_diff_key( $refund_amounts, $changes );
+        $share_between      = empty( $new_refund_amounts ) ? $refund_amounts : $new_refund_amounts;
+
+        // Nothing new and nothing left over: keep the record as it is
+        if ( empty( $new_refund_amounts ) && self::is_zero_refund_change( $remaining ) ) {
+            return $changes;
+        }
+
+        $amount_total = array_sum( $share_between );
+        foreach ( $share_between as $refund_id => $amount ) {
+            $share = ( $amount_total > 0 ) ? $amount / $amount_total : 1 / count( $share_between );
+            $base  = isset( $changes[ $refund_id ] ) ? $changes[ $refund_id ] : self::empty_refund_change();
+            $changes[ $refund_id ] = self::round_refund_change( self::combine_refund_changes( $base, $remaining, $share ) );
+        }
+
+        ksort( $changes );
+
+        return $changes;
+
+    }
+
+    /**
+     *
+     *  Takes custom costs that no longer exist out of recorded refund changes.
+     *
+     *  Recorded changes are kept so a refund's effect on a closed period does not move. A custom cost
+     *  deleted from settings should no longer count anywhere, so its share is removed from each
+     *  recorded change, along with the totals it was part of. Each refund then matches the order as
+     *  it is now calculated, instead of the difference being spread across the order's refunds.
+     *
+     *  A cost counts as current when the order's calculation (ignoring refunds) still includes it.
+     *
+     *  @since 5.17.1
+     *  @param array $stored_changes  Refund ID => change, as previously recorded
+     *  @param array $current_results Order calculation ignoring refunds, with current cost settings
+     *  @return array Refund ID => change
+     *
+     **/
+    public static function remove_deleted_custom_costs( array $stored_changes, array $current_results ) {
+
+        $groups = array(
+            'custom_order_costs'   => array(
+                'current'    => ( isset( $current_results['custom_order_cost_data'] ) && is_array( $current_results['custom_order_cost_data'] ) ) ? $current_results['custom_order_cost_data'] : array(),
+                'total_keys' => array( 'total_custom_order_costs' ),
+            ),
+            'custom_product_costs' => array(
+                'current'    => ( isset( $current_results['custom_product_cost_data'] ) && is_array( $current_results['custom_product_cost_data'] ) ) ? $current_results['custom_product_cost_data'] : array(),
+                'total_keys' => array( 'total_product_custom_costs', 'total_product_cost' ),
+            ),
+        );
+
+        foreach ( $stored_changes as $refund_id => $change ) {
+
+            if ( ! is_array( $change ) ) continue;
+
+            foreach ( $groups as $group => $group_data ) {
+
+                if ( empty( $change[ $group ] ) || ! is_array( $change[ $group ] ) ) continue;
+
+                foreach ( $change[ $group ] as $slug => $value ) {
+
+                    if ( array_key_exists( $slug, $group_data['current'] ) ) continue;
+
+                    $value = (float) $value;
+                    unset( $change[ $group ][ $slug ] );
+
+                    foreach ( array_merge( $group_data['total_keys'], array( 'total_order_cost' ) ) as $total_key ) {
+                        $change['totals'][ $total_key ] = ( isset( $change['totals'][ $total_key ] ) ? (float) $change['totals'][ $total_key ] : 0.0 ) - $value;
+                    }
+                    $change['totals']['total_order_profit'] = ( isset( $change['totals']['total_order_profit'] ) ? (float) $change['totals']['total_order_profit'] : 0.0 ) + $value;
+
+                }
+
+            }
+
+            $stored_changes[ $refund_id ] = $change;
+
+        }
+
+        return $stored_changes;
+
+    }
+
+    /**
+     *
+     *  Labels for custom product cost slugs, as reports group them by label
+     * 
+     **/
+    private static function get_custom_product_cost_labels( array $results_with_refunds, array $results_without_refunds ) {
+
+        $labels = array();
+        foreach ( array( $results_without_refunds, $results_with_refunds ) as $results ) {
+            if ( empty( $results['custom_product_cost_data'] ) || ! is_array( $results['custom_product_cost_data'] ) ) continue;
+            foreach ( $results['custom_product_cost_data'] as $slug => $data ) {
+                if ( isset( $data['label'] ) ) $labels[ $slug ] = $data['label'];
+            }
+        }
+
+        return $labels;
+
+    }
+
+    /**
+     * 
+     *  Refund change helpers
+     * 
+     **/
+    private static function empty_refund_change() {
+        return array(
+            'totals'               => array_fill_keys( self::REFUND_ADJUSTMENT_KEYS, 0.0 ),
+            'custom_order_costs'   => array(),
+            'custom_product_costs' => array(),
+        );
+    }
+
+    private static function combine_refund_changes( array $base, array $addition, $multiplier ) {
+        foreach ( array( 'totals', 'custom_order_costs', 'custom_product_costs' ) as $group ) {
+            $values = isset( $addition[ $group ] ) && is_array( $addition[ $group ] ) ? $addition[ $group ] : array();
+            foreach ( $values as $key => $value ) {
+                $current = isset( $base[ $group ][ $key ] ) ? (float) $base[ $group ][ $key ] : 0.0;
+                $base[ $group ][ $key ] = $current + ( (float) $value * $multiplier );
+            }
+        }
+        return $base;
+    }
+
+    private static function round_refund_change( array $change ) {
+        foreach ( array( 'totals', 'custom_order_costs', 'custom_product_costs' ) as $group ) {
+            $values = isset( $change[ $group ] ) && is_array( $change[ $group ] ) ? $change[ $group ] : array();
+            foreach ( $values as $key => $value ) {
+                $rounded = round( (float) $value, 6 );
+                if ( 'totals' !== $group && 0.0 === $rounded ) {
+                    unset( $change[ $group ][ $key ] );
+                    continue;
+                }
+                $change[ $group ][ $key ] = ( 0.0 === $rounded ) ? 0.0 : $rounded; // avoid -0.0
+            }
+        }
+        return $change;
+    }
+
+    private static function is_zero_refund_change( array $change ) {
+        foreach ( array( 'totals', 'custom_order_costs', 'custom_product_costs' ) as $group ) {
+            $values = isset( $change[ $group ] ) && is_array( $change[ $group ] ) ? $change[ $group ] : array();
+            foreach ( $values as $value ) {
+                if ( abs( (float) $value ) >= 0.0001 ) return false;
+            }
+        }
+        return true;
     }
 
     /**

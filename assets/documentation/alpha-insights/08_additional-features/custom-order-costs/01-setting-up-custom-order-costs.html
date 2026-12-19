@@ -1,102 +1,46 @@
 ﻿<h2>Setting Up Custom Order Costs</h2>
-<p>Custom Order Costs allow you to track additional per-order expenses beyond product costs, shipping, and payment fees. Examples include packaging, insurance, handling fees, or any cost specific to individual orders.</p>
-<h3>What Are Custom Order Costs?</h3>
-<p>Costs that apply to specific orders but aren't automatically calculated:</p>
-<ul>
-<li>Custom packaging or gift wrapping</li>
-<li>Insurance or signature confirmation</li>
-<li>Special handling fees</li>
-<li>Rush processing charges</li>
-<li>International customs fees</li>
-<li>Additional labor costs for complex orders</li>
-</ul>
-<h3>Enabling Custom Order Costs</h3>
+<p>Custom order costs let you add your own costs to every order, on top of product costs, shipping and payment gateway fees. Use them for costs you pay once per order, such as marketplace commission, packing labour, fulfilment fees or order insurance.</p>
+<p>Each custom order cost is included in your order costs and profit, and gets its own line under <strong>Cost Of Sales</strong> on the Profit &amp; Loss statement.</p>
+
+<h3>Creating a Custom Order Cost</h3>
 <ol>
-<li>Go to <strong>Alpha Insights → Settings → General Settings</strong>
-</li>
-<li>Find <strong>Custom Order Costs</strong> section</li>
-<li>Toggle <strong>Enable Custom Order Costs</strong> ON</li>
-<li>Click <strong>Save Changes</strong>
-</li>
+<li>Go to <strong>Alpha Insights → Settings → General Settings</strong>.</li>
+<li>Scroll to <strong>Custom Order &amp; Product Costs</strong>, then <strong>Create Custom Order Costs</strong>.</li>
+<li>In the empty row, enter a <strong>Name</strong>, for example "Commission".</li>
+<li>Set the default cost for each order:
+<ul>
+<li><strong>Percent Of Order Value:</strong> a percentage of the amount the customer paid, including tax.</li>
+<li><strong>+ Static Fee:</strong> a fixed amount per order, in your store currency.</li>
+</ul>
+You can use either or both. For example, 2.5% plus $0.50 per order.</li>
+<li>Click <strong>Save Changes</strong>.</li>
 </ol>
-<h3>Defining Cost Types</h3>
-<p>Create reusable cost types:</p>
+<p>Once saved, the cost gets a <strong>Unique Key</strong>. Alpha Insights stores each order's value against this key, so you can rename the cost later without losing its history.</p>
+<p>Saving clears the calculation cache, so existing orders are recalculated with the new cost, including past orders.</p>
+
+<h3>Changing the Cost on One Order</h3>
+<p>The default applies to every order. To set a different amount for one order:</p>
 <ol>
-<li>Click <strong>Manage Cost Types</strong>
-</li>
-<li>Click <strong>Add Cost Type</strong>
-</li>
-<li>
-<ul>
-<li>
-<strong>Name:</strong> E.g., "Gift Wrapping"
-</li>
-<li>
-<strong>Default Amount:</strong> E.g., $5.00 (optional)
-</li>
-<li>
-<strong>Apply Automatically:</strong> Yes/No
-</li>
-</ul>
-</li>
-<li>Save</li>
+<li>Open the order in <strong>WooCommerce → Orders</strong>.</li>
+<li>In the <strong>Alpha Insights Dashboard</strong> box, find the field with your cost's name.</li>
+<li>Enter the amount for this order and update the order.</li>
 </ol>
-<p>
-<strong>Examples:</strong>
-</p>
+<p>An amount entered on the order always takes priority over the default. Developers can also set defaults in code with the <a href="/documentation/alpha-insights/developers/filters/06-wpd_ai_custom_order_cost_default_value.html">wpd_ai_custom_order_cost_default_value</a> filter.</p>
+
+<h3>Refunds</h3>
+<p>Custom order costs aren't reduced by a partial refund. On a full refund they're removed, unless you tick <strong>Custom Order Costs</strong> under <strong>Costs to include when an order is fully refunded</strong> in General Settings. See <a href="/documentation/alpha-insights/faqs/10-how-to-handle-refunds.html">How Alpha Insights Handles Refunds</a>.</p>
+
+<h3>Deleting a Custom Order Cost</h3>
+<p>Click <strong>Delete</strong> next to the cost and save. The cost is removed from every order and every report, including past periods: profit goes up by the amounts it used to deduct. Values entered on individual orders are ignored once the cost is deleted.</p>
+<h3>Changing a Default Later</h3>
+<p>Defaults aren't stored on each order: Alpha Insights works them out when it calculates the order. Changing a default, or setting it to 0, applies to all orders, past and future, once you save. Only amounts entered on individual orders stay as they are.</p>
+<p>If your cost changed from a certain date, for example a marketplace raised its commission, a developer can use the <a href="/documentation/alpha-insights/developers/filters/06-wpd_ai_custom_order_cost_default_value.html">wpd_ai_custom_order_cost_default_value</a> filter to apply each rate by order date.</p>
+
+<h3>On the Profit &amp; Loss Statement</h3>
+<p>Each custom order cost has its own line under <strong>Cost Of Sales</strong>. Any amount that can't be matched to a current cost name shows as <strong>Other Custom Order Costs</strong>, so the lines always add up to <strong>Total Cost Of Sales</strong>.</p>
+
+<h3>Related Documentation</h3>
 <ul>
-<li>Gift Wrapping: $5.00</li>
-<li>Signature Confirmation: $3.50</li>
-<li>Insurance: 2% of order value</li>
-<li>Rush Processing: $15.00</li>
-</ul>
-<h4>Applying Costs to Orders</h4>
-<h3>Manual Application</h3>
-<ol>
-<li>Go to WooCommerce order edit page</li>
-<li>Find <strong>Alpha Insights</strong> meta box</li>
-<li>Click <strong>Add Custom Cost</strong>
-</li>
-<li>Select cost type and enter amount</li>
-<li>Click <strong>Apply</strong>
-</li>
-<li>Profit recalculates automatically</li>
-</ol>
-<h3>Automatic Application</h3>
-<p>Set rules to apply costs automatically:</p>
-<ol>
-<li>Go to Settings → Custom Order Costs → Rules</li>
-<li>Click <strong>Add Rule</strong>
-</li>
-<li>
-<ul>
-<li>
-<strong>If:</strong> Order total >$100
-</li>
-<li>
-<strong>Then:</strong> Apply "Free Gift" cost $8.00
-</li>
-</ul>
-</li>
-<li>Save rule</li>
-</ol>
-<h4>Cost Calculation Methods</h4>
-<h3>Fixed Amount</h3>
-<p>Flat fee per order: $5.00</p>
-<h4>Percentage of Order Total</h4>
-<p>E.g., Insurance = 2% of order value</p>
-<h3>Tiered Based on Order Value</h3>
-<ul>
-<li>$0-$50: $2.00</li>
-<li>$50-$100: $3.50</li>
-<li>$100+: $5.00</li>
-</ul>
-<h4>Per Item Quantity</h4>
-<p>$1.00 per item (5 items = $5.00 cost)</p>
-<h3>Best Practices</h3>
-<ul>
-<li>Create cost types for recurring costs</li>
-<li>Use automation rules when possible</li>
-<li>Document costs in order notes</li>
-<li>Review custom costs monthly</li>
+<li><a href="/documentation/alpha-insights/additional-features/custom-order-costs/02-custom-order-cost-examples.html">Custom Order Cost Examples</a></li>
+<li><a href="/documentation/alpha-insights/additional-features/custom-product-costs/01-setting-up-custom-product-costs.html">Setting Up Custom Product Costs</a></li>
 </ul>

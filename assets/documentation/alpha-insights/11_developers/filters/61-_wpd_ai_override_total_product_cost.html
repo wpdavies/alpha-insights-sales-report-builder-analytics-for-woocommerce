@@ -90,7 +90,7 @@ function wpd_ai_wholesale_cogs_override( $total_product_cogs, $order ) {
     <li>Only affects <strong>product COGS</strong>, not custom product costs or other order costs (shipping, payment fees, etc.)</li>
     <li>When the returned value is numeric, <code>total_product_cost</code> is recalculated as <code>total_product_cogs + total_product_custom_costs</code></li>
     <li>Non-numeric return values are ignored and the previous COGS total is kept</li>
-    <li>For per-line-item overrides, use <a href="/documentation/alpha-insights/developers/filters/60-_wpd_ai_line_item_cost_per_unit_meta_keys.html">_wpd_ai_line_item_cost_per_unit_meta_keys</a> or <a href="/documentation/alpha-insights/developers/filters/32-wpd_ai_cost_price_per_unit.html">wpd_ai_cost_price_per_unit</a> instead</li>
+    <li>For per-line-item overrides, use <a href="/documentation/alpha-insights/developers/filters/60-_wpd_ai_line_item_cost_per_unit_meta_keys.html">_wpd_ai_line_item_cost_per_unit_meta_keys</a> or <a href="/documentation/alpha-insights/developers/filters/01-wpd_ai_cost_price_per_unit.html">wpd_ai_cost_price_per_unit</a> instead</li>
     <li>For full control over all calculation fields, use <a href="/documentation/alpha-insights/developers/filters/02-wpd_ai_calculate_cost_profit_by_order.html">wpd_ai_calculate_cost_profit_by_order</a></li>
 </ul>
 
@@ -98,7 +98,7 @@ function wpd_ai_wholesale_cogs_override( $total_product_cogs, $order ) {
 
 <ul>
     <li><a href="/documentation/alpha-insights/developers/filters/60-_wpd_ai_line_item_cost_per_unit_meta_keys.html">_wpd_ai_line_item_cost_per_unit_meta_keys</a> – Line item meta keys for per-unit COGS</li>
-    <li><a href="/documentation/alpha-insights/developers/filters/32-wpd_ai_cost_price_per_unit.html">wpd_ai_cost_price_per_unit</a> – Override per-unit cost at the product level</li>
+    <li><a href="/documentation/alpha-insights/developers/filters/01-wpd_ai_cost_price_per_unit.html">wpd_ai_cost_price_per_unit</a> – Override per-unit cost at the product level</li>
     <li><a href="/documentation/alpha-insights/developers/filters/07-wpd_ai_custom_product_cost_default_value.html">wpd_ai_custom_product_cost_default_value</a> – Custom product cost defaults</li>
     <li><a href="/documentation/alpha-insights/developers/filters/02-wpd_ai_calculate_cost_profit_by_order.html">wpd_ai_calculate_cost_profit_by_order</a> – Full profit calculation</li>
 </ul>

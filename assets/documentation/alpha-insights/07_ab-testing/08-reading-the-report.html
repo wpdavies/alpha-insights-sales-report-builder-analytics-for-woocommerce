@@ -46,6 +46,18 @@
 </ul>
 <p>Free lists and reports stay on Purchases. Revenue, revenue per exposure, AOV, profit, significance, and the value goals require Pro.</p>
 
+<h3>Statistical significance (Pro)</h3>
+<p>For each treatment, Alpha Insights tests whether its conversion rate is really different from the control's, or could just be chance. It uses a two-proportion z-test on the selected target conversion, and shows one of four verdicts:</p>
+<ul>
+<li><strong>Significant</strong> — p-value of 0.05 or less. The variant is statistically ahead of (or behind) control at 95% confidence.</li>
+<li><strong>Directional</strong> — p-value between 0.05 and 0.20. The result is leaning one way, but isn't proven yet.</li>
+<li><strong>Inconclusive</strong> — p-value above 0.20. No reliable difference yet. Keep the test running.</li>
+<li><strong>Needs more data</strong> — each arm needs about 100 visitors, with enough conversions, before the test is reliable.</li>
+</ul>
+<p>The p-value shows under each verdict, and hovering the verdict explains it in plain words. The variant table also shows each arm's conversion rate with a <strong>95% confidence interval</strong>: the range its true rate most likely falls in. When two arms' ranges overlap a lot, the difference between them is uncertain.</p>
+<p>The funnel columns (add to cart, initiate checkout, purchase) show rates rather than raw counts, plus each arm's share of traffic, so arms with different traffic compare fairly. The selected target conversion is shown in bold.</p>
+<p>Check significance once you planned to, not every day: stopping a test the first time it shows Significant makes false wins more likely.</p>
+
 <h3>Charts</h3>
 <ul>
 <li><strong>Hits per A/B test</strong> — exposures over time, grouped by test.</li>

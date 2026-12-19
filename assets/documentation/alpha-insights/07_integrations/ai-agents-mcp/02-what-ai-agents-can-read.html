@@ -1,0 +1,81 @@
+<h2>What AI Agents Can Read</h2>
+<p>Once you have <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/01-setting-up-ai-agents.html">set up AI agent access</a>, an assistant can read the same data that powers your Alpha Insights reports. This page explains what that data is, how the assistant gets it, and how to ask good questions.</p>
+
+<h3>The Data</h3>
+<p>Alpha Insights groups its data into <strong>entities</strong>. Each entity is one kind of data, for a date range you choose:</p>
+<table>
+<thead>
+<tr><th>Entity</th><th>What it contains</th><th>Plan</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>orders</strong></td><td>Paid orders: revenue, tax, costs, gross profit, margins, discounts, payment gateways, order statuses and traffic sources.</td><td>Free and Pro</td></tr>
+<tr><td><strong>products</strong></td><td>Products sold: quantities, revenue, cost, profit and margin per product, with categories, tags, brands and suppliers.</td><td>Free and Pro</td></tr>
+<tr><td><strong>customers</strong></td><td>Customers who ordered: new vs returning, lifetime value, order counts and locations.</td><td>Free and Pro</td></tr>
+<tr><td><strong>store_profit</strong></td><td>Store profit and the Profit &amp; Loss statement: gross profit minus operating expenses, giving net profit.</td><td>Free and Pro</td></tr>
+<tr><td><strong>coupons</strong></td><td>Discount amounts, orders and revenue per coupon.</td><td>Free and Pro</td></tr>
+<tr><td><strong>taxes</strong></td><td>Sales tax collected, by tax rate.</td><td>Free and Pro</td></tr>
+<tr><td><strong>refunds</strong></td><td>Refunds issued: amounts, refunded products and reasons.</td><td>Free and Pro</td></tr>
+<tr><td><strong>analytics</strong></td><td>Website traffic tracked by Alpha Insights: sessions, page views, traffic sources, product views, add to carts, conversion rates and funnels.</td><td>Free and Pro</td></tr>
+<tr><td><strong>experiments</strong></td><td>A/B tests: visitors per variant, conversions and conversion rates.</td><td>Free and Pro</td></tr>
+<tr><td><strong>expenses</strong></td><td>Operating expenses by category, supplier and paid/unpaid status.</td><td>Pro</td></tr>
+<tr><td><strong>facebook_campaigns</strong></td><td>Meta ad campaigns: spend, impressions, clicks, attributed orders, revenue, profit and ROAS.</td><td>Pro</td></tr>
+<tr><td><strong>google_campaigns</strong></td><td>Google Ads campaigns: spend, impressions, clicks, attributed orders, revenue, profit and ROAS.</td><td>Pro</td></tr>
+<tr><td><strong>subscriptions</strong></td><td>WooCommerce Subscriptions: active, new and cancelled subscriptions, recurring revenue and churn.</td><td>Pro</td></tr>
+</tbody>
+</table>
+<p>Data from custom data sources that developers have added to Alpha Insights is listed too. On the free version, an assistant can see which Pro entities exist, so it can tell you when a question needs Pro.</p>
+<p>For each entity, the assistant can ask for:</p>
+<ul>
+<li><strong>Totals:</strong> one figure per metric for the whole period, such as total revenue or gross profit.</li>
+<li><strong>Date series:</strong> the same metrics by day, month, quarter or year, for trends.</li>
+<li><strong>Breakdowns:</strong> figures grouped by things like traffic source, category or country.</li>
+<li><strong>Data tables:</strong> individual rows, such as orders or products, a page at a time.</li>
+</ul>
+
+<h3>The Tools</h3>
+<p>The assistant reads your data through these tools. You don't need to call them yourself: the assistant chooses them based on your question.</p>
+<ul>
+<li><strong>list-entities:</strong> lists the entities your store has. Assistants start here.</li>
+<li><strong>describe-entity:</strong> explains every field and filter of one entity, so the assistant knows exactly what "gross profit" or "net sales" means in Alpha Insights.</li>
+<li><strong>get-filter-options:</strong> lists valid filter values, such as your order statuses, product categories, countries or campaigns.</li>
+<li><strong>query:</strong> reads any entity for a date range, with filters and an optional comparison period.</li>
+<li><strong>profit-loss:</strong> returns your Profit &amp; Loss statement for a period, with the same lines as the P&amp;L report.</li>
+<li><strong>list-reports</strong> and <strong>get-report:</strong> list the reports you have built in the Report Builder and run one, so the assistant sees exactly what you see.</li>
+<li><strong>realtime</strong> (Pro): website activity in the last 30 minutes, including active sessions, add to carts and checkouts.</li>
+</ul>
+<p>Assistants can also read a <strong>field schema</strong> resource, a single glossary of every field in every entity.</p>
+
+<h3>The Figures Match Your Reports</h3>
+<p>Assistants get their figures from the same calculations as your Alpha Insights dashboards, in your store currency and site timezone. If an assistant reports a different number from your dashboard, check that both use the same date range and filters.</p>
+<p>Very large date ranges can use a lot of server memory. If PHP runs low on memory, Alpha Insights stops early and marks the result as incomplete, and the assistant is told the figures are partial. Ask for a shorter period, or split the question into smaller periods.</p>
+
+<h3>Example Questions</h3>
+<ul>
+<li>"What was my net profit last month, and how does it compare with the month before?"</li>
+<li>"Show me my profit and loss statement for this financial year."</li>
+<li>"Which 10 products made the most profit in the last 90 days? Which ones lost money?"</li>
+<li>"How did my gross margin change by month this year?"</li>
+<li>"Which traffic sources brought the most revenue last month, and what was their conversion rate?"</li>
+<li>"What was my ROAS on Facebook and Google campaigns this month, using profit rather than revenue?" (Pro)</li>
+<li>"How many new vs returning customers ordered last quarter, and what did each group spend?"</li>
+<li>"Run my 'Monthly Overview' report for last month and summarise the main changes."</li>
+<li>"Is anyone on the site right now? What are they looking at?" (Pro)</li>
+</ul>
+<p>Mention "Alpha Insights" in your question if you have other MCP servers connected, so the assistant knows which data to use.</p>
+
+<h3>Security and Privacy</h3>
+<ul>
+<li><strong>Read-only.</strong> Every tool only reads data. None can create, change or delete anything.</li>
+<li><strong>Opt-in.</strong> Access is off by default, and only users you tick under <strong>Allowed users</strong> can connect. They also need permission to manage WooCommerce.</li>
+<li><strong>Revocable.</strong> Each assistant signs in with its own Application Password, which you can revoke at any time under <strong>Your connections</strong> on the AI Agents screen, or from the user's profile.</li>
+<li><strong>Logged.</strong> Every request appears under <strong>Recent agent requests</strong> on the AI Agents screen.</li>
+<li><strong>Rate limited.</strong> Each user can make a limited number of requests a minute (60 by default).</li>
+<li><strong>Your AI provider sees the answers.</strong> Data an assistant reads is sent to the AI service that runs it, such as Anthropic for Claude. This can include customer names, emails and locations from customer and order data. Check that this fits your privacy policy before you allow access.</li>
+</ul>
+
+<h3>Related Documentation</h3>
+<ul>
+<li><a href="/documentation/alpha-insights/integrations/ai-agents-mcp/01-setting-up-ai-agents.html">Setting Up AI Agents</a></li>
+<li><a href="/documentation/alpha-insights/integrations/ai-agents-mcp/03-ai-agents-troubleshooting.html">AI Agents Troubleshooting</a></li>
+<li><a href="/documentation/alpha-insights/developers/ai-agents-api/01-abilities-rest-and-mcp-reference.html">Abilities, REST and MCP Reference</a></li>
+</ul>

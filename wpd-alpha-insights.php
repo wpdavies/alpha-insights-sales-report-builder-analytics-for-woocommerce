@@ -7,13 +7,13 @@
  * Author:              WP Davies
  * Author URI:          https://wpdavies.dev/
  *
- * Version:             	2.3.0
+ * Version:             	2.4.0
  * Requires at least:   	5.0
- * Tested up to:        	7.1
+ * Tested up to:        	7.2
  * Requires PHP: 			7.4
  * Requires Plugins: 		woocommerce
  * WC requires at least: 	3.0
- * WC tested up to: 		11.3
+ * WC tested up to: 		11.4
  *
  * License:             GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -39,7 +39,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Pro-owned version (not shared with Free). Used when Free has already claimed WPD_AI_VER this request.
 if ( ! defined( 'WPD_AI_PRO_PACKAGE_VERSION' ) ) {
-	define( 'WPD_AI_PRO_PACKAGE_VERSION', '5.15.0' );
+	define( 'WPD_AI_PRO_PACKAGE_VERSION', '5.18.1' );
 }
 
 class WPD_Alpha_Insights_Free_Plugin {
@@ -510,6 +510,9 @@ class WPD_Alpha_Insights_Free_Plugin {
 		update_option( 'wpd_ai_pending_report_installation', true );
 		$this->log( 'Default reports installation scheduled for next admin page load.' );
 
+		// Verify recurring Action Scheduler tasks on the next request
+		wpdai_reset_schedule_verification();
+
 		// Schedule getting started redirect (only on first activation)
 		if ( ! get_option( 'wpd_ai_onboarding_completed' ) ) {
 			set_transient( 'wpd_ai_activation_redirect', true, 30 );
@@ -530,6 +533,9 @@ class WPD_Alpha_Insights_Free_Plugin {
 	public function plugin_deactivated() {
 
 		$deleted_count = wpdai_clear_all_scheduled_tasks();
+
+		// Tasks are gone, so they must be re-verified (and re-added) after reactivation
+		wpdai_reset_schedule_verification();
 
 		$this->log(
 			sprintf(
@@ -570,6 +576,9 @@ class WPD_Alpha_Insights_Free_Plugin {
 
 						// Set currently installed version at end of plugin update
 						update_option( 'wpd_ai_plugin_update_version', WPD_AI_VER );
+
+						// Verify recurring Action Scheduler tasks on the next request
+						wpdai_reset_schedule_verification();
 
 						// Schedule database update for next admin load
 						update_option( 'wpd_ai_pending_db_update', true );
@@ -1050,6 +1059,10 @@ class WPD_Alpha_Insights_Free_Plugin {
 		require_once( WPD_AI_PATH . 'includes/experiments/WPDAI_Experiments_Loader.php' );
 		WPDAI_Experiments_Loader::init();
 
+		// AI agent access: read-only abilities (Abilities API) and the Alpha Insights MCP server
+		require_once( WPD_AI_PATH . 'includes/mcp/WPDAI_MCP.php' );
+		WPDAI_MCP::init();
+
 	}
 
 	/**
@@ -1312,6 +1325,20 @@ if ( ! function_exists( 'wpdai_clear_all_scheduled_tasks' ) ) {
 		require_once WPD_AI_PATH . 'includes/classes/WPDAI_Data_Manager.php';
 
 		return WPDAI_Data_Manager::get_instance()->delete_all_scheduled_tasks();
+	}
+}
+
+/**
+ * Make Alpha Insights verify its recurring Action Scheduler tasks on the next request.
+ *
+ * Safe to call before the plugin's classes load (activation, deactivation, upgrade).
+ * Keep the option name in sync with WPDAI_Action_Scheduler::SCHEDULES_VERIFIED_OPTION.
+ *
+ * @return void
+ */
+if ( ! function_exists( 'wpdai_reset_schedule_verification' ) ) {
+	function wpdai_reset_schedule_verification() {
+		delete_option( 'wpd_ai_schedules_verified' );
 	}
 }
 

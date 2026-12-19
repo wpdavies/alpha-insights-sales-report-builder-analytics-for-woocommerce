@@ -32,6 +32,9 @@ class WPDAI_Data_Warehouse {
      *   - date_format_string (string): Internal; set by set_data_by_date_containers() (e.g. 'Y-m-d', 'M Y').
      *   - data_filters (array): Entity-level filters for get_data_filter( $entity, $key ). Shape: [ entity => [ key => value ] ].
      *   - data_table_limit (array): Per-entity row limit for data_table. Shape: [ entity => int|false ]. 0 = unlimited, false = none.
+     *   - sales_data_scope (string): 'totals' makes the sales source build only order totals and the order
+     *     by-date series (what store_profit and the P&L use), skipping customers, products, coupons, taxes,
+     *     acquisition and the data tables. Default: everything.
      *   - comparison_date_selection (string): Preset for comparison period (e.g. previous_period).
      *   - comparison_date_from (string): Comparison start date (Y-m-d).
      *   - comparison_date_to (string): Comparison end date (Y-m-d).
@@ -1649,10 +1652,8 @@ class WPDAI_Data_Warehouse {
             }
         }
         foreach ( $sources_by_id as $source ) {
-            if ( $this->is_memory_exhausted() ) {
-                break;
-            }
-
+            // Decide on memory in use now. An earlier source that stopped early (and freed its batches)
+            // still marks the results incomplete, but should not stop cheaper sources such as expenses.
             if ( function_exists( 'wpdai_is_memory_usage_greater_than' ) && wpdai_is_memory_usage_greater_than() ) {
                 $this->mark_memory_exhausted();
                 $this->set_error(

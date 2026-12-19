@@ -21,6 +21,38 @@ class WPDAI_Experiment_Store {
 	const CONFIG_VERSION_OPTION = 'wpd_ai_experiments_config_version';
 
 	/**
+	 * Autoloaded option caching whether the experiment tables exist.
+	 *
+	 * Holds the DB version the tables were found at, or 'missing'. Cleared when
+	 * the tables are (re)created and when a query reports a missing table.
+	 *
+	 * @var string
+	 */
+	const TABLES_OPTION = 'wpd_ai_experiments_table_version';
+
+	/**
+	 * Autoloaded option caching the running experiments for sites without a
+	 * persistent object cache.
+	 *
+	 * @var string
+	 */
+	const RUNNING_OPTION = 'wpd_ai_running_experiments_cache';
+
+	/**
+	 * Longest time the stored running-experiments list is trusted.
+	 *
+	 * @var int
+	 */
+	const RUNNING_CACHE_TTL = 300;
+
+	/**
+	 * Per-request result of tables_exist().
+	 *
+	 * @var bool|null
+	 */
+	protected static $tables_exist = null;
+
+	/**
 	 * Experiments table name.
 	 *
 	 * @return string
@@ -51,21 +83,50 @@ class WPDAI_Experiment_Store {
 	}
 
 	/**
-	 * Whether experiment tables exist (static-cached per request).
+	 * Whether experiment tables exist.
+	 *
+	 * Reads an autoloaded option, so normally costs no query. Only runs
+	 * SHOW TABLES when the option is unset (first run, after a DB upgrade,
+	 * or after a query found the table missing).
 	 *
 	 * @return bool
 	 */
 	public static function tables_exist() {
-		static $exists = null;
-		if ( null !== $exists ) {
-			return $exists;
+		if ( null !== self::$tables_exist ) {
+			return self::$tables_exist;
+		}
+
+		$stored = get_option( self::TABLES_OPTION, '' );
+		if ( is_string( $stored ) && '' !== $stored ) {
+			self::$tables_exist = ( 'missing' !== $stored );
+			return self::$tables_exist;
 		}
 
 		global $wpdb;
-		$table  = self::experiments_table();
-		$found  = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) );
-		$exists = ( $found === $table );
-		return $exists;
+		$table              = self::experiments_table();
+		$found              = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) );
+		self::$tables_exist = ( $found === $table );
+
+		$version = defined( 'WPD_AI_DB_VERSION' ) ? (string) WPD_AI_DB_VERSION : '1';
+		update_option( self::TABLES_OPTION, self::$tables_exist ? $version : 'missing', true );
+
+		return self::$tables_exist;
+	}
+
+	/**
+	 * Forget the stored table-exists result if the last query hit a missing table.
+	 *
+	 * Lets the flag self-heal if the tables are dropped outside the plugin.
+	 *
+	 * @return void
+	 */
+	protected static function maybe_flag_missing_table() {
+		global $wpdb;
+		if ( ! empty( $wpdb->last_error ) && false !== stripos( $wpdb->last_error, "doesn't exist" ) ) {
+			delete_option( self::TABLES_OPTION );
+			delete_option( self::RUNNING_OPTION );
+			self::$tables_exist = null;
+		}
 	}
 
 	/**
@@ -93,6 +154,7 @@ class WPDAI_Experiment_Store {
 	 */
 	public static function flush_runtime_cache() {
 		wp_cache_delete( self::running_cache_key(), 'alpha_insights' );
+		delete_option( self::RUNNING_OPTION );
 		self::bump_config_version();
 	}
 
@@ -215,7 +277,12 @@ class WPDAI_Experiment_Store {
 	}
 
 	/**
-	 * Running experiments with variants (cached per request + object cache).
+	 * Running experiments with variants.
+	 *
+	 * Cached in the object cache for a minute. Without a persistent object
+	 * cache, also kept in an autoloaded option (no query to read) until the
+	 * next experiment start/end time or RUNNING_CACHE_TTL, whichever is first.
+	 * The result is the same for every visitor; save() and delete() flush it.
 	 *
 	 * @return array
 	 */
@@ -223,6 +290,16 @@ class WPDAI_Experiment_Store {
 		$cached = wp_cache_get( self::running_cache_key(), 'alpha_insights' );
 		if ( is_array( $cached ) ) {
 			return $cached;
+		}
+
+		$use_option = ! wp_using_ext_object_cache();
+
+		if ( $use_option ) {
+			$stored = get_option( self::RUNNING_OPTION );
+			if ( is_array( $stored ) && isset( $stored['until'], $stored['experiments'] ) && is_array( $stored['experiments'] ) && (int) $stored['until'] > time() ) {
+				wp_cache_set( self::running_cache_key(), $stored['experiments'], 'alpha_insights', MINUTE_IN_SECONDS );
+				return $stored['experiments'];
+			}
 		}
 
 		global $wpdb;
@@ -245,16 +322,60 @@ class WPDAI_Experiment_Store {
 			ARRAY_A
 		);
 
+		if ( ! is_array( $rows ) || '' !== (string) $wpdb->last_error ) {
+			// Query failed: don't cache, and recheck the table if it's gone.
+			self::maybe_flag_missing_table();
+			return array();
+		}
+
 		$experiments = array();
-		if ( is_array( $rows ) ) {
-			foreach ( $rows as $row ) {
-				$experiment             = self::hydrate_experiment( $row );
-				$experiment['variants'] = self::get_variants( (int) $experiment['id'] );
-				$experiments[]          = $experiment;
+		$until       = time() + self::RUNNING_CACHE_TTL;
+
+		foreach ( $rows as $row ) {
+			$experiment             = self::hydrate_experiment( $row );
+			$experiment['variants'] = self::get_variants( (int) $experiment['id'] );
+			$experiments[]          = $experiment;
+
+			// Expire when a running experiment's end time passes
+			$end = isset( $row['end_gmt'] ) ? (string) $row['end_gmt'] : '';
+			if ( '' !== $end && '0000-00-00 00:00:00' !== $end ) {
+				$end_ts = strtotime( $end . ' UTC' );
+				if ( $end_ts && $end_ts > time() ) {
+					$until = min( $until, $end_ts + 1 );
+				}
 			}
 		}
 
 		wp_cache_set( self::running_cache_key(), $experiments, 'alpha_insights', MINUTE_IN_SECONDS );
+
+		if ( $use_option ) {
+
+			// Expire when a scheduled experiment's start time arrives
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is prefix-based and trusted.
+			$next_start = $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT MIN(start_gmt) FROM {$table} WHERE status = %s AND start_gmt > %s",
+					'running',
+					$now
+				)
+			);
+			if ( is_string( $next_start ) && '' !== $next_start ) {
+				$start_ts = strtotime( $next_start . ' UTC' );
+				if ( $start_ts && $start_ts > time() ) {
+					$until = min( $until, $start_ts );
+				}
+			}
+
+			update_option(
+				self::RUNNING_OPTION,
+				array(
+					'until'       => $until,
+					'experiments' => $experiments,
+				),
+				true
+			);
+		}
+
 		return $experiments;
 	}
 
@@ -297,6 +418,8 @@ class WPDAI_Experiment_Store {
 			),
 			ARRAY_A
 		);
+
+		self::maybe_flag_missing_table();
 
 		return is_array( $rows ) ? $rows : array();
 	}
