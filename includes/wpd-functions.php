@@ -270,9 +270,193 @@ function wpdai_calculate_cost_profit_by_order( $order_id_or_object = null, $upda
 
 /**
  *
+ *	Product ID of one entry in an order calculation's product_data
+ *
+ *	product_data holds one entry per line item, keyed by order item ID, so a product sold on two lines
+ *	(e.g. alone and inside a bundle) keeps both. Calculations stored before this were keyed by product ID.
+ *	Both carry 'product_id' (the variation ID for variations), so read it from the entry, not the key.
+ *
+ *	@param int|string $line_key Array key of the entry.
+ *	@param array $line_data The entry.
+ *
+ *	@return int Product ID, or variation ID for variations.
+ *
+ */
+function wpdai_get_line_item_product_id( $line_key, $line_data ) {
+
+	if ( is_array( $line_data ) && isset( $line_data['product_id'] ) && is_numeric( $line_data['product_id'] ) ) {
+		return (int) $line_data['product_id'];
+	}
+
+	return (int) $line_key;
+
+}
+
+/**
+ *
+ *	Whether an order line item is a child of a bundle (an item the bundle line contains)
+ *
+ *	Detects WPC Product Bundles (_woosb_parent_id) and WooCommerce Product Bundles (_bundled_by).
+ *
+ *	@param WC_Order_Item_Product $item The line item.
+ *	@param WC_Order|null $order The order, if already loaded.
+ *
+ *	@return bool
+ *
+ */
+function wpdai_is_bundle_child_order_item( $item, $order = null ) {
+
+	if ( ! is_a( $item, 'WC_Order_Item_Product' ) ) return false;
+
+	$is_bundle_child = ( $item->get_meta( '_woosb_parent_id' ) || $item->get_meta( '_bundled_by' ) );
+
+	if ( null === $order ) $order = $item->get_order();
+
+	/**
+	 *
+	 *  Filters whether an order line item is a child of a bundle, for bundle plugins Alpha Insights does not detect.
+	 *
+	 *  Bundle children are left out of product events (add to cart, remove from cart, product purchase), because
+	 *  the bundle line already carries them. A bundle child with a $0 line total gets no RRP, so it adds nothing
+	 *  to revenue at RRP or to discounts. Children of WPC Product Bundles and WooCommerce Product Bundles are detected by default.
+	 *
+	 *  @param bool $is_bundle_child Whether the line item is a bundle child.
+	 *  @param WC_Order_Item_Product $item The line item.
+	 *  @param WC_Order|false $order The order.
+	 *
+	 *  @return bool True if the line item is a bundle child.
+	 *
+	 **/
+	return (bool) apply_filters( 'wpd_ai_is_bundle_child_line_item', $is_bundle_child, $item, $order );
+
+}
+
+/**
+ *
+ *	Whether a cart item is a child of a bundle, added to the cart by the bundle plugin along with its bundle
+ *
+ *	Detects WPC Product Bundles (woosb_parent_id) and WooCommerce Product Bundles (bundled_by).
+ *
+ *	@param array $cart_item_data Cart item, or the cart item data passed to woocommerce_add_to_cart.
+ *
+ *	@return bool
+ *
+ */
+function wpdai_is_bundle_child_cart_item( $cart_item_data ) {
+
+	$is_bundle_child = is_array( $cart_item_data ) && ( ! empty( $cart_item_data['woosb_parent_id'] ) || ! empty( $cart_item_data['bundled_by'] ) );
+
+	/**
+	 *
+	 *  Filters whether a cart item is a child of a bundle, for bundle plugins Alpha Insights does not detect.
+	 *
+	 *  Bundle children are not tracked as add to cart or remove from cart events, and send no Google Ads add to cart
+	 *  conversion, because the bundle itself is tracked. Children of WPC Product Bundles and WooCommerce Product Bundles are detected by default.
+	 *
+	 *  @param bool $is_bundle_child Whether the cart item is a bundle child.
+	 *  @param array $cart_item_data The cart item data.
+	 *
+	 *  @return bool True if the cart item is a bundle child.
+	 *
+	 **/
+	return (bool) apply_filters( 'wpd_ai_is_bundle_child_cart_item', $is_bundle_child, $cart_item_data );
+
+}
+
+/**
+ *
+ *	Whether a product is a bundle (WPC Product Bundles or WooCommerce Product Bundles)
+ *
+ *	Reads the product type from the product_type taxonomy, so a bundle is still recognised if its
+ *	bundle plugin has been deactivated and its orders are recalculated.
+ *
+ *	@param int $product_id Product ID.
+ *
+ *	@return bool
+ *
+ */
+function wpdai_is_bundle_product_id( $product_id ) {
+
+	$product_id = absint( $product_id );
+	if ( ! $product_id ) return false;
+
+	$product_type    = class_exists( 'WC_Product_Factory' ) ? WC_Product_Factory::get_product_type( $product_id ) : false;
+	$is_bundle       = in_array( $product_type, array( 'woosb', 'bundle' ), true );
+
+	/**
+	 *
+	 *  Filters whether a product is a bundle, for bundle plugins Alpha Insights does not detect.
+	 *
+	 *  A bundle's cost of goods is the sum of its items unless a cost is set on the bundle itself.
+	 *
+	 *  @param bool $is_bundle Whether the product is a bundle.
+	 *  @param int $product_id Product ID.
+	 *
+	 *  @return bool
+	 *
+	 **/
+	return (bool) apply_filters( 'wpd_ai_is_bundle_product', $is_bundle, $product_id );
+
+}
+
+/**
+ *
+ *	Cost of goods of a bundle's items, per bundle
+ *
+ *	The sum of each item's cost price times its quantity in the bundle. Used when no cost is set on the bundle itself.
+ *	Returns null when the items are chosen by the customer (optional items), because the cost depends on the choice.
+ *
+ *	@param WC_Product $product The bundle.
+ *
+ *	@return float|null
+ *
+ */
+function wpdai_get_bundle_contents_cost( $product ) {
+
+	if ( ! is_a( $product, 'WC_Product' ) ) return null;
+
+	$contents = array(); // product ID => quantity
+
+	// WPC Product Bundles
+	if ( $product->is_type( 'woosb' ) && is_callable( array( $product, 'get_items' ) ) ) {
+
+		if ( is_callable( array( $product, 'has_optional' ) ) && $product->has_optional() ) return null;
+
+		foreach ( (array) $product->get_items() as $bundled_item ) {
+			if ( ! is_array( $bundled_item ) || empty( $bundled_item['id'] ) ) continue;
+			$contents[] = array( (int) $bundled_item['id'], isset( $bundled_item['qty'] ) ? (float) $bundled_item['qty'] : 1 );
+		}
+
+	}
+
+	// WooCommerce Product Bundles
+	if ( $product->is_type( 'bundle' ) && is_callable( array( $product, 'get_bundled_items' ) ) ) {
+
+		foreach ( (array) $product->get_bundled_items() as $bundled_item ) {
+			if ( ! is_object( $bundled_item ) || ! is_callable( array( $bundled_item, 'get_product_id' ) ) ) continue;
+			if ( is_callable( array( $bundled_item, 'is_optional' ) ) && $bundled_item->is_optional() ) return null;
+			$quantity   = is_callable( array( $bundled_item, 'get_quantity' ) ) ? (float) $bundled_item->get_quantity() : 1;
+			$contents[] = array( (int) $bundled_item->get_product_id(), $quantity );
+		}
+
+	}
+
+	if ( empty( $contents ) ) return null;
+
+	$contents_cost = 0;
+	foreach ( $contents as $bundled_item ) {
+		$contents_cost += (float) wpdai_get_cost_price_by_product_id( $bundled_item[0] ) * $bundled_item[1];
+	}
+
+	return $contents_cost;
+
+}
+
+/**
+ *
  *	Get product cost price by product ID
  *  This function will fetch the product cost price from the database, if not found it will apply some default logic
- *  Bundles will be set to 0, as the cost price will be handled by the children that make this bundle
+ *  Bundles use the cost set on the bundle itself, otherwise 0, so their items carry the cost (see wpdai_get_bundle_contents_cost)
  *  
  *  Calculation Cost Price Hierarchy: 
  *  1. Object Cache for this product ID (_wpd_ai_product_cost_price) -> Means this function has already ran in this request, so we can return the value immediately
@@ -324,25 +508,14 @@ function wpdai_get_cost_price_by_product_id( $product_id ) {
 	}
 
 	/**
-	 *	Remove cost price from WPC Bundles Parent (WPClever)
-	 * 	Costs will be handled by the children that make this bundle
+	 *	Bundles (WPC Product Bundles, WooCommerce Product Bundles)
+	 * 	A cost set on the bundle itself is the cost of the whole bundle: the order calculation then counts its items at 0.
+	 * 	Without one, the bundle costs 0 and its items carry their own costs, so the bundle costs the sum of its items.
+	 * 	Defaults (WC native COGS, % of price) never apply to a bundle, they would double count its items.
 	 */
-	if ( function_exists( 'woosb_init' ) ) {
-		$product = wc_get_product( $product_id );
-		if ( is_callable(array($product, 'get_type')) && $product->get_type() === 'woosb' ) {
-			$cost_price_per_unit = 0;
-		}
-	}
-
-	/**
-	 *	Remove cost price from WC Bundle parent (WooCommerce)
-	 * 	Costs will be handled by the children that make this bundle
-	 */
-	if ( class_exists('WC_Bundles') ) {
-		$product = wc_get_product( $product_id );
-		if ( is_callable(array($product, 'get_type')) && $product->get_type() === 'bundle' ) {
-			$cost_price_per_unit = 0;
-		}
+	if ( wpdai_is_bundle_product_id( $product_id ) ) {
+		$bundle_cost_meta    = wc_format_decimal( get_post_meta( $product_id, '_wpd_ai_product_cost', true ) );
+		$cost_price_per_unit = ( is_numeric( $bundle_cost_meta ) ) ? wpdai_float( $bundle_cost_meta ) : 0;
 	}
 
 	/**
@@ -362,6 +535,7 @@ function wpdai_get_cost_price_by_product_id( $product_id ) {
 /**
  * 
  * 	Gets the usable default cost price by product / variation
+ *  A bundle's default is the sum of its products' costs (wpdai_get_bundle_contents_cost), for display: orders cost bundles through their items
  *  Will check the following hierarchy:
  * 	1. Default product cost meta keys via wpd_ai_default_product_cost_price_meta_keys (Woo native, common plugins)
  * 	2. Parent Variable Product meta (if a variation): _wpd_ai_product_cost & same default meta keys
@@ -376,6 +550,11 @@ function wpdai_get_cost_price_by_product_id( $product_id ) {
 function wpdai_get_default_cost_price_by_product_id( $product_id ) {
 
 	$cost_price_per_unit = 0;
+
+	// A bundle without a cost of its own costs the sum of its items (0 when the customer chooses them)
+	if ( wpdai_is_bundle_product_id( $product_id ) ) {
+		return (float) wpdai_get_bundle_contents_cost( wc_get_product( $product_id ) );
+	}
 
 	/**
 	 * 

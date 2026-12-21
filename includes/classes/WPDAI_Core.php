@@ -1333,9 +1333,9 @@ class WPDAI_Core {
 		$product_id 			= get_the_ID();
 		$product 				= wc_get_product();
 
-		// Don't show product on grouped or bundled page
+		// Don't show on grouped products: they are only a list of other products
 		if ( is_a($product, 'WC_Product') ) {
-			if ( $product->is_type('bundle') || $product->is_type('grouped') ) {
+			if ( $product->is_type('grouped') ) {
 				return $product_data_tabs;
 			}
 		}
@@ -1376,6 +1376,11 @@ class WPDAI_Core {
 		$current_price_label			= ( function_exists( 'wc_prices_include_tax' ) && wc_prices_include_tax() ) ? __( 'Current Price (excl. tax)', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) : __( 'Current Price', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' );
 		$has_other_costs				= ( ! $is_variable && is_array( $custom_product_costs ) && ! empty( $custom_product_costs ) );
 		$product_cost_amount			= ( ! $is_variable ) ? (float) wpdai_get_cost_price_by_product_id( $product_id ) : 0;
+
+		// Bundles: an empty cost means the sum of the bundle's items (null when the customer chooses the items)
+		$bundle_contents_cost			= ( $is_bundle ) ? wpdai_get_bundle_contents_cost( $product ) : null;
+		$bundle_uses_contents_cost		= ( $is_bundle && ! ( is_numeric( wc_format_decimal( $cost_price ) ) && (float) wc_format_decimal( $cost_price ) > 0 ) ); // 0 works as empty: the products carry the cost
+		if ( $bundle_uses_contents_cost ) $product_cost_amount = (float) $bundle_contents_cost;
 		$additional_costs				= array( 'total' => 0 );
 		if ( $has_other_costs ) {
 			$additional_costs = wpdai_get_additional_costs_by_product_id( $product_id );
@@ -1386,7 +1391,6 @@ class WPDAI_Core {
 		<div id="wpd-ai-cost-of-goods" class="panel woocommerce_options_panel">
 			<div class="wpd-wrapper">
 				<?php do_action('wpd_ai_product_cost_of_goods_tab_content_before_content', $product); ?>
-				<?php if ( ! $is_bundle ) : ?>
 					<table class="wpd-table fixed widefat">
 						<thead>
 							<tr>
@@ -1396,18 +1400,30 @@ class WPDAI_Core {
 						<tbody>
 							<tr>
 								<td colspan="2">
-									<label><?php echo esc_html( ( $is_variable ) ? 'Default Product Cost Of Goods (' . wpdai_store_currency_string() . ')' : 'Product Cost Of Goods (' . wpdai_store_currency_string() . ')' ); ?></label>
-									<div class="wpd-meta">This is the cost of goods per unit for this product. 
-										<?php if ($is_variable) : ?>This will be used as the default value for variations if you have not set the cost of goods for each variation below.<?php endif; ?>
-									</div>
+									<?php if ( $is_bundle ) : ?>
+										<label><?php echo esc_html( 'Bundle Cost Of Goods (' . wpdai_store_currency_string() . ')' ); ?></label>
+										<div class="wpd-meta"><?php esc_html_e( 'Leave empty to use the sum of the cost of goods of the products in this bundle. Enter a cost to use it for the whole bundle instead: the products in it are then counted at no cost on orders for this bundle.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
+									<?php else : ?>
+										<label><?php echo esc_html( ( $is_variable ) ? 'Default Product Cost Of Goods (' . wpdai_store_currency_string() . ')' : 'Product Cost Of Goods (' . wpdai_store_currency_string() . ')' ); ?></label>
+										<div class="wpd-meta">This is the cost of goods per unit for this product.
+											<?php if ($is_variable) : ?>This will be used as the default value for variations if you have not set the cost of goods for each variation below.<?php endif; ?>
+										</div>
+									<?php endif; ?>
 								</td>
 								<td colspan="2">
 									<?php
-										$default_cost = wpdai_get_default_cost_price_by_product_id($product_id);
-										$placeholder_text = $default_cost > 0 
-											? 'Default: ' . wp_strip_all_tags(wc_price($default_cost))
-											: 'No cost price set';
-										
+										if ( $is_bundle ) {
+											$placeholder_text = ( null !== $bundle_contents_cost )
+												/* translators: %s: total cost of goods of the bundled products */
+												? sprintf( __( 'Sum of bundled products: %s', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ), wp_strip_all_tags( wc_price( $bundle_contents_cost ) ) )
+												: __( 'Sum of the bundled products chosen', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' );
+										} else {
+											$default_cost = wpdai_get_default_cost_price_by_product_id($product_id);
+											$placeholder_text = $default_cost > 0
+												? 'Default: ' . wp_strip_all_tags(wc_price($default_cost))
+												: 'No cost price set';
+										}
+
 										woocommerce_wp_text_input (
 											array (
 
@@ -1575,9 +1591,6 @@ class WPDAI_Core {
 							<?php endif; ?>
 						</table>
 					<?php endif; ?>
-				<?php else : ?>
-					<p>Product Cost Of Goods for Bundle Products are handled by their child products.</p>
-				<?php endif; ?>
 			</div>
 		</div>
 		<?php
@@ -1610,18 +1623,18 @@ class WPDAI_Core {
 						continue;
 					}
 
-					// Save numeric values -> must check via wc_format_decimal in case they're using commas for decimal
-					if ( $product_cost && is_numeric( wc_format_decimal($product_cost) ) ) {
+					$product_cost = is_scalar( $product_cost ) ? trim( sanitize_text_field( wp_unslash( (string) $product_cost ) ) ) : '';
 
-						update_post_meta( $cost_product_id, '_wpd_ai_product_cost', wc_format_decimal( $product_cost ) );
-						$updated_product_ids[] = $cost_product_id;
-
-					}
-
-					// Delete empty values that aren't zero
-					if ( empty($product_cost) && ! is_numeric($product_cost) ) {
+					// Empty: no cost set, the default applies (for a bundle, the sum of its products)
+					if ( '' === $product_cost ) {
 
 						delete_post_meta( $cost_product_id, '_wpd_ai_product_cost' );
+						$updated_product_ids[] = $cost_product_id;
+
+					// Save numeric values, 0 included -> must check via wc_format_decimal in case they're using commas for decimal
+					} elseif ( is_numeric( wc_format_decimal( $product_cost ) ) ) {
+
+						update_post_meta( $cost_product_id, '_wpd_ai_product_cost', wc_format_decimal( $product_cost ) );
 						$updated_product_ids[] = $cost_product_id;
 
 					}
@@ -1719,6 +1732,17 @@ class WPDAI_Core {
 	 * 
 	 **/
 	public function print_product_custom_admin_columns( $column, $post_id ) {
+
+		// Analytics columns: build any stale analytics for every product on this page in one batch,
+		// rather than one at a time as each row renders
+		static $analytics_primed = false;
+		if ( ! $analytics_primed && 0 === strpos( (string) $column, 'wpd_ai_analytics_' ) && function_exists( 'wpdai_prime_product_analytics' ) ) {
+			$analytics_primed = true;
+			global $wp_query;
+			if ( isset( $wp_query->posts ) && is_array( $wp_query->posts ) ) {
+				wpdai_prime_product_analytics( wp_list_pluck( $wp_query->posts, 'ID' ) );
+			}
+		}
 
 		if ( $column === 'wpd_ai_cost_of_goods' ) {
 

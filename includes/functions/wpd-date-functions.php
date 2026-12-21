@@ -201,7 +201,28 @@ function wpdai_format_utc_timestamp_local( $timestamp, $format = null ) {
 		$format = defined( 'WPD_AI_PHP_ISO_DATETIME' ) ? WPD_AI_PHP_ISO_DATETIME : 'Y-m-d H:i:s';
 	}
 
+	// Quarter buckets: PHP has no quarter token, so label each quarter by its first month ("Jan 2026" = Q1 2026).
+	if ( WPD_AI_QUARTER_DATE_FORMAT === $format ) {
+		$year                = (int) wp_date( 'Y', (int) $timestamp );
+		$month               = (int) wp_date( 'n', (int) $timestamp );
+		$quarter_start_month = (int) ( floor( ( $month - 1 ) / 3 ) * 3 ) + 1;
+		try {
+			$quarter_start = new DateTime( sprintf( '%04d-%02d-01 12:00:00', $year, $quarter_start_month ), wp_timezone() );
+		} catch ( Exception $e ) {
+			return null;
+		}
+		return wp_date( 'M Y', $quarter_start->getTimestamp() );
+	}
+
 	return wp_date( $format, (int) $timestamp );
+}
+
+/**
+ * Internal date format used for quarter grouping. Not a PHP date format: only
+ * wpdai_format_utc_timestamp_local() understands it.
+ */
+if ( ! defined( 'WPD_AI_QUARTER_DATE_FORMAT' ) ) {
+	define( 'WPD_AI_QUARTER_DATE_FORMAT', 'wpd_ai_quarter' );
 }
 
 /**

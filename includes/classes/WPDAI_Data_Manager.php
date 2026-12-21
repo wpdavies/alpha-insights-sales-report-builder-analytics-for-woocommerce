@@ -126,7 +126,10 @@ class WPDAI_Data_Manager {
             'wpdai_product_meta_keys',
             'wpd_all_order_ids',
             'wpd_all_order_ids_lock',
-            '_wpd_updating_all_orders_cache'
+            '_wpd_updating_all_orders_cache',
+            'wpd_ai_cogs_numeric_meta_keys',
+            'wpd_ai_order_cache_collector_lock',
+            'wpd_ai_product_analytics_collector_lock',
         );
 
         // Dynamic values start with..
@@ -138,6 +141,7 @@ class WPDAI_Data_Manager {
             '_wpd_customer_first_order_id',
             '_wpd_product_statistics',
             '_wpd_user_analytics',
+            'wpd_ai_cogs_stats_',
         );
 
         // Fetch transients from transients table
@@ -184,6 +188,7 @@ class WPDAI_Data_Manager {
             'wpd_ai_db_version',
             'wpd_ai_pending_db_update',
             'wpd_ai_cache_version',
+            'wpd_ai_product_cache_version',
             'wpd_ai_plugin_update_version',
             'wpd_ai_pending_rewrite_flush',
             'wpd_ai_pending_report_installation',
@@ -235,6 +240,8 @@ class WPDAI_Data_Manager {
             
             // Cache status
             'wpd_ai_all_orders_cached',
+            'wpd_ai_product_cache_generation',
+            'wpd_ai_cogs_stats_version',
         );
 
         // Dynamic values start with..

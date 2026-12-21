@@ -1129,12 +1129,8 @@ class WPDAI_Report_Builder {
      * @return array Response array containing the count of uncached orders
      */
     public function get_uncached_order_count() {
-        $uncached_order_count = 0;
-        $uncached_orders = wpdai_get_order_ids_without_calculation_cache();
-
-        if ( is_array($uncached_orders) && ! empty($uncached_orders) ) {
-            $uncached_order_count = count($uncached_orders);
-        }
+        // COUNT in SQL: after a cache reset this can be every order in the store
+        $uncached_order_count = wpdai_count_orders_without_calculation_cache();
 
         $response = array(
             'success' => true,
@@ -1700,11 +1696,19 @@ class WPDAI_Report_Builder {
                 }
 
                 // Add comparison execution times if set (sum in full float; rounded to 2 dec in final response).
-                foreach( $execution_time_report_entities as $execution_time_report_entity => $execution_time_report_entity_value ) {
-                    if ( isset($execution_time_comparison_report_entities[$execution_time_report_entity])) {
-                        $execution_time_report_entities[$execution_time_report_entity] += $execution_time_comparison_report_entities[$execution_time_report_entity];
+                // An entity can take time in one period only, so add every entity from both (total stays last).
+                $execution_time_total = ( $execution_time_report_entities['total'] ?? 0 ) + ( $execution_time_comparison_report_entities['total'] ?? 0 );
+                unset( $execution_time_report_entities['total'] );
+                foreach( (array) $execution_time_comparison_report_entities as $execution_time_report_entity => $execution_time_report_entity_value ) {
+                    if ( 'total' === $execution_time_report_entity || ! is_numeric( $execution_time_report_entity_value ) ) {
+                        continue;
                     }
+                    if ( ! isset( $execution_time_report_entities[ $execution_time_report_entity ] ) ) {
+                        $execution_time_report_entities[ $execution_time_report_entity ] = 0;
+                    }
+                    $execution_time_report_entities[ $execution_time_report_entity ] += $execution_time_report_entity_value;
                 }
+                $execution_time_report_entities['total'] = $execution_time_total;
 
                 // Clear memory
                 unset($comparison_warehouse);
@@ -2053,6 +2057,9 @@ class WPDAI_Report_Builder {
 
         $data_table_limits = array();
 
+        // Entities whose table rows other widgets read (cards, lists, charts and simple tables add up or count them)
+        $table_read_elsewhere = array();
+
         foreach( $config['rows'] as $row ) {
 
             foreach( $row['columns'] as $column_properties ) {
@@ -2063,21 +2070,56 @@ class WPDAI_Report_Builder {
 
                 foreach( $widgets as $widget ) {
 
-                    // Don't proceed if not a data table or no config
-                    if ( ! isset($widget['config']) || $widget['type'] !== 'data_table' ) continue;
+                    if ( ! isset($widget['config']) ) continue;
+
+                    // Other widgets reading a data table
+                    if ( ! isset( $widget['type'] ) || $widget['type'] !== 'data_table' ) {
+                        $metric_paths = array();
+                        if ( ! empty( $widget['config']['metric'] ) && is_string( $widget['config']['metric'] ) ) {
+                            $metric_paths[] = $widget['config']['metric'];
+                        }
+                        if ( isset( $widget['config']['metrics'] ) && is_array( $widget['config']['metrics'] ) ) {
+                            foreach ( $widget['config']['metrics'] as $metric_config ) {
+                                if ( is_array( $metric_config ) && ! empty( $metric_config['metric'] ) && is_string( $metric_config['metric'] ) ) {
+                                    $metric_paths[] = $metric_config['metric'];
+                                }
+                            }
+                        }
+                        foreach ( $metric_paths as $metric_path ) {
+                            $entity_info = self::parse_metric_path( $metric_path );
+                            if ( $entity_info && 'data_table' === $entity_info['data_type'] ) {
+                                $table_read_elsewhere[ $entity_info['entity'] ] = true;
+                            }
+                        }
+                        continue;
+                    }
 
                     // Widget's config
                     $widget = $widget['config'];
-                    
+
                     // If max records is set, add it to the data table limits
                     if ( isset($widget['max_records']) ) {
                         $entity_info = self::parse_metric_path( $widget['metric'] );
                         if ( $entity_info && is_numeric($widget['max_records']) ) {
-                            $data_table_limits[$entity_info['entity']] = (int) $widget['max_records'];
+                            $entity = $entity_info['entity'];
+                            $limit  = (int) $widget['max_records'];
+
+                            // Several tables on one entity: fetch enough rows for the largest (0 is no limit)
+                            if ( isset( $data_table_limits[ $entity ] ) ) {
+                                $limit = ( 0 === $data_table_limits[ $entity ] || 0 === $limit ) ? 0 : max( $data_table_limits[ $entity ], $limit );
+                            }
+
+                            $data_table_limits[ $entity ] = $limit;
                         }
                     }
                 }
             }
+        }
+
+        // Products have always returned every product sold, and other widgets rely on that. Only a
+        // report whose product rows are read by data tables alone gets a limited products table.
+        if ( isset( $table_read_elsewhere['products'] ) ) {
+            unset( $data_table_limits['products'] );
         }
 
         return $data_table_limits;

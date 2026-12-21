@@ -274,7 +274,7 @@ class WPDAI_MCP_Abilities {
 
 			'query'              => array(
 				'label'        => __( 'Query Alpha Insights data', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
-				'description'  => __( 'Read any Alpha Insights data for a date range: totals, date series, categorized breakdowns and paged data tables for one or more entities, with optional filters and a comparison period. Figures match the Alpha Insights reports. Ask only for the sections and fields you need; totals alone is the default and the cheapest. If meta.incomplete is true, PHP ran low on memory and the figures are partial: use a shorter date range.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'description'  => __( 'Read any Alpha Insights data for a date range: totals, date series, categorized breakdowns and paged data tables for one or more entities, with optional filters and a comparison period. Figures match the Alpha Insights reports. Ask only for the sections and fields you need; totals alone is the default and the cheapest. If meta.incomplete is true, the figures are partial: PHP ran low on memory (use a shorter date range) or some orders were still being calculated in the background (retry in a few minutes). meta.errors says which.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'input_schema' => array(
 					'type'                 => 'object',
 					'properties'           => array_merge(

@@ -4,7 +4,7 @@ Tags: woocommerce analytics, woocommerce reporting, woocommerce analytics plugin
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.0
+Stable tag: 2.5.0
 Requires Plugins: woocommerce
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -201,6 +201,28 @@ Default WooCommerce reports focus primarily on revenue. Alpha Insights adds cost
 
 == Changelog ==
 
+= 2.5.0 =
+* Fix - Bundle items priced at $0 (WPC Product Bundles, WooCommerce Product Bundles) no longer count their full price as a discount. Discounts and revenue at RRP now reflect the bundle's own price. New filter wpd_ai_is_bundle_child_line_item for other bundle plugins
+* Fix - A product on more than one line of an order, such as sold on its own and inside a bundle, now keeps every line in product reports instead of the last line replacing the others
+* Fix - Items inside a bundle are no longer tracked as their own add to cart, remove from cart and purchase events. The bundle itself is still tracked. New filter wpd_ai_is_bundle_child_cart_item for other bundle plugins
+* Fix - Refunding a bundle now takes the same share of its items' cost of goods and custom product costs off the order
+* Add - Bundle products now have the Cost Of Goods tab. Left empty, a bundle costs the sum of its products' cost of goods, as before. Enter a cost to use it for the whole bundle
+* Fix - A cost of goods of 0 entered on a product or variation is now saved instead of being treated as empty
+* Fix - Report calculations: orders per customer and coupon order percentages, case-insensitive repeat and unique customers, negative margins for loss periods, and category, tag and brand filters counting a product line once
+* Fix - Expense parent categories are no longer counted twice
+* Fix - Multi-currency orders use the order's saved exchange rate, tax is no longer converted twice and coupon amounts are converted
+* Fix - Refunds: product revenue is net of refunded units, filtered reports only subtract refunds from matching orders, and amount-only partial refunds no longer report refunded units
+* Fix - Daily averages divide by the days elapsed, not the days still to come. Order calculations rebuild in the background after updating
+* Fix - The cache upgrade no longer works through every product on an admin page load, which could time out or run out of memory on stores with tens of thousands of products. Resetting the product cache and cost changes on many products at once are handled the same way
+* Fix - The background order cache builder stops after 20 seconds per run and runs again a minute later while orders are waiting, so large stores rebuild in hours rather than days
+* Fix - Reports over a wide date range right after a cache rebuild no longer time out. After 25 seconds they use the orders already calculated and say how many are still being calculated. New filter wpd_ai_report_order_calculation_time_budget
+* Performance - Product statistics for a whole batch of products come from one query instead of one order scan per product, and each run is time-limited
+* Fix - Cost of Goods Manager on large catalogs: stats are calculated in steps with progress shown, and CSV import, migration and export run in batches
+* Performance - Reports on large stores use much less memory and run faster. Product data loads in batches, so a year-long report that could run out of memory at 512 MB now completes in about a third of the time and under half the memory
+* Fix - The report performance panel shows each entity's own processing time instead of the same total for entities fetched together
+* Fix - A products table with a Max Records limit returns the top products by revenue up to that limit. Widgets that add up the products table still get every product
+* Fix - The Max Records option for 250 rows was labelled 10
+
 = 2.4.0 =
 * Add - AI Agents (MCP). AI assistants such as Claude, Cursor and VS Code can read Alpha Insights data through the WordPress Abilities API and the free MCP Adapter plugin. Read-only tools cover sales, orders, products, customers, coupons, taxes, refunds, Profit & Loss, website traffic and A/B tests, plus field descriptions, filter values and saved Report Builder reports. Figures match the reports. Requires WordPress 6.9 or later
 * Add - A dedicated Alpha Insights MCP server at /wp-json/alpha-insights/mcp. The tools also appear in the MCP Adapter's default server, alongside WooCommerce's own abilities, and as REST endpoints under /wp-json/wp-abilities/v1
@@ -372,6 +394,9 @@ Default WooCommerce reports focus primarily on revenue. Alpha Insights adds cost
 ---
 
 == Upgrade Notice ==
+
+= 2.5.0 =
+Fixes timeouts and memory errors on large stores (cache upgrades, cache rebuilds and wide reports), corrects bundle, refund, multi-currency and daily average figures, and makes reports much lighter on memory. Order calculations rebuild in the background after updating.
 
 = 2.4.0 =
 Adds read-only AI agent access (MCP) so assistants such as Claude can answer questions from your Alpha Insights data, with one-click setup. Also fixes Profit & Loss cost of sales lines and refund timing, and lowers memory use on large reports.

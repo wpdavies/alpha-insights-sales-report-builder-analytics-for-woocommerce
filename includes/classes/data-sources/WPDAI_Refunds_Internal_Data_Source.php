@@ -89,7 +89,7 @@ class WPDAI_Refunds_Internal_Data_Source extends WPDAI_Custom_Data_Source_Base {
         if ( empty( $date_format ) || ! is_string( $date_format ) ) {
             $date_format = 'Y-m-d';
         }
-        $n_days_period = $data_warehouse->get_n_days_range();
+        $n_days_period = $data_warehouse->get_n_days_elapsed();
         $memory_limit = ini_get('memory_limit');
         if ( empty( $memory_limit ) ) {
             $memory_limit = 'Unknown';
@@ -105,6 +105,10 @@ class WPDAI_Refunds_Internal_Data_Source extends WPDAI_Custom_Data_Source_Base {
         $user_id_filter                 = $data_warehouse->get_data_filter( 'customers', 'user_id' );
         $ip_address_filter              = $data_warehouse->get_data_filter( 'customers', 'ip_address' );
         $customer_billing_email_filter  = $data_warehouse->get_data_filter( 'customers', 'billing_email' );
+
+        // Filters the sales source applies after its query, checked here against each refund's parent order.
+        $post_query_filters     = $this->get_post_query_filters( $data_warehouse );
+        $has_post_query_filters = ! empty( $post_query_filters );
 
         // Match order status filter of parent refund IDs to ensure we match our refund data to the queried sales data
         $parent_order_status_filter = wpdai_paid_order_statuses();
@@ -184,11 +188,12 @@ class WPDAI_Refunds_Internal_Data_Source extends WPDAI_Custom_Data_Source_Base {
         $has_order_filter = $billing_email_filter || $customer_billing_email_filter || $user_id_filter
             || ( $billing_country_filter && is_array( $billing_country_filter ) ) || $ip_address_filter;
         if ( $has_order_filter && empty( $args['post_parent__in'] ) ) {
+            // No date restriction on the parent: a refund dated in range can belong to an order placed
+            // before the range, as in the unfiltered path. Only the refund date is limited to the range.
             $order_args = array(
                 'limit'        => -1,
                 'return'       => 'ids',
                 'type'         => array( 'shop_order' ),
-                'date_created' => isset( $args['date_created'] ) ? $args['date_created'] : '',
             );
             if ( $billing_email_filter ) {
                 $order_args['billing_email'] = $billing_email_filter;
@@ -322,6 +327,15 @@ class WPDAI_Refunds_Internal_Data_Source extends WPDAI_Custom_Data_Source_Base {
                     }
                 }
 
+                // Apply the report filters the order query cannot (traffic source, device, query params, products,
+                // categories, tags, brands, suppliers, subscription renewals) to the parent order, so a filtered sales
+                // report only subtracts refunds that belong to orders it counts.
+                if ( $has_post_query_filters ) {
+                    if ( ! is_a( $parent_order, 'WC_Order' ) || ! $this->parent_order_matches_report_filters( $parent_order_id, $data_warehouse, $post_query_filters ) ) {
+                        continue;
+                    }
+                }
+
                 // Optionally skip refunds without a valid parent (broken/orphaned data).
                 $skip_refunds_without_parent = apply_filters( 'wpd_alpha_insights_skip_refunds_without_parent', true, $refund, $data_warehouse );
                 if ( $skip_refunds_without_parent && ! $parent_order ) {
@@ -424,24 +438,48 @@ class WPDAI_Refunds_Internal_Data_Source extends WPDAI_Custom_Data_Source_Base {
                 }
                 $refund_item_details = array(); // Store detailed refund item data
 
-                // Detect fully refunded order before processing items (so we can assume all line items refunded when no refund line items exist).
+                // Detect whether THIS refund covers the whole order (so we can assume all line items refunded when no
+                // refund line items exist). Judged on this refund's own amount, not the parent's current refunded total:
+                // otherwise an earlier partial refund on an order that was later refunded in full would be counted at
+                // full line amounts, double counting. Amounts are both in order currency here (before conversion).
                 $is_fully_refunded_order = false;
+                // Separately: is the parent now refunded in full (by this and/or other refunds)? The order calculator
+                // then removes all of the order's tax and allocates that change across its refunds by amount, so the
+                // tax estimate below uses this flag to stay in step with it (P&L lines reconcile).
+                $parent_fully_refunded = false;
                 if ( is_a( $parent_order, 'WC_Order' ) ) {
                     $parent_total = 0;
-                    $parent_total_refunded = 0;
                     if ( method_exists( $parent_order, 'get_total' ) ) {
                         $parent_total = (float) $parent_order->get_total();
                     }
-                    if ( method_exists( $parent_order, 'get_total_refunded' ) ) {
-                        $parent_total_refunded = (float) $parent_order->get_total_refunded();
-                    }
-                    if ( $parent_total > 0 && $parent_total_refunded >= $parent_total ) {
+                    if ( $parent_total > 0 && $refund_amount >= ( $parent_total - 0.01 ) ) {
                         $is_fully_refunded_order = true;
+                    }
+                    if ( $parent_total > 0 && method_exists( $parent_order, 'get_total_refunded' ) && (float) $parent_order->get_total_refunded() >= ( $parent_total - 0.01 ) ) {
+                        $parent_fully_refunded = true;
                     }
                 }
 
+                // An amount-only refund that completed a full refund (e.g. 2 units refunded by line item, then "refund the
+                // rest" with no line items) returns the units not yet refunded. Only the latest item-less refund on the
+                // parent gets them, so two such refunds cannot both claim the same units.
+                $completes_full_refund = false;
+                if ( $parent_fully_refunded && ! $is_fully_refunded_order && empty( $refund_items ) && is_a( $parent_order, 'WC_Order' ) ) {
+                    $latest_itemless_refund_id = 0;
+                    foreach ( $parent_order->get_refunds() as $sibling_refund ) {
+                        $has_product_items = false;
+                        foreach ( $sibling_refund->get_items() as $sibling_item ) {
+                            if ( is_a( $sibling_item, 'WC_Order_Item_Product' ) ) { $has_product_items = true; break; }
+                        }
+                        if ( ! $has_product_items && $sibling_refund->get_id() > $latest_itemless_refund_id ) {
+                            $latest_itemless_refund_id = $sibling_refund->get_id();
+                        }
+                    }
+                    $completes_full_refund = ( (int) $refund_id === (int) $latest_itemless_refund_id );
+                }
+
                 // Helper function to process a refund item (inline for better performance and clarity)
-                $process_refund_item = function( $item, $is_from_parent_order = false ) use ( &$refund_quantity, &$refund_item_product_ids, &$refunded_product_ids, &$refund_item_details, &$categorized_data, &$data_by_date, $date_range_key, $parent_order_id, $refund_id, $refund_amount, &$parent_order, $multi_currency_refund, $refund_currency, $store_currency, $exchange_rate, $is_fully_refunded_order ) {
+                $process_refund_item = function( $item, $is_from_parent_order = false ) use ( &$refund_quantity, &$refund_item_product_ids, &$refunded_product_ids, &$refund_item_details, &$categorized_data, &$data_by_date, $date_range_key, $parent_order_id, $refund_id, $refund_amount, &$parent_order, $multi_currency_refund, $refund_currency, $store_currency, $exchange_rate, $is_fully_refunded_order, $completes_full_refund ) {
                     if ( ! is_a( $item, 'WC_Order_Item_Product' ) ) {
                         return;
                     }
@@ -552,6 +590,17 @@ class WPDAI_Refunds_Internal_Data_Source extends WPDAI_Custom_Data_Source_Base {
                     }
                     // When $is_fully_refunded_order and $is_from_parent_order, we keep full item amounts (all line items treated as refunded).
 
+                    // An amount-only partial refund (no refund line items) returns no units: the amount is spread across
+                    // lines for revenue, but the quantity is 0 so it does not inflate qty refunded or return rates.
+                    $is_amount_only_partial = ( $is_from_parent_order && ! $is_fully_refunded_order );
+                    if ( $is_amount_only_partial && $completes_full_refund && is_a( $parent_order, 'WC_Order' ) ) {
+                        // Units this line had left after the line-item refunds
+                        $item_qty = max( 0, (float) $item->get_quantity() - abs( (float) $parent_order->get_qty_refunded_for_item( $item->get_id() ) ) );
+                        $is_amount_only_partial = ( $item_qty <= 0 );
+                    } elseif ( $is_amount_only_partial ) {
+                        $item_qty = 0;
+                    }
+
                     // Convert item amounts to store currency when refund is multi-currency (align with WPDAI_Order_Calculator).
                     if ( $multi_currency_refund && $exchange_rate > 0 ) {
                         $item_total         = (float) wpdai_convert_currency( $refund_currency, $store_currency, $item_total, $exchange_rate );
@@ -625,7 +674,9 @@ class WPDAI_Refunds_Internal_Data_Source extends WPDAI_Custom_Data_Source_Base {
                     $categorized_data['product_refund_data'][$product_refund_key]['total_subtotal_refunded'] += $item_subtotal_inc_tax;
                     $categorized_data['product_refund_data'][$product_refund_key]['total_subtotal_refunded_ex_tax'] += $item_subtotal;
                     $categorized_data['product_refund_data'][$product_refund_key]['total_subtotal_tax_refunded'] += $item_subtotal_tax;
-                    $categorized_data['product_refund_data'][$product_refund_key]['refund_count']++;
+                    if ( ! $is_amount_only_partial ) {
+                        $categorized_data['product_refund_data'][$product_refund_key]['refund_count']++;
+                    }
                     
                     // Track order and refund IDs
                     if ( $parent_order_id > 0 && ! in_array( $parent_order_id, $categorized_data['product_refund_data'][$product_refund_key]['order_ids'] ) ) {
@@ -685,7 +736,7 @@ class WPDAI_Refunds_Internal_Data_Source extends WPDAI_Custom_Data_Source_Base {
                 // parent order had tax, estimate refund tax from the order's tax ratio (total tax / gross total).
                 // For partial refunds we do not assume tax; only use WC-reported tax.
                 $refund_total_tax_so_far = $refund_tax_total + $refund_shipping_tax;
-                if ( $is_fully_refunded_order && $refund_total_tax_so_far <= 0 && $refund_amount > 0 && is_a( $parent_order, 'WC_Order' ) ) {
+                if ( ( $is_fully_refunded_order || $parent_fully_refunded ) && $refund_total_tax_so_far <= 0 && $refund_amount > 0 && is_a( $parent_order, 'WC_Order' ) ) {
                     $order_gross = (float) $parent_order->get_total();
                     $order_tax   = (float) $parent_order->get_total_tax();
                     if ( $order_gross > 0 && $order_tax > 0 ) {
@@ -695,7 +746,9 @@ class WPDAI_Refunds_Internal_Data_Source extends WPDAI_Custom_Data_Source_Base {
                         $order_ship_tax    = (float) $parent_order->get_shipping_tax();
                         $order_tax_sum     = $order_cart_tax + $order_ship_tax;
                         if ( $order_tax_sum > 0 ) {
-                            $refund_tax_total    = $estimated_refund_tax_total * wpdai_divide( $order_cart_tax, $order_tax_sum );
+                            // Same shape as WC-reported data: refund_tax_total is ALL tax (cart + shipping),
+                            // refund_shipping_tax is the shipping share of it. Ex-tax refund = amount - refund_tax_total.
+                            $refund_tax_total    = $estimated_refund_tax_total;
                             $refund_shipping_tax = $estimated_refund_tax_total * wpdai_divide( $order_ship_tax, $order_tax_sum );
                         } else {
                             $refund_tax_total = $estimated_refund_tax_total;
@@ -980,6 +1033,193 @@ class WPDAI_Refunds_Internal_Data_Source extends WPDAI_Custom_Data_Source_Base {
         );
 
         return apply_filters( 'wpd_alpha_insights_data_source_refunds', $refunds_data, $data_warehouse );
+
+    }
+
+    /**
+     * Collect the report filters that the sales source applies after its order query.
+     *
+     * Kept in step with WPDAI_Sales_Data_Source::fetch_data(). Returns only active filters,
+     * so an empty array means there is nothing to check.
+     *
+     * @param WPDAI_Data_Warehouse $data_warehouse Warehouse instance.
+     * @return array
+     */
+    private function get_post_query_filters( WPDAI_Data_Warehouse $data_warehouse ) {
+
+        $filters = array();
+
+        $traffic_source = $data_warehouse->get_data_filter( 'orders', 'traffic_source' );
+        if ( ! empty( $traffic_source ) && is_array( $traffic_source ) ) {
+            $filters['traffic_source'] = $traffic_source;
+        }
+
+        $device_type = $data_warehouse->get_data_filter( 'orders', 'device_type' );
+        if ( ! empty( $device_type ) && is_array( $device_type ) ) {
+            $filters['device_type'] = $device_type;
+        }
+
+        $query_parameter_values = $data_warehouse->get_data_filter( 'orders', 'query_parameter_values' );
+        if ( ! empty( $query_parameter_values ) && is_array( $query_parameter_values ) ) {
+            $filters['query_parameter_values'] = $query_parameter_values;
+        }
+
+        $product_ids = $data_warehouse->get_data_filter( 'products', 'products' );
+        if ( ! empty( $product_ids ) && is_array( $product_ids ) ) {
+            $filters['products'] = $product_ids;
+        }
+
+        $product_category = $data_warehouse->get_data_filter( 'products', 'product_category' );
+        if ( ! empty( $product_category ) && is_array( $product_category ) ) {
+            $filters['product_category'] = $product_category;
+        }
+
+        $product_tag = $data_warehouse->get_data_filter( 'products', 'product_tag' );
+        if ( ! empty( $product_tag ) && is_array( $product_tag ) ) {
+            $filters['product_tag'] = $product_tag;
+        }
+
+        if ( function_exists( 'wpdai_is_product_brand_reporting_enabled' ) && wpdai_is_product_brand_reporting_enabled() ) {
+            $product_brand = $data_warehouse->get_data_filter( 'products', 'product_brand' );
+            if ( $product_brand && function_exists( 'wpdai_expand_product_brand_filter_term_ids' ) ) {
+                $product_brand = wpdai_expand_product_brand_filter_term_ids( $product_brand );
+            }
+            if ( ! empty( $product_brand ) && is_array( $product_brand ) ) {
+                $filters['product_brand'] = $product_brand;
+            }
+        }
+
+        if ( function_exists( 'wpdai_is_product_supplier_reporting_enabled' ) && wpdai_is_product_supplier_reporting_enabled() ) {
+            $product_supplier = $data_warehouse->get_data_filter( 'products', 'product_supplier' );
+            if ( $product_supplier && ! is_array( $product_supplier ) ) {
+                $product_supplier = array( $product_supplier );
+            }
+            if ( is_array( $product_supplier ) ) {
+                $product_supplier = array_values( array_filter( array_map( 'absint', $product_supplier ) ) );
+            }
+            if ( ! empty( $product_supplier ) ) {
+                $filters['product_supplier'] = $product_supplier;
+            }
+        }
+
+        $additional_data = $data_warehouse->get_filter( 'additional_order_data' );
+        if ( is_array( $additional_data ) && ! empty( $additional_data['subscriptions'] ) ) {
+            $filters['subscription_renewals_only'] = true;
+        }
+
+        return $filters;
+
+    }
+
+    /**
+     * Whether a refund's parent order passes the report filters the sales source applies after its query.
+     *
+     * Matches WPDAI_Sales_Data_Source: an order passes a product, category, tag, brand or supplier
+     * filter when any of its lines matches.
+     *
+     * @param int                  $parent_order_id Parent order ID.
+     * @param WPDAI_Data_Warehouse $data_warehouse  Warehouse instance.
+     * @param array                $filters         From get_post_query_filters().
+     * @return bool
+     */
+    private function parent_order_matches_report_filters( $parent_order_id, WPDAI_Data_Warehouse $data_warehouse, array $filters ) {
+
+        $order_data = wpdai_calculate_cost_profit_by_order( $parent_order_id );
+        if ( ! is_array( $order_data ) ) {
+            return false;
+        }
+
+        if ( ! empty( $filters['subscription_renewals_only'] ) && ( ! isset( $order_data['is_renewal_subscription_order'] ) || $order_data['is_renewal_subscription_order'] != 1 ) ) {
+            return false;
+        }
+
+        if ( isset( $filters['traffic_source'] ) ) {
+            $traffic_type = ! empty( $order_data['traffic_source'] ) ? $order_data['traffic_source'] : 'unknown';
+            if ( ! in_array( $traffic_type, $filters['traffic_source'] ) ) {
+                return false;
+            }
+        }
+
+        if ( isset( $filters['device_type'] ) ) {
+            $device_type = isset( $order_data['device_type'] ) ? strtolower( (string) $order_data['device_type'] ) : '';
+            if ( ! in_array( $device_type, $filters['device_type'] ) ) {
+                return false;
+            }
+        }
+
+        if ( isset( $filters['query_parameter_values'] ) ) {
+            $query_params = wpdai_get_query_params( isset( $order_data['landing_page_url'] ) ? $order_data['landing_page_url'] : '' );
+            $has_match    = false;
+            if ( is_array( $query_params ) && ! empty( $query_params ) ) {
+                foreach ( $filters['query_parameter_values'] as $filter_pair ) {
+                    if ( ! isset( $filter_pair['key'], $filter_pair['value'] ) ) {
+                        continue;
+                    }
+                    if ( isset( $query_params[ $filter_pair['key'] ] ) && $query_params[ $filter_pair['key'] ] === $filter_pair['value'] ) {
+                        $has_match = true;
+                        break;
+                    }
+                }
+            }
+            if ( ! $has_match ) {
+                return false;
+            }
+        }
+
+        $needs_line_check = isset( $filters['products'] ) || isset( $filters['product_category'] ) || isset( $filters['product_tag'] ) || isset( $filters['product_brand'] ) || isset( $filters['product_supplier'] );
+        if ( ! $needs_line_check ) {
+            return true;
+        }
+
+        $product_data = ( isset( $order_data['product_data'] ) && is_array( $order_data['product_data'] ) ) ? $order_data['product_data'] : array();
+        if ( empty( $product_data ) ) {
+            return false;
+        }
+
+        $product_ids = array();
+        foreach ( $product_data as $line_key => $line ) {
+            $product_ids[] = (int) wpdai_get_line_item_product_id( $line_key, $line );
+        }
+
+        if ( isset( $filters['products'] ) && empty( array_intersect( $filters['products'], $product_ids ) ) ) {
+            return false;
+        }
+
+        // Each term filter needs at least one line in a selected term (the sales source applies them in turn).
+        $term_filters = array(
+            'product_category' => 'product_category',
+            'product_tag'      => 'product_tags',
+            'product_brand'    => 'product_brand',
+            'product_supplier' => 'product_supplier',
+        );
+        foreach ( $term_filters as $filter_key => $store_key ) {
+            if ( ! isset( $filters[ $filter_key ] ) ) {
+                continue;
+            }
+            $target_ids = array_map( 'intval', $filters[ $filter_key ] );
+            $has_match  = false;
+            foreach ( $product_ids as $product_id ) {
+                $store = $data_warehouse->get_product_data_cache( $product_id );
+                $terms = ( is_array( $store ) && isset( $store[ $store_key ] ) && is_array( $store[ $store_key ] ) ) ? $store[ $store_key ] : array();
+                if ( empty( $terms ) && 'product_brand' === $filter_key && function_exists( 'wpdai_get_product_brand_terms' ) ) {
+                    $terms = wpdai_get_product_brand_terms( $product_id );
+                }
+                if ( empty( $terms ) && 'product_supplier' === $filter_key && ! ( is_array( $store ) && array_key_exists( 'product_supplier', $store ) ) && function_exists( 'wpdai_get_product_supplier_terms' ) ) {
+                    $terms = wpdai_get_product_supplier_terms( $product_id );
+                }
+                foreach ( (array) $terms as $term ) {
+                    if ( is_a( $term, 'WP_Term' ) && in_array( (int) $term->term_id, $target_ids, true ) ) {
+                        $has_match = true;
+                        break 2;
+                    }
+                }
+            }
+            if ( ! $has_match ) {
+                return false;
+            }
+        }
+
+        return true;
 
     }
 

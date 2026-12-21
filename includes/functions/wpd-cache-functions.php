@@ -23,7 +23,114 @@ defined( 'ABSPATH' ) || exit;
  * @since 5.17.1
  */
 if ( function_exists( 'wp_cache_add_non_persistent_groups' ) ) {
-	wp_cache_add_non_persistent_groups( array( '_wpd_ai_order_cache', '_wpd_ai_custom_product_costs' ) );
+	// The product cost price cache is a per-request memo (see wpdai_get_cost_price_by_product_id). Kept out of
+	// persistent object caches so a store-wide cache reset never needs a delete per product.
+	wp_cache_add_non_persistent_groups( array( '_wpd_ai_order_cache', '_wpd_ai_custom_product_costs', '_wpd_ai_product_cost_price' ) );
+}
+
+/**
+ * Option holding the product cache generation.
+ *
+ * @since 5.18.3
+ */
+if ( ! defined( 'WPD_AI_PRODUCT_CACHE_GENERATION_OPTION' ) ) {
+	define( 'WPD_AI_PRODUCT_CACHE_GENERATION_OPTION', 'wpd_ai_product_cache_generation' );
+}
+
+/**
+ * Key stamped into cached product arrays (data store and analytics) with the generation they were built in.
+ *
+ * @since 5.18.3
+ */
+if ( ! defined( 'WPD_AI_PRODUCT_CACHE_GENERATION_KEY' ) ) {
+	define( 'WPD_AI_PRODUCT_CACHE_GENERATION_KEY', '_cache_generation' );
+}
+
+/**
+ * Above this many products, a cost change resets the caches store-wide instead of product by product.
+ *
+ * Product-by-product work grows with the number of products and with the orders that contain them,
+ * so a large import or migration would otherwise run past the request time limit.
+ *
+ * @since 5.18.3
+ * @return int
+ */
+function wpdai_bulk_cache_reset_threshold() {
+	$threshold = (int) apply_filters( 'wpd_ai_bulk_cache_reset_threshold', 200 );
+	return $threshold > 0 ? $threshold : 200;
+}
+
+/**
+ * Release this request's in-memory object cache between batches of a long-running loop.
+ *
+ * Only clears the request's own copy: persistent object caches (Redis, Memcached) keep their data.
+ * Skipped when the object cache does not support a runtime-only flush.
+ *
+ * @since 5.18.3
+ * @return bool True when flushed.
+ */
+function wpdai_flush_runtime_cache() {
+
+	if ( ! function_exists( 'wp_cache_supports' ) || ! function_exists( 'wp_cache_flush_runtime' ) ) {
+		return false;
+	}
+
+	if ( ! wp_cache_supports( 'flush_runtime' ) ) {
+		return false;
+	}
+
+	return (bool) wp_cache_flush_runtime();
+
+}
+
+/**
+ * Current product cache generation.
+ *
+ * Product caches (_wpd_ai_product_data_store, _wpd_ai_product_analytics and the product statistics transient)
+ * carry the generation they were built in. Rows from another generation are treated as missing and rebuilt
+ * on read, so resetting every product cache is one option update rather than a loop over the catalog.
+ * Rows written before generations existed have none, and count as generation 0.
+ *
+ * @since 5.18.3
+ * @return int
+ */
+function wpdai_get_product_cache_generation() {
+	return (int) get_option( WPD_AI_PRODUCT_CACHE_GENERATION_OPTION, 0 );
+}
+
+/**
+ * Whether a cached product array belongs to the current generation.
+ *
+ * @since 5.18.3
+ * @param mixed $cached Cached product array.
+ * @return bool
+ */
+function wpdai_is_product_cache_current( $cached ) {
+
+	if ( ! is_array( $cached ) || empty( $cached ) ) {
+		return false;
+	}
+
+	$generation = isset( $cached[ WPD_AI_PRODUCT_CACHE_GENERATION_KEY ] ) ? (int) $cached[ WPD_AI_PRODUCT_CACHE_GENERATION_KEY ] : 0;
+
+	return $generation === wpdai_get_product_cache_generation();
+
+}
+
+/**
+ * Invalidate every product cache in constant time by moving to a new generation.
+ *
+ * @since 5.18.3
+ * @return int The new generation.
+ */
+function wpdai_invalidate_all_product_cache() {
+
+	// Two concurrent resets may both write the same value; either way every older row is stale.
+	$generation = wpdai_get_product_cache_generation() + 1;
+	update_option( WPD_AI_PRODUCT_CACHE_GENERATION_OPTION, $generation, true );
+
+	return $generation;
+
 }
 
 /**
@@ -41,53 +148,29 @@ function wpdai_delete_all_data_caches() {
 }
 
 /**
- * 
- * 	Deletes product cache for all products and variations
- * 	Will also delete the product statistics cache
- * 
+ *
+ * 	Invalidates the product cache for all products and variations, including the product statistics cache.
+ *
+ * 	Runs in constant time whatever the catalog size: it moves the product cache to a new generation
+ * 	(see wpdai_get_product_cache_generation) and each product is rebuilt the next time it is read.
+ * 	It used to delete the cache product by product, which on stores with tens of thousands of products
+ * 	ran past the request time and memory limits.
+ *
+ * 	@return array success and message
+ *
  **/
 function wpdai_delete_all_product_cache() {
 
 	wpdai_write_log( 'Attempting to delete all product cache', 'cache' );
 
-    $products_IDs = new WP_Query( 
-    	array(
-	        'post_type' 	=> array( 'product', 'product_variation' ),
-	        'post_status' 	=> 'publish',
-	        'fields' 		=> 'ids',
-	        'posts_per_page' => -1,
-    	) 
-    );
+	$generation = wpdai_invalidate_all_product_cache();
 
-    $products_IDs 		= $products_IDs->posts;
-	$total_records 		= count( $products_IDs );
-	$records_updated 	= 0;
+	$response = array(
+		'success' => true,
+		'message' => __( 'The product cache has been reset. Each product will be rebuilt the next time it is used in a report.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+	);
 
-	wpdai_write_log('About to loop through ' . $total_records . ' products and delete their transients & cache(s).', 'cache');
-
-	foreach( $products_IDs as $product_id ) {
-
-		$deleted = wpdai_delete_product_cache_by_product_id( $product_id );
-
-		if ( $deleted ) $records_updated++;
-		
-	}
-
-	if ( $products_IDs ) {
-
-		$response['success']			= true;
-		/* translators: 1: Total number of products found, 2: Number of products with cache refreshed */
-		$response['message']	= sprintf( __( '%1$d products were found, %2$d products have had their cache refreshed.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ), $total_records, $records_updated );
-
-	} else {
-
-		$response['success']			= false;
-		$response['message'] 			= __( 'Unfortunately we could not complete this action, no product IDs were found.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' );
-
-	}
-
-	wpdai_write_log( 'Product cache delete complete, dumping response.', 'cache' );
-	wpdai_write_log( $response, 'cache' );
+	wpdai_write_log( 'Product cache delete complete, product cache generation is now ' . $generation . '.', 'cache' );
 
 	return $response;
 
@@ -147,10 +230,15 @@ function wpdai_clear_product_cost_object_cache( $product_id ) {
 /**
  * Clear product and related order caches after a cost of goods change.
  *
- * @param int|array<int, int> $product_ids Product or variation IDs.
+ * Finding the orders that contain the products scans every order line item (2-3 seconds on 100k orders
+ * whatever the number of products), so callers working through a large change in batches pass
+ * $force_store_wide to reset store-wide in constant time on every batch instead.
+ *
+ * @param int|array<int, int> $product_ids      Product or variation IDs.
+ * @param bool                $force_store_wide Reset the product and order caches store-wide. Since 5.18.3.
  * @return bool
  */
-function wpdai_clear_caches_after_product_cost_change( $product_ids ) {
+function wpdai_clear_caches_after_product_cost_change( $product_ids, $force_store_wide = false ) {
 	if ( ! is_array( $product_ids ) ) {
 		$product_ids = array( $product_ids );
 	}
@@ -165,6 +253,34 @@ function wpdai_clear_caches_after_product_cost_change( $product_ids ) {
 
 	if ( empty( $product_ids ) ) {
 		return false;
+	}
+
+	/**
+	 * Fires when product costs change, before their caches are cleared.
+	 *
+	 * @since 5.18.3
+	 * @param array<int,int> $product_ids Product or variation IDs.
+	 */
+	do_action( 'wpd_ai_product_costs_changed', $product_ids );
+
+	/**
+	 * Large changes (an import, a migration, a bulk edit): reset store-wide in constant time.
+	 * Product caches rebuild on read, and the order cache rebuilds in the background collector.
+	 * Clearing product by product here would look up and delete every order containing every product.
+	 */
+	if ( $force_store_wide || count( $product_ids ) > wpdai_bulk_cache_reset_threshold() ) {
+
+		wpdai_write_log( 'Cost change on ' . count( $product_ids ) . ' products, resetting the product and order caches store-wide.', 'cache' );
+
+		foreach ( $product_ids as $product_id ) {
+			wp_cache_delete( $product_id, '_wpd_ai_product_cost_price' );
+		}
+
+		wpdai_delete_all_product_cache();
+		wpdai_delete_all_order_data_cache();
+
+		return true;
+
 	}
 
 	foreach ( $product_ids as $product_id ) {
@@ -185,6 +301,7 @@ function wpdai_clear_caches_after_product_cost_change( $product_ids ) {
 function wpdai_update_product_cache_by_product_id( $product_id ) {
 
 	$product_data_collection 	= wpdai_product_data_collection( $product_id );
+	$product_data_collection[ WPD_AI_PRODUCT_CACHE_GENERATION_KEY ] = wpdai_get_product_cache_generation();
 	$product_data_store 		= update_post_meta( $product_id, '_wpd_ai_product_data_store', $product_data_collection );
 
 	return array(
@@ -270,6 +387,8 @@ function wpdai_delete_order_cache_by_order_ids( $order_ids ) {
 		return false;
 	}
 
+	$sanitized_ids = array_values( array_unique( $sanitized_ids ) );
+
 	// Load the DB Interactor
 	$db_interactor = new WPDAI_Database_Interactor();
 	$order_calculations_table = $db_interactor->order_calculations_table;
@@ -277,32 +396,35 @@ function wpdai_delete_order_cache_by_order_ids( $order_ids ) {
 	// Load WPDB
 	global $wpdb;
 
-	// Create placeholders for prepared statement
-	$placeholders = implode( ', ', array_fill( 0, count( $sanitized_ids ), '%d' ) );
+	// Delete in chunks, so a popular product in tens of thousands of orders never builds one giant IN() list
+	$result = 0;
+	foreach ( array_chunk( $sanitized_ids, 1000 ) as $id_chunk ) {
 
-	// Prepare and execute query
-	$sql_query = $wpdb->prepare( 
-		"DELETE FROM $order_calculations_table WHERE order_id IN ($placeholders)", 
-		$sanitized_ids 
-	);
+		$placeholders = implode( ', ', array_fill( 0, count( $id_chunk ), '%d' ) );
 
-	// Fetch result
-	$result = $wpdb->query( $sql_query );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name comes from the Database Interactor.
+		$sql_query = $wpdb->prepare( "DELETE FROM $order_calculations_table WHERE order_id IN ($placeholders)", $id_chunk );
 
-	if ( function_exists( 'wpdai_delete_order_calculations_in_object_cache' ) ) {
-		wpdai_delete_order_calculations_in_object_cache( $sanitized_ids );
+		$chunk_result = $wpdb->query( $sql_query ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared above.
+
+		if ( function_exists( 'wpdai_delete_order_calculations_in_object_cache' ) ) {
+			wpdai_delete_order_calculations_in_object_cache( $id_chunk );
+		}
+
+		// Check for DB errors
+		if ( $wpdb->last_error ) {
+
+			$error = $wpdb->last_error;
+			wpdai_write_log( 'Error deleting order cache for ' . count( $sanitized_ids ) . ' order IDs', 'db_error' );
+			wpdai_write_log( $error, 'db_error' );
+			return false;
+
+		}
+
+		$result += (int) $chunk_result;
+
 	}
 
-	// Check for DB errors
-	if ( $wpdb->last_error ) {
-
-		$error = $wpdb->last_error;
-		wpdai_write_log( 'Error deleting order cache for ' . count( $sanitized_ids ) . ' order IDs', 'db_error' );
-		wpdai_write_log( $error, 'db_error' );
-		return false;
-
-	}
-	
 	// Return true, if no rows were deleted
 	if ( $result === 0 ) return true;
 
@@ -338,14 +460,13 @@ function wpdai_delete_order_cache_by_product_ids( $product_ids ) {
 		wpdai_write_log( 'Product IDs not an array or empty', 'cache' );
 		return false;
 	}
-	wpdai_write_log( 'Product IDs', 'cache' );
-	wpdai_write_log( $product_ids, 'cache' );
+	wpdai_write_log( 'Product IDs (' . count( $product_ids ) . '): ' . implode( ', ', array_slice( $product_ids, 0, 50 ) ) . ( count( $product_ids ) > 50 ? ', ...' : '' ), 'cache' );
 
 	// Get all order IDs that contain these products
 	$order_ids = wpdai_get_order_ids_by_product_ids( $product_ids );
 
-	wpdai_write_log( 'Order IDs found', 'cache' );
-	wpdai_write_log( $order_ids, 'cache' );
+	// Counts only: a popular product can be in tens of thousands of orders
+	wpdai_write_log( 'Order IDs found: ' . count( (array) $order_ids ), 'cache' );
 
 	// If no orders found with these products, return true (nothing to delete, but not an error)
 	if ( empty( $order_ids ) ) {
@@ -1149,9 +1270,154 @@ function wpdai_get_order_ids_without_calculation_cache( $limit = -1 ) {
 }
 
 /**
- * 
+ * Action Scheduler hook for an extra order cache collector run, on top of the 5 minute schedule.
+ */
+if ( ! defined( 'WPD_AI_ORDER_CACHE_FOLLOWUP_HOOK' ) ) {
+	define( 'WPD_AI_ORDER_CACHE_FOLLOWUP_HOOK', 'wpd_ai_order_cache_collector_followup' );
+}
+
+/**
+ * Schedule an extra order cache collector run, unless one is already waiting.
+ *
+ * The collector runs every 5 minutes for about 20 seconds. After a cache reset on a large store that
+ * is about 6,000 orders an hour. While a backlog remains, each run books the next one a minute after
+ * it finishes, which fills the cache several times faster while using a PHP worker for only about a
+ * quarter of the time. Reports that had to leave orders out also book one straight away.
+ *
+ * Filter wpd_ai_order_cache_collector_followup_delay (seconds, default 60). Return a negative number
+ * to turn follow-up runs off.
+ *
+ * @param int|null $delay Seconds from now. Null uses the filtered default.
+ * @return bool True when a run was scheduled.
+ */
+function wpdai_schedule_order_cache_followup( $delay = null ) {
+
+	if ( ! function_exists( 'as_schedule_single_action' ) || ! function_exists( 'as_get_scheduled_actions' ) ) {
+		return false;
+	}
+
+	if ( null === $delay ) {
+		$delay = (int) apply_filters( 'wpd_ai_order_cache_collector_followup_delay', 60 );
+	}
+
+	if ( $delay < 0 ) {
+		return false;
+	}
+
+	// Pending only: the run that is booking its successor is itself still running
+	$pending = as_get_scheduled_actions(
+		array(
+			'hook'     => WPD_AI_ORDER_CACHE_FOLLOWUP_HOOK,
+			'status'   => ActionScheduler_Store::STATUS_PENDING,
+			'per_page' => 1,
+		),
+		'ids'
+	);
+
+	if ( ! empty( $pending ) ) {
+		return false;
+	}
+
+	as_schedule_single_action( time() + (int) $delay, WPD_AI_ORDER_CACHE_FOLLOWUP_HOOK, array(), 'WP Davies' );
+
+	return true;
+
+}
+
+/**
+ * Whether a report has spent its time on calculating orders inline.
+ *
+ * Reports calculate any order missing from the order cache as they go, about 20–40 ms each. Right
+ * after a cache reset on a large store, a wide date range can hold thousands of them, which would run
+ * past the host's request limit (60 seconds on WP Engine) and fail. Once this returns true, reports
+ * use the orders that are cached and leave the rest to the background collector.
+ *
+ * Measured from the start of the request, so a comparison range shares the same budget.
+ * Filter wpd_ai_report_order_calculation_time_budget (seconds, default 25).
+ *
+ * @return bool
+ */
+function wpdai_report_order_calculation_budget_reached() {
+
+	$budget = (float) apply_filters( 'wpd_ai_report_order_calculation_time_budget', 25 );
+
+	if ( $budget <= 0 ) {
+		return false;
+	}
+
+	$request_start = isset( $_SERVER['REQUEST_TIME_FLOAT'] ) ? (float) $_SERVER['REQUEST_TIME_FLOAT'] : 0;
+
+	if ( $request_start <= 0 ) {
+		return false;
+	}
+
+	return ( microtime( true ) - $request_start ) > $budget;
+
+}
+
+/**
+ * Whether this order's calculation is loaded in memory.
+ *
+ * After wpdai_setup_order_calculations_in_object_cache() has loaded a batch, an order that is not in
+ * memory has no stored calculation.
+ *
+ * @param int $order_id Order ID.
+ * @return bool
+ */
+function wpdai_is_order_calculation_loaded( $order_id ) {
+	return false !== wp_cache_get( (int) $order_id, '_wpd_ai_order_cache' );
+}
+
+/**
+ * Count the orders that have no calculation cache yet, without loading their IDs.
+ *
+ * @since 5.18.3
+ * @return int
+ */
+function wpdai_count_orders_without_calculation_cache() {
+
+	global $wpdb;
+
+	$db_interactor            = new WPDAI_Database_Interactor();
+	$order_calculations_table = $db_interactor->order_calculations_table;
+
+	if ( ! in_array( $order_calculations_table, $db_interactor->get_managed_tables(), true ) ) {
+		return 0;
+	}
+
+	if ( function_exists( 'wpdai_is_hpos_enabled' ) && wpdai_is_hpos_enabled() ) {
+		$orders_table = $wpdb->prefix . 'wc_orders';
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names are trusted.
+		$sql = "SELECT COUNT(*)
+			FROM {$orders_table} o
+			LEFT JOIN {$order_calculations_table} c ON c.order_id = o.id
+			WHERE c.order_id IS NULL
+			AND o.type = 'shop_order'";
+	} else {
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names are trusted.
+		$sql = "SELECT COUNT(*)
+			FROM {$wpdb->posts} p
+			LEFT JOIN {$order_calculations_table} c ON c.order_id = p.ID
+			WHERE c.order_id IS NULL
+			AND p.post_type = 'shop_order'";
+	}
+
+	$count = $wpdb->get_var( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- No user input.
+
+	if ( $wpdb->last_error ) {
+		wpdai_write_log( 'Error counting orders without calculation cache.', 'db_error' );
+		wpdai_write_log( $wpdb->last_error, 'db_error' );
+		return 0;
+	}
+
+	return (int) $count;
+
+}
+
+/**
+ *
  * 	Returns an array of Order ID's that do not have a cache stored
- * 
+ *
  * 	@return array|bool An array of order IDs, empty if none found, false on failure
  * 
  **/
@@ -1207,42 +1473,56 @@ function wpdai_setup_order_calculations_in_object_cache( $order_ids = array() ) 
 	$db_interactor = new WPDAI_Database_Interactor();
 	$order_calculations_table = $db_interactor->order_calculations_table;
 
-	// Load only the order IDs we would like if relevant
-	if ( is_array($order_ids) && ! empty($order_ids) ) {
+	/**
+	 * Only ever load the orders asked for. Loading the whole table (every serialized order calculation)
+	 * into memory exhausts PHP memory on large stores, so an empty list loads nothing.
+	 */
+	if ( ! is_array( $order_ids ) || empty( $order_ids ) ) {
+		return 0;
+	}
+
+	$cached_count = 0;
+
+	$order_ids = array_values( array_filter( array_map( 'absint', $order_ids ) ) );
+
+	foreach ( array_chunk( $order_ids, 2500 ) as $id_chunk ) {
 
 		// Convert array into comma seperated values
-		$order_ids = $db_interactor->convert_array_to_in_statement_int( $order_ids );
+		$in_statement = $db_interactor->convert_array_to_in_statement_int( $id_chunk );
 
-		// Fetch all results
-		$result = $wpdb->get_results( "SELECT order_id, order_calculation FROM $order_calculations_table WHERE order_id IN ($order_ids)", ARRAY_A );
+		if ( '' === (string) $in_statement ) {
+			continue;
+		}
 
-	} else {
-		
-		// Fetch all results
-		$result = $wpdb->get_results( "SELECT order_id, order_calculation FROM $order_calculations_table", ARRAY_A );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is trusted, IDs are cast to int.
+		$result = $wpdb->get_results( "SELECT order_id, order_calculation FROM $order_calculations_table WHERE order_id IN ($in_statement)", ARRAY_A );
+
+		// Check for DB errors
+		if ( $wpdb->last_error ) {
+
+			wpdai_write_log( 'Error setting order calculations in the object cache.', 'db_error' );
+			wpdai_write_log( $wpdb->last_error, 'db_error' );
+
+			return false;
+
+		}
+
+		// Fact check the format
+		if ( ! is_array( $result ) ) {
+			return false;
+		}
+
+		// Set in the object cache
+		foreach ( $result as $row ) {
+			wp_cache_set( $row['order_id'], $row['order_calculation'], '_wpd_ai_order_cache' );
+		}
+
+		$cached_count += count( $result );
 
 	}
-
-	// Check for DB errors
-	if ( $wpdb->last_error ) {
-
-		wpdai_write_log( 'Error setting order calculations in the object cache.', 'db_error' );
-		wpdai_write_log( $wpdb->last_error, 'db_error' );
-
-		return false;
-
-	}
-
-	// Fact check the format
-	if ( ! is_array($result) ) {
-		return false;
-	}
-
-	// Set in the object cache
-	foreach( $result as $row ) wp_cache_set( $row['order_id'], $row['order_calculation'], '_wpd_ai_order_cache' );
 
 	// Return the count of records cached
-	return count( $result );
+	return $cached_count;
 
 }
 

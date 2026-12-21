@@ -52,6 +52,7 @@ class WPDAI_Action_Scheduler {
         add_action( 'wpd_schedule_product_analytics_collector',         'wpdai_collect_product_statistics_cron' );
         add_action( 'wpd_schedule_customer_analytics_collector',        'wpdai_collect_customer_statistics_cron' );
         add_action( 'wpd_schedule_order_calculation_cache_collector',   'wpdai_fetch_and_store_last_n_uncached_orders_cron' );
+        add_action( 'wpd_ai_order_cache_collector_followup',            'wpdai_fetch_and_store_last_n_uncached_orders_cron' );
         add_action( 'wpd_schedule_analytics_table_object_id_check',     'wpdai_set_post_id_post_type_on_null_events_analytics_table' );
         
         // Migration check - use lazy loading to avoid class dependency issues

@@ -136,7 +136,10 @@ function wpdai_get_custom_product_cost_options( int $product_id = 0 ) {
 		foreach( $custom_product_costs as $slug => $data ) {
 
             // Make sure we don't have empty arrays
-			if ( ! array_filter($data) ) unset($custom_product_costs[$slug]); continue;
+			if ( ! is_array($data) || ! array_filter($data) ) {
+				unset($custom_product_costs[$slug]);
+				continue;
+			}
 
             // Sanitize our data
             $custom_product_costs[$slug]['label'] 					= (isset($data['label']) && ! empty($data['label'])) ? $data['label'] : $slug;

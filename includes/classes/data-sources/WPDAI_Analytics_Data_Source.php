@@ -1079,11 +1079,17 @@ class WPDAI_Analytics_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
             }
 
-            // Loop again to transform
+            // Re-key by product name for display. Build a new array so two products with the
+            // same name (or a name that matches another row's ID) never overwrite each other.
+            $product_summary_by_name = array();
             foreach( $categorized_data['product_summary'] as $product_id => $product_data ) {
-                $categorized_data['product_summary'][$product_data['product_name']] = $categorized_data['product_summary'][$product_id];
-                unset($categorized_data['product_summary'][$product_id]);
+                $name_key = (string) $product_data['product_name'];
+                if ( isset( $product_summary_by_name[ $name_key ] ) ) {
+                    $name_key .= ' (#' . $product_id . ')';
+                }
+                $product_summary_by_name[ $name_key ] = $product_data;
             }
+            $categorized_data['product_summary'] = $product_summary_by_name;
 
         } else {
             $categorized_data['product_summary'] = array(
@@ -1126,7 +1132,7 @@ class WPDAI_Analytics_Data_Source extends WPDAI_Custom_Data_Source_Base {
         }
 
         // Do total calculations
-        $number_of_days = $data_warehouse->get_n_days_range();
+        $number_of_days = $data_warehouse->get_n_days_elapsed();
         $totals['average_session_duration'] = wpdai_divide( $totals['session_duration'], $totals['sessions'], 2 );
         $totals['sessions_per_day'] = wpdai_divide( $totals['sessions'], $number_of_days, 2 );
         $totals['users_per_day'] = wpdai_divide( $totals['users'], $number_of_days, 2 );
