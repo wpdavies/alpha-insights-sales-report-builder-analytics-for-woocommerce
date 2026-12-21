@@ -865,6 +865,11 @@ class WPDAI_WooCommerce_Event_Tracking {
 				continue;
 			}
 
+			// The bundle line is the purchase; its children are what it contains
+			if ( wpdai_is_bundle_child_order_item( $item, $order ) ) {
+				continue;
+			}
+
 			$product_id 	= $item->get_product_id();
 			$quantity 		= $item->get_quantity();
 			$value 			= (float) $item->get_total() + (float) $item->get_total_tax();
@@ -883,7 +888,7 @@ class WPDAI_WooCommerce_Event_Tracking {
 				'additional_data' 	=> array(
 					'order_status' => $order->get_status(),
 					'product_name' => $item->get_name(),
-					'product_sku' => $item->get_product()->get_sku(),
+					'product_sku' => $item->get_product() ? $item->get_product()->get_sku() : '',
 					'line_total' => $item->get_total(),
 					'line_tax' => $item->get_total_tax()
 				)
@@ -997,6 +1002,9 @@ class WPDAI_WooCommerce_Event_Tracking {
 		foreach ( $order->get_items() as $item_id => $item ) {
 
 			if ( ! is_a( $item, 'WC_Order_Item_Product' ) ) continue;
+
+			// The bundle line is the purchase; its children are what it contains
+			if ( wpdai_is_bundle_child_order_item( $item, $order ) ) continue;
 
 			$product_id   = $item->get_product_id();
 			$quantity     = $item->get_quantity();
@@ -1231,6 +1239,12 @@ class WPDAI_WooCommerce_Event_Tracking {
 	 */
 	public function db_track_product_add_to_cart( $cart_id, $product_id, $request_quantity, $variation_id, $variation, $cart_item_data ) {
 
+		// Bundle plugins add each bundled item to the cart too. The bundle is the add to cart:
+		// counting its children (at their own prices) would inflate cart values and Google Ads conversions.
+		if ( wpdai_is_bundle_child_cart_item( $cart_item_data ) ) {
+			return false;
+		}
+
 		$session_instance = $this->get_set_session_instance();
 
 		// Defaults
@@ -1253,7 +1267,7 @@ class WPDAI_WooCommerce_Event_Tracking {
 			$data['product_id'] = $product_id;
 			$data['object_id'] = $product_id;
 			$product = wc_get_product($product_id);
-			$data['event_value'] = (float) $product->get_price();
+			$data['event_value'] = ( $product ) ? (float) $product->get_price() : 0;
 
 		}
 
@@ -1262,7 +1276,7 @@ class WPDAI_WooCommerce_Event_Tracking {
 
 			$data['variation_id'] = $variation_id;
 			$variation = wc_get_product($variation_id);
-			$data['event_value'] = (float) $variation->get_price();
+			if ( $variation ) $data['event_value'] = (float) $variation->get_price();
 
 		}
 
@@ -1302,6 +1316,11 @@ class WPDAI_WooCommerce_Event_Tracking {
 			$item = $cart->cart_contents[ $cart_item_key ];
 		} elseif ( isset( $cart->removed_cart_contents[ $cart_item_key ] ) && is_array( $cart->removed_cart_contents[ $cart_item_key ] ) ) {
 			$item = $cart->removed_cart_contents[ $cart_item_key ];
+		}
+
+		// Removing a bundle removes its children too: only the bundle is the removal
+		if ( wpdai_is_bundle_child_cart_item( $item ) ) {
+			return false;
 		}
 
 		$product_id   = isset( $item['product_id'] ) ? (int) $item['product_id'] : 0;

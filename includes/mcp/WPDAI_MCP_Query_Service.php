@@ -418,7 +418,7 @@ class WPDAI_MCP_Query_Service {
 			'data'       => $data,
 			'date_from'  => $warehouse->get_date_from(),
 			'date_to'    => $warehouse->get_date_to(),
-			'incomplete' => $warehouse->is_memory_exhausted(),
+			'incomplete' => $warehouse->is_incomplete(),
 			'errors'     => array_values( array_filter( array_map( 'strval', (array) $warehouse->get_errors() ) ) ),
 		);
 

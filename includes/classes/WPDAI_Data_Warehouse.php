@@ -72,12 +72,32 @@ class WPDAI_Data_Warehouse {
     protected array $product_cache = array();
 
     /**
+     * Seconds spent in nested source fetches, one entry per source fetch in progress.
+     *
+     * A source can fetch other sources part way through (sales fetches refunds, store profit fetches
+     * sales and expenses). Each source's execution_time is its own work, without the sources it
+     * waited on, so the per-entity times add up to the real total.
+     */
+    protected array $source_timer_stack = array();
+
+    /**
+     * Product data stores loaded ahead of use, not yet checked for brand and supplier terms.
+     * get_product_data_cache() moves a product into $product_cache when it is first read.
+     */
+    protected array $primed_product_data = array();
+
+    /**
      * True once a fetch has stopped early because PHP memory crossed the abort threshold.
      * Callers should return the data collected so far instead of loading another batch.
      *
      * @var bool
      */
     protected bool $memory_exhausted = false;
+
+    /**
+     * Results leave something out (for example orders not yet calculated) without stopping other sources.
+     */
+    protected bool $results_incomplete = false;
 
     /**
      * 
@@ -232,13 +252,15 @@ class WPDAI_Data_Warehouse {
 
         } elseif ( $this->filter['date_format_display'] == 'quarter' ) {
 
-            $date_format = 'M Y';
-            $date_range = $this->get_date_range_array($min_date, $max_date, '+3 months', $date_format ); // Changed step
+            // One key per quarter ("Jan 2026" = Q1). Data keys use the same format, so every month lands in its quarter.
+            $date_format = WPD_AI_QUARTER_DATE_FORMAT;
+            $date_range = $this->get_date_range_array($min_date, $max_date, '+1 day', $date_format );
 
         } elseif ( $this->filter['date_format_display'] == 'year' ) {
 
+            // Step by day (keys are de-duplicated) so a range such as Jul 2025 to Mar 2026 includes 2026
             $date_format = 'Y';
-            $date_range = $this->get_date_range_array($min_date, $max_date, '+1 year', $date_format );
+            $date_range = $this->get_date_range_array($min_date, $max_date, '+1 day', $date_format );
 
         } elseif( $this->filter['date_format_display'] == 'minute' ) {
 
@@ -507,7 +529,7 @@ class WPDAI_Data_Warehouse {
         }
 
         while ( $current_date <= $date_to ) {
-            $dates[] = wp_date( $output_format, $current_date->getTimestamp() );
+            $dates[] = wpdai_format_utc_timestamp_local( $current_date->getTimestamp(), $output_format );
             $current_date->modify( $step );
         }
 
@@ -541,6 +563,45 @@ class WPDAI_Data_Warehouse {
         }
 
         return $days;
+
+    }
+
+    /**
+     *
+     *  Days in the selected range that have started, for daily averages.
+     *
+     *  Presets such as "This Month" end on the last day of the period. Dividing by the
+     *  full range would count days that have not happened yet, so the end is capped at
+     *  today (site timezone). A range wholly in the past is unchanged. Never below 1.
+     *
+     *  @return int
+     *
+     */
+    public function get_n_days_elapsed() {
+
+        $days = $this->get_n_days_range();
+
+        if ( empty( $this->filter['date_from'] ) || empty( $this->filter['date_to'] ) ) {
+            return $days;
+        }
+
+        try {
+            $start = new DateTimeImmutable( $this->filter['date_from'], wp_timezone() );
+            $end   = new DateTimeImmutable( $this->filter['date_to'], wp_timezone() );
+            $today = new DateTimeImmutable( wp_date( 'Y-m-d' ), wp_timezone() );
+        } catch ( Exception $e ) {
+            return $days;
+        }
+
+        if ( $end > $today ) {
+            $end = $today;
+        }
+
+        if ( $end < $start ) {
+            return 1;
+        }
+
+        return (int) $end->diff( $start )->format( '%a' ) + 1;
 
     }
 
@@ -945,6 +1006,28 @@ class WPDAI_Data_Warehouse {
     }
 
     /**
+     * Mark the results as leaving something out, without stopping further fetching.
+     *
+     * @return void
+     */
+    public function mark_incomplete() {
+
+        $this->results_incomplete = true;
+
+    }
+
+    /**
+     * Whether the results are partial, for memory or any other reason.
+     *
+     * @return bool
+     */
+    public function is_incomplete() {
+
+        return $this->memory_exhausted || $this->results_incomplete;
+
+    }
+
+    /**
      * 
      *  Gets the total record count
      * 
@@ -1129,25 +1212,192 @@ class WPDAI_Data_Warehouse {
      **/
     public function get_product_data_cache( $product_id ) {
 
-        // Try and call this from the prop cache if available
+        // Already loaded this request. Brand and supplier terms were checked when it was loaded.
         if ( isset($this->product_cache[$product_id]) && is_array($this->product_cache[$product_id]) && ! empty($this->product_cache[$product_id]) ) {
 
-            $this->product_cache[$product_id] = $this->maybe_hydrate_product_brand_cache( $product_id, $this->product_cache[$product_id] );
-            $this->product_cache[$product_id] = $this->maybe_hydrate_product_supplier_cache( $product_id, $this->product_cache[$product_id] );
             return $this->product_cache[$product_id];
 
         }
 
-        // Try and get cached version from DB
-        $product_data_store = get_post_meta( $product_id, '_wpd_ai_product_data_store', true );
+        // Loaded ahead with prime_product_data_cache()
+        if ( isset( $this->primed_product_data[ $product_id ] ) ) {
+            $product_data_store = $this->primed_product_data[ $product_id ];
+            unset( $this->primed_product_data[ $product_id ] );
+            return $this->remember_product_data_store( $product_id, $product_data_store );
+        }
 
-        // Run and store a product collection if we couldnt find a data store
-        if ( ! is_array($product_data_store) || empty($product_data_store) ) {
+        // Stored data store. Read directly rather than with get_post_meta(), which would load and keep
+        // every meta row of every product in the report in WordPress's in-memory cache.
+        $product_data_store = $this->read_product_data_stores( array( $product_id ) );
+        $product_data_store = isset( $product_data_store[ $product_id ] ) ? $product_data_store[ $product_id ] : '';
+
+        // Run and store a product collection if we couldnt find a data store, or it is from an older cache generation
+        if ( ! wpdai_is_product_cache_current( $product_data_store ) ) {
 
             $product_data_store 	    = wpdai_product_data_collection( $product_id );
-            $product_data_store_update 	= update_post_meta( $product_id, '_wpd_ai_product_data_store', $product_data_store );    
+            $product_data_store[ WPD_AI_PRODUCT_CACHE_GENERATION_KEY ] = wpdai_get_product_cache_generation();
+            $product_data_store_update 	= update_post_meta( $product_id, '_wpd_ai_product_data_store', $product_data_store );
 
         }
+
+        return $this->remember_product_data_store( $product_id, $product_data_store );
+
+    }
+
+    /**
+     * Load the data stores for many products in a few queries, ahead of reading them one by one.
+     *
+     * Only the stored data is read here. Brand and supplier terms are checked when a product is
+     * first read, so priming products a report ends up skipping (filtered out) stays cheap.
+     * Products whose store is missing or from an older cache generation are left for
+     * get_product_data_cache() to rebuild.
+     *
+     * With $max_cached, the products held in memory stay within that many: when these would
+     * take it over, everything held is let go first and only these are loaded. Reports pass it
+     * so a wide date range on a large catalog doesn't keep every product it has seen.
+     *
+     * @param array $product_ids Product IDs.
+     * @param int   $max_cached  Most products to hold in memory. 0 for no limit.
+     * @return void
+     */
+    public function prime_product_data_cache( $product_ids, $max_cached = 0 ) {
+
+        $requested = array();
+        $missing   = array();
+        foreach ( (array) $product_ids as $product_id ) {
+            $product_id = (int) $product_id;
+            if ( $product_id <= 0 ) {
+                continue;
+            }
+            $requested[ $product_id ] = true;
+            if ( empty( $this->product_cache[ $product_id ] ) && ! isset( $this->primed_product_data[ $product_id ] ) ) {
+                $missing[ $product_id ] = true;
+            }
+        }
+
+        if ( empty( $missing ) ) {
+            return;
+        }
+
+        $max_cached = (int) $max_cached;
+        if ( $max_cached > 0 && count( $this->product_cache ) + count( $this->primed_product_data ) + count( $missing ) > $max_cached ) {
+            $this->product_cache       = array();
+            $this->primed_product_data = array();
+            $missing                   = array_slice( $requested, 0, $max_cached, true );
+        }
+
+        foreach ( $this->read_product_data_stores( array_keys( $missing ) ) as $product_id => $product_data_store ) {
+            if ( is_array( $product_data_store ) && ! empty( $product_data_store ) && wpdai_is_product_cache_current( $product_data_store ) ) {
+                $this->primed_product_data[ $product_id ] = $product_data_store;
+            }
+        }
+
+    }
+
+    /**
+     * Let go of every product data store held in memory. Anything read later is loaded again.
+     *
+     * @return void
+     */
+    public function clear_product_data_cache() {
+
+        $this->product_cache       = array();
+        $this->primed_product_data = array();
+
+    }
+
+    /**
+     * Stored product data stores, straight from the database.
+     *
+     * @param array $product_ids Product IDs.
+     * @return array Unserialized stores keyed by product ID; products without one are left out.
+     */
+    protected function read_product_data_stores( $product_ids ) {
+
+        global $wpdb;
+
+        $stores      = array();
+        $product_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) $product_ids ) ) ) );
+
+        // Looking a product up by post_id reads every meta row it has to find this one. For many
+        // products at once, walking just the data store rows (meta_key index) is far cheaper, and
+        // costs about the same however many of them are wanted.
+        $by_meta_key = $this->read_product_data_stores_by_meta_key( count( $product_ids ) );
+        $index_hint  = $by_meta_key ? 'FORCE INDEX (meta_key)' : '';
+
+        foreach ( array_chunk( $product_ids, $by_meta_key ? 20000 : 500 ) as $chunk ) {
+
+            $placeholders = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
+
+            // Lowest meta_id first, so the first row wins as it does for get_post_meta( ..., true )
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+            $rows = $wpdb->get_results(
+                $wpdb->prepare(
+                    "SELECT post_id, meta_value FROM {$wpdb->postmeta} {$index_hint} WHERE meta_key = '_wpd_ai_product_data_store' AND post_id IN ( {$placeholders} ) ORDER BY meta_id ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                    $chunk
+                )
+            );
+
+            foreach ( (array) $rows as $row ) {
+                $product_id = (int) $row->post_id;
+                if ( ! isset( $stores[ $product_id ] ) ) {
+                    $stores[ $product_id ] = maybe_unserialize( $row->meta_value );
+                }
+            }
+
+        }
+
+        return $stores;
+
+    }
+
+    /**
+     * Whether to read this many product data stores through the meta_key index.
+     *
+     * Through post_id, each product costs a few random reads. Through meta_key, one pass over all
+     * the stored data stores costs about as much as fifty products read through post_id. So the
+     * meta_key pass is used once a read wants more than about a fortieth of the stores.
+     *
+     * @param int $wanted Products to read.
+     * @return bool
+     */
+    protected function read_product_data_stores_by_meta_key( $wanted ) {
+
+        global $wpdb;
+
+        static $has_meta_key_index = null;
+        static $store_count        = null;
+
+        if ( $wanted < 500 ) {
+            return false;
+        }
+
+        if ( null === $has_meta_key_index ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $has_meta_key_index = (bool) $wpdb->get_row( "SHOW INDEX FROM {$wpdb->postmeta} WHERE Key_name = 'meta_key'" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        }
+
+        if ( ! $has_meta_key_index ) {
+            return false;
+        }
+
+        if ( null === $store_count ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $store_count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = '_wpd_ai_product_data_store'" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        }
+
+        return $wanted * 40 >= $store_count;
+
+    }
+
+    /**
+     * Check brand and supplier terms once, then keep the store for the rest of the request.
+     *
+     * @param int   $product_id         Product ID.
+     * @param mixed $product_data_store Product data store.
+     * @return mixed The store as it will be returned from now on.
+     */
+    protected function remember_product_data_store( $product_id, $product_data_store ) {
 
         $product_data_store = $this->maybe_hydrate_product_brand_cache( $product_id, $product_data_store );
         $product_data_store = $this->maybe_hydrate_product_supplier_cache( $product_id, $product_data_store );
@@ -1155,8 +1405,27 @@ class WPDAI_Data_Warehouse {
         // Cache results in prop
         $this->product_cache[$product_id] = $product_data_store;
 
-        // Return Results
         return $product_data_store;
+
+    }
+
+    /**
+     * Close the innermost source timer and return that source's own time, without nested sources.
+     *
+     * @param float $start_time When the source fetch started.
+     * @return float Seconds.
+     */
+    protected function stop_source_timer( $start_time ) {
+
+        $elapsed = microtime( true ) - $start_time;
+        $nested  = (float) array_pop( $this->source_timer_stack );
+
+        // The source that fetched this one waited for all of it
+        if ( ! empty( $this->source_timer_stack ) ) {
+            $this->source_timer_stack[ count( $this->source_timer_stack ) - 1 ] += $elapsed;
+        }
+
+        return max( 0, $elapsed - $nested );
 
     }
 
@@ -1714,9 +1983,14 @@ class WPDAI_Data_Warehouse {
 
         $start_time = microtime( true );
         $memory_start = memory_get_usage( true );
+        $this->source_timer_stack[] = 0.0;
+        $timer_open = true;
 
         try {
             $custom_data = $data_source->fetch_data( $this );
+
+            $execution_time = $this->stop_source_timer( $start_time );
+            $timer_open     = false;
 
             if ( ! is_array( $custom_data ) ) {
                 $primary = $data_source->get_entity_name();
@@ -1728,7 +2002,6 @@ class WPDAI_Data_Warehouse {
                 return false;
             }
 
-            $execution_time = microtime( true ) - $start_time;
             $memory_usage = memory_get_usage( true ) - $memory_start;
 
             $is_single_entity = array_key_exists( 'totals', $custom_data );
@@ -1752,9 +2025,19 @@ class WPDAI_Data_Warehouse {
                 return true;
             }
 
+            // Multi-entity sources work on their entities together. A source can report each entity's
+            // share as execution_time; otherwise the whole time goes to its primary entity, so the
+            // total isn't counted once per entity.
+            $primary_entity = $data_source->get_entity_name();
+
             foreach ( $custom_data as $ent => $entity_data ) {
                 if ( ! is_array( $entity_data ) ) {
                     continue;
+                }
+                if ( isset( $entity_data['execution_time'] ) && is_numeric( $entity_data['execution_time'] ) ) {
+                    $entity_execution_time = max( 0, (float) $entity_data['execution_time'] );
+                } else {
+                    $entity_execution_time = ( $ent === $primary_entity ) ? $execution_time : 0;
                 }
                 if ( ! isset( $this->data[ $ent ] ) ) {
                     $this->data[ $ent ] = array(
@@ -1773,7 +2056,7 @@ class WPDAI_Data_Warehouse {
                     'data_table' => $entity_data['data_table'] ?? array(),
                     'data_by_date' => $entity_data['data_by_date'] ?? array(),
                     'total_db_records' => isset( $entity_data['total_db_records'] ) ? absint( $entity_data['total_db_records'] ) : 0,
-                    'execution_time' => $execution_time,
+                    'execution_time' => $entity_execution_time,
                     'memory_usage' => $memory_usage,
                 );
                 if ( isset( $entity_data['progress'] ) && is_array( $entity_data['progress'] ) ) {
@@ -1785,6 +2068,9 @@ class WPDAI_Data_Warehouse {
             return true;
 
         } catch ( Exception $e ) {
+            if ( $timer_open ) {
+                $this->stop_source_timer( $start_time );
+            }
             $primary = $data_source->get_entity_name();
             $this->set_error( sprintf(
                 /* translators: %1$s: entity name, %2$s: error message */

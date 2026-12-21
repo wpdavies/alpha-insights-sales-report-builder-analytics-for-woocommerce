@@ -124,6 +124,15 @@ class WPDAI_Order_Calculator {
     private $refund_order_id = 0;
 
     /**
+     *
+     *  Bundle child order item ID => bundle order item ID, built on first use
+     *
+     *  @var array|null
+     *
+     **/
+    private $bundle_parent_item_ids = null;
+
+    /**
      * 
      *  Ignore Refunds
      * 
@@ -341,7 +350,13 @@ class WPDAI_Order_Calculator {
         $this->cost_defaults                        = get_option( 'wpd_ai_cost_defaults' );
         $this->payment_gateway_cost_settings        = wpdai_get_payment_gateway_cost_settings();
         $this->shipping_cost_settings               = wpdai_get_shipping_cost_settings();
-        $this->exchange_rate 			            = wpdai_get_order_currency_conversion_rate( $this->order );
+        // wpdai_get_order_currency_conversion_rate() returns array( exchange_rate, rate_key_used ). Use the numeric
+        // rate so the order's saved rate meta is honoured, matching the refunds_internal source. Same currency = 1.
+        $this->exchange_rate                        = 1.0;
+        if ( $this->multi_currency_order ) {
+            $rate_result         = wpdai_get_order_currency_conversion_rate( $this->order );
+            $this->exchange_rate = ( isset( $rate_result['exchange_rate'] ) && is_numeric( $rate_result['exchange_rate'] ) && $rate_result['exchange_rate'] > 0 ) ? (float) $rate_result['exchange_rate'] : 1.0;
+        }
 
         // Basic Vars
         $total_order_revenue            = (float) $this->order->get_total(); // Does not include refunded amount
@@ -766,10 +781,8 @@ class WPDAI_Order_Calculator {
                 
                 // Skip if no tax was collected after refunds
                 // if ( $tax_amount <= 0 ) continue;
-                
-                // Convert if multicurrency
-                if ( $this->multi_currency_order ) $tax_amount = $this->convert_currency( $tax_amount );
-                
+                // Note: the parts above are already converted, so $tax_amount is in store currency.
+
                 // Get rate details
                 $rate_details   = WC_Tax::_get_tax_rate($rate_id);
                 $rate_name      = ! empty($rate_details['tax_rate_name']) ? $rate_details['tax_rate_name'] : 'Tax';
@@ -827,8 +840,8 @@ class WPDAI_Order_Calculator {
     
                 $coupon_data[$coupon_item_id]['coupon_code'] 				= $coupon->get_code();
                 $coupon_data[$coupon_item_id]['coupon_name'] 				= $coupon->get_name();
-                $coupon_data[$coupon_item_id]['discount_amount_ex_tax'] 	= (float) $coupon->get_discount();
-                $coupon_data[$coupon_item_id]['discount_amount_tax_only'] 	= (float) $coupon->get_discount_tax();
+                $coupon_data[$coupon_item_id]['discount_amount_ex_tax'] 	= $coupon_discount_amount; // Store currency
+                $coupon_data[$coupon_item_id]['discount_amount_tax_only'] 	= $coupon_discount_tax;    // Store currency
                 $coupon_data[$coupon_item_id]['discount_amount'] 			= $coupon_data[$coupon_item_id]['discount_amount_ex_tax'] + $coupon_data[$coupon_item_id]['discount_amount_tax_only'];
                 $coupon_data[$coupon_item_id]['quantity_applied'] 			= $coupon->get_quantity();
     
@@ -905,9 +918,26 @@ class WPDAI_Order_Calculator {
             $renewal_subscription_ids       = array();
             $parent_subscription_ids        = array();
 
-            // Get any subscriptions associated with this order
-            $parent_subscription_objects = wcs_get_subscriptions_for_order( $this->order, array( 'order_type' => 'any' ) );
-    
+            // Subscriptions linked to this order (parent, renewal, switch, resubscribe), as IDs only:
+            // loading each subscription object costs far more than the ID, which is all that is kept
+            if ( function_exists( 'wcs_get_subscription_ids_for_order' ) ) {
+
+                foreach ( wcs_get_subscription_ids_for_order( $this->order, 'any' ) as $subscription_id ) {
+                    $subscription_id = (int) $subscription_id;
+                    if ( $subscription_id > 0 && ! in_array( $subscription_id, $parent_subscription_ids, true ) && wcs_is_subscription( $subscription_id ) ) {
+                        $parent_subscription_ids[] = $subscription_id;
+                    }
+                }
+
+                $parent_subscription_objects = array();
+
+            } else {
+
+                // Older WooCommerce Subscriptions
+                $parent_subscription_objects = wcs_get_subscriptions_for_order( $this->order, array( 'order_type' => 'any' ) );
+
+            }
+
             // Loop through available parent subscription ids
             if ( is_array($parent_subscription_objects) ) {
     
@@ -985,34 +1015,6 @@ class WPDAI_Order_Calculator {
                 $total_line_item_custom_product_cost        = 0;
                 $line_item_custom_product_cost_data         = array();
 
-                // Collect Line Item COGS
-                $order_item_cogs                            = $item->get_meta( '_wpd_ai_product_cogs' ); // Dont type case so we can check for empty
-
-                // Optionally grab COGS from COGS from other line item meta if available
-                if ( ! is_numeric($order_item_cogs) ) {
-
-                    /**
-                     *
-                     *  Filters the line item meta keys checked for per-unit COGS when _wpd_ai_product_cogs is not set.
-                     *
-                     *  @param array $meta_keys Line item meta keys to check (default: empty array). Last numeric value wins.
-                     *  @param WC_Order $order The order being calculated.
-                     *  @param WC_Order_Item_Product $item The current line item.
-                     *
-                     *  @return array Meta key strings to check on the line item.
-                     *
-                     **/
-                    $meta_keys_to_check = apply_filters( '_wpd_ai_line_item_cost_per_unit_meta_keys', array(), $this->order, $item );
-                    if ( is_array($meta_keys_to_check) && ! empty($meta_keys_to_check) ) {
-                        foreach( $meta_keys_to_check as $meta_key ) {
-                            $wc_line_item_cogs = $item->get_meta( $meta_key );
-                            if ( is_numeric($wc_line_item_cogs) ) {
-                                $order_item_cogs = $wc_line_item_cogs;
-                            }
-                        }
-                    }
-                }
-
                 // Collect Line Item Product Data
                 $product_id 								= (int) $item->get_product_id();
                 $variation_id 								= (int) $item->get_variation_id();
@@ -1022,8 +1024,18 @@ class WPDAI_Order_Calculator {
                 $line_item_tax_before_discounts 			= round( $item->get_subtotal_tax(), 2);
                 $line_item_tax_after_discounts 				= round( $item->get_total_tax(), 2);
                 $active_product_id                          = ( is_numeric($variation_id) && $variation_id > 0 ) ? (int) $variation_id : (int) $product_id;
-                $cost_price_per_unit                        = ( is_numeric($order_item_cogs) ) ? (float) $order_item_cogs : (float) wpdai_get_cost_price_by_product_id( $active_product_id );
+                $cost_price_per_unit                        = $this->get_line_item_cost_per_unit( $item );
                 $product_object                             = wc_get_product( $active_product_id );
+
+                // A bundle with a cost of its own carries the cost of everything in it, so its items cost nothing here.
+                // A bundle without one costs 0, and its items carry their own costs (the sum of its items).
+                $bundle_parent_item_id = $this->get_bundle_parent_item_id( $item );
+                if ( $bundle_parent_item_id ) {
+                    $bundle_parent_item = $this->order->get_item( $bundle_parent_item_id );
+                    if ( $bundle_parent_item && $this->get_line_item_cost_per_unit( $bundle_parent_item ) > 0 ) {
+                        $cost_price_per_unit = 0;
+                    }
+                }
 
                 // Convert prices if multi
                 if ( $this->multi_currency_order ) {
@@ -1060,9 +1072,7 @@ class WPDAI_Order_Calculator {
                 $tax_per_unit                               = $sell_price_per_unit_including_tax - $sell_price_per_unit_excluding_tax;
                 $line_item_tax                              = $tax_per_unit * $quantity;
         
-                // Order Totals
-                $total_product_revenue 					    += $line_item_total_after_discounts_inc_tax;
-                $total_product_revenue_ex_tax 			    += $line_item_total_after_discounts_ex_tax;
+                // Order Totals (qty stays gross, refunded qty is tracked separately; revenue is summed after refunds below)
                 $total_qty_sold 						    += $quantity;
                 $total_skus_sold++;
 
@@ -1076,7 +1086,7 @@ class WPDAI_Order_Calculator {
                 if ( $this->results['total_refund_amount'] > 0 ) {
     
                     // If the entire order has been refunded, assume all qty's have been refunded
-                    $qty_refunded = ( $this->results['full_refund'] ) ? $quantity : abs( $this->order->get_qty_refunded_for_item( $item_id ) );
+                    $qty_refunded = $this->get_qty_refunded_for_line_item( $item, $quantity );
                     $quantity -= $qty_refunded;
 
                     // Setup product specific calculations
@@ -1084,7 +1094,7 @@ class WPDAI_Order_Calculator {
 
                         // Mark this as partial refund, can be adjusted later to full if required
                         $refunded_skus[] 					= $active_product_id;
-                        $refund_data[$active_product_id]    = array();
+                        $refund_data[$item_id]    = array();
 
                         // Adjust costs for this partial refund
                         $cost_price_refund_exemption 		= $qty_refunded * $cost_price_per_unit;
@@ -1102,16 +1112,19 @@ class WPDAI_Order_Calculator {
                         $line_item_total_after_discounts_ex_tax -= ( $sell_price_per_unit_excluding_tax * $qty_refunded);
     
                         // Store refund data
-                        $refund_data[$active_product_id]['product_id']                  = $active_product_id;
-                        $refund_data[$active_product_id]['qty_refunded']                = $qty_refunded;
-                        $refund_data[$active_product_id]['cost_price_refund_exemption'] = $cost_price_refund_exemption;
-                        $refund_data[$active_product_id]['product_amount_refunded']     = $sell_price_per_unit_including_tax * $qty_refunded;
+                        $refund_data[$item_id]['product_id']                  = $active_product_id;
+                        $refund_data[$item_id]['qty_refunded']                = $qty_refunded;
+                        $refund_data[$item_id]['cost_price_refund_exemption'] = $cost_price_refund_exemption;
+                        $refund_data[$item_id]['product_amount_refunded']     = $sell_price_per_unit_including_tax * $qty_refunded;
 
                     }
     
                 }
     
                 // Further calculations after refunds
+                // Product revenue is net of refunded qty, matching the costs below, so product profit is not overstated on partial refunds.
+                $total_product_revenue 					    += $line_item_total_after_discounts_inc_tax;
+                $total_product_revenue_ex_tax 			    += $line_item_total_after_discounts_ex_tax;
                 $total_product_cost 	+= $total_line_item_cost_price;
                 $total_product_cogs     += $total_line_item_product_cogs;
                 $line_item_profit 		= $line_item_total_after_discounts_ex_tax - $total_line_item_cost_price;
@@ -1123,6 +1136,10 @@ class WPDAI_Order_Calculator {
     
                     $rrp_price = (float) $product_object->get_regular_price();
                     if ( $rrp_price == 0 ) $rrp_price = $sell_price_per_unit_including_tax;
+
+                    // A bundle child priced at $0 is paid for by its bundle line: it has no RRP of its own,
+                    // otherwise its full RRP counts as a 100% discount
+                    if ( $this->is_unpriced_bundle_child( $item, $line_item_total_before_discounts_inc_tax ) ) $rrp_price = 0;
         
                     // Product revenue at rrp
                     $product_revenue_at_rrp 		= $rrp_price * $quantity;
@@ -1159,8 +1176,10 @@ class WPDAI_Order_Calculator {
 
                     }
     
-                    // Store product data
-                    $product_data[$active_product_id] = array(
+                    // Store product data, one entry per line item: a product can appear on more than one line
+                    // (sold alone and inside a bundle), so keying by product ID would overwrite a line.
+                    // Readers take the product from 'product_id', see wpdai_get_line_item_product_id()
+                    $product_data[$item_id] = array(
     
                         'product_name' 								=> $product_object->get_title(),
                         'sku' 										=> $product_object->get_sku(),
@@ -1276,7 +1295,198 @@ class WPDAI_Order_Calculator {
     }
 
     /**
-     * 
+     *
+     *  Whether a line item is a bundle child that was sold at $0 because its bundle line carries the price
+     *
+     *  Children of WPC Product Bundles (_woosb_parent_id) and WooCommerce Product Bundles (_bundled_by)
+     *  are detected. A child with a price of its own (a bundle priced per item) is not unpriced.
+     *
+     *  @param WC_Order_Item_Product $item The line item.
+     *  @param float $line_item_total_before_discounts_inc_tax Line total before coupons, including tax.
+     *
+     *  @return bool
+     *
+     **/
+    private function is_unpriced_bundle_child( $item, $line_item_total_before_discounts_inc_tax ) {
+
+        if ( $line_item_total_before_discounts_inc_tax >= 0.01 ) return false;
+
+        return wpdai_is_bundle_child_order_item( $item, $this->order );
+
+    }
+
+    /**
+     *
+     *  Quantity refunded on a line item, counting a refund of its bundle
+     *
+     *  A bundle child priced at $0 is usually not refunded itself: the refund goes on the bundle line. When the
+     *  bundle line is refunded, the same share of each child counts as refunded, so the children's costs come
+     *  off the order with it. A child refunded directly keeps its own quantity, whichever is larger.
+     *
+     *  @param WC_Order_Item_Product $item The line item.
+     *  @param float $quantity Line quantity, before refunds.
+     *
+     *  @return float Quantity refunded.
+     *
+     **/
+    private function get_qty_refunded_for_line_item( $item, $quantity ) {
+
+        if ( $this->results['full_refund'] ) return $quantity;
+
+        $qty_refunded = abs( (float) $this->order->get_qty_refunded_for_item( $item->get_id() ) );
+
+        $parent_item_id = $this->get_bundle_parent_item_id( $item );
+        if ( $parent_item_id ) {
+
+            $parent_item     = $this->order->get_item( $parent_item_id );
+            $parent_quantity = ( $parent_item ) ? (float) $parent_item->get_quantity() : 0;
+
+            if ( $parent_quantity > 0 ) {
+                $parent_qty_refunded  = abs( (float) $this->order->get_qty_refunded_for_item( $parent_item_id ) );
+                $parent_refund_share  = min( 1, $parent_qty_refunded / $parent_quantity );
+                $qty_refunded         = max( $qty_refunded, round( $quantity * $parent_refund_share, 4 ) );
+            }
+
+        }
+
+        return min( $quantity, $qty_refunded );
+
+    }
+
+    /**
+     *
+     *  Cost of goods per unit for a line item
+     *
+     *  1. The cost saved on the line item when the order was placed (_wpd_ai_product_cogs)
+     *  2. Line item meta keys added by the _wpd_ai_line_item_cost_per_unit_meta_keys filter
+     *  3. The product's current cost price
+     *
+     *  @param WC_Order_Item_Product $item The line item.
+     *
+     *  @return float
+     *
+     **/
+    private function get_line_item_cost_per_unit( $item ) {
+
+        $order_item_cogs = $item->get_meta( '_wpd_ai_product_cogs' ); // Dont type case so we can check for empty
+
+        // Optionally grab COGS from COGS from other line item meta if available
+        if ( ! is_numeric($order_item_cogs) ) {
+
+            /**
+             *
+             *  Filters the line item meta keys checked for per-unit COGS when _wpd_ai_product_cogs is not set.
+             *
+             *  @param array $meta_keys Line item meta keys to check (default: empty array). Last numeric value wins.
+             *  @param WC_Order $order The order being calculated.
+             *  @param WC_Order_Item_Product $item The current line item.
+             *
+             *  @return array Meta key strings to check on the line item.
+             *
+             **/
+            $meta_keys_to_check = apply_filters( '_wpd_ai_line_item_cost_per_unit_meta_keys', array(), $this->order, $item );
+            if ( is_array($meta_keys_to_check) && ! empty($meta_keys_to_check) ) {
+                foreach( $meta_keys_to_check as $meta_key ) {
+                    $wc_line_item_cogs = $item->get_meta( $meta_key );
+                    if ( is_numeric($wc_line_item_cogs) ) {
+                        $order_item_cogs = $wc_line_item_cogs;
+                    }
+                }
+            }
+        }
+
+        if ( is_numeric( $order_item_cogs ) ) return (float) $order_item_cogs;
+
+        $variation_id      = (int) $item->get_variation_id();
+        $active_product_id = ( $variation_id > 0 ) ? $variation_id : (int) $item->get_product_id();
+
+        return (float) wpdai_get_cost_price_by_product_id( $active_product_id );
+
+    }
+
+    /**
+     *
+     *  Order item ID of the bundle line that contains this line item, 0 if it is not a bundle child
+     *
+     *  @param WC_Order_Item_Product $item The line item.
+     *
+     *  @return int
+     *
+     **/
+    private function get_bundle_parent_item_id( $item ) {
+
+        if ( null === $this->bundle_parent_item_ids ) {
+            $this->bundle_parent_item_ids = $this->map_bundle_children_to_parents();
+        }
+
+        return isset( $this->bundle_parent_item_ids[ $item->get_id() ] ) ? (int) $this->bundle_parent_item_ids[ $item->get_id() ] : 0;
+
+    }
+
+    /**
+     *
+     *  Maps each bundle child line to the bundle line that contains it
+     *
+     *  WooCommerce Product Bundles links them by cart key (_bundled_by on the child, _bundle_cart_key on the bundle).
+     *  WPC Product Bundles stores only the bundle's product ID on the child (_woosb_parent_id), and adds the children
+     *  straight after their bundle, so a child belongs to the last bundle line before it with that product.
+     *
+     *  @return array Child order item ID => bundle order item ID
+     *
+     **/
+    private function map_bundle_children_to_parents() {
+
+        $map                      = array();
+        $wpc_last_bundle_line     = array();
+        $wc_bundle_line_by_key    = array();
+        $items                    = $this->order->get_items( 'line_item' );
+
+        foreach ( $items as $item_id => $item ) {
+            $bundle_cart_key = $item->get_meta( '_bundle_cart_key' );
+            if ( $bundle_cart_key && $item->get_meta( '_bundled_items' ) ) $wc_bundle_line_by_key[ $bundle_cart_key ] = (int) $item_id;
+        }
+
+        foreach ( $items as $item_id => $item ) {
+
+            // WPC Product Bundles
+            if ( $item->get_meta( '_woosb_ids' ) ) {
+                $wpc_last_bundle_line[ (int) $item->get_product_id() ] = (int) $item_id;
+            }
+
+            $wpc_parent_product_id = (int) $item->get_meta( '_woosb_parent_id' );
+            if ( $wpc_parent_product_id && isset( $wpc_last_bundle_line[ $wpc_parent_product_id ] ) ) {
+                $map[ (int) $item_id ] = $wpc_last_bundle_line[ $wpc_parent_product_id ];
+                continue;
+            }
+
+            // WooCommerce Product Bundles
+            $bundled_by = $item->get_meta( '_bundled_by' );
+            if ( $bundled_by && isset( $wc_bundle_line_by_key[ $bundled_by ] ) ) {
+                $map[ (int) $item_id ] = $wc_bundle_line_by_key[ $bundled_by ];
+            }
+
+        }
+
+        /**
+         *
+         *  Filters the map of bundle child lines to the bundle line that contains them, for bundle plugins Alpha Insights does not detect.
+         *
+         *  When a bundle line is refunded, the same share of each of its children counts as refunded, so their costs come off the order.
+         *
+         *  @param array $map Child order item ID => bundle order item ID.
+         *  @param WC_Order $order The order being calculated.
+         *
+         *  @return array Child order item ID => bundle order item ID.
+         *
+         **/
+        $map = apply_filters( 'wpd_ai_bundle_child_parent_item_ids', $map, $this->order );
+
+        return is_array( $map ) ? $map : array();
+
+    }
+
+    /**
+     *
      *  Does calculations for custom product costs & updates the variables passed in
      * 
      **/
@@ -1290,7 +1500,7 @@ class WPDAI_Order_Calculator {
             // Collect Vars. Same guard as product costs: when refunds are ignored, total_refund_amount is 0 and nothing is deducted.
             $qty_refunded = 0;
             if ( $this->results['total_refund_amount'] > 0 || $this->results['full_refund'] ) {
-                $qty_refunded = ( $this->results['full_refund'] ) ? $quantity : abs( $this->order->get_qty_refunded_for_item( $item->get_id() ) );
+                $qty_refunded = $this->get_qty_refunded_for_line_item( $item, $quantity );
             }
             $quantity = $quantity - $qty_refunded;
             

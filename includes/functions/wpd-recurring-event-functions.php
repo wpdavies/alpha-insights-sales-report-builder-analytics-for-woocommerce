@@ -15,11 +15,41 @@ defined( 'ABSPATH' ) || exit;
 /**
  * 
  *  Will fetch for the most recent N orders that don't have a cache and build that cache
+ *
+ *  Runs from the 5 minute schedule and from follow-up runs (WPD_AI_ORDER_CACHE_FOLLOWUP_HOOK). A lock
+ *  keeps two runs from building the same orders at once.
  * 
  *  @return bool|int Will return false on failure, true if cache is complete and order count representing number of updates
  * 
  **/
 function wpdai_fetch_and_store_last_n_uncached_orders_cron() {
+
+    $lock_key = 'wpd_ai_order_cache_collector_lock';
+
+    if ( get_transient( $lock_key ) ) {
+        wpdai_write_log( 'Skipped wpd_schedule_order_calculation_cache_collector: a previous run is still in progress.', 'cache' );
+        return false;
+    }
+
+    set_transient( $lock_key, time(), 5 * MINUTE_IN_SECONDS );
+
+    $result = wpdai_build_order_calculation_cache_batch();
+
+    delete_transient( $lock_key );
+
+    return $result;
+
+}
+
+/**
+ *
+ *  One time-budgeted run of the order cache collector. Use wpdai_fetch_and_store_last_n_uncached_orders_cron(),
+ *  which holds the lock.
+ *
+ *  @return bool|int Will return false on failure, true if cache is complete and order count representing number of updates
+ *
+ **/
+function wpdai_build_order_calculation_cache_batch() {
 
     // Start timer
 	$start = microtime( true );
@@ -41,50 +71,110 @@ function wpdai_fetch_and_store_last_n_uncached_orders_cron() {
 
     }
 
-    // Get last n orders
-    $max_count = 250;
+    /**
+     * Work through batches until the time or memory budget runs out, rather than a fixed count.
+     * A fixed 250 orders every 5 minutes takes about 33 hours to rebuild 100,000 orders after a cache reset;
+     * a budget keeps each run short and safe while getting through far more on a fast server.
+     */
+    $batch_size     = (int) apply_filters( 'wpd_ai_order_cache_collector_batch_size', 250 );
+    $time_budget    = (float) apply_filters( 'wpd_ai_order_cache_collector_time_budget', 20 ); // Seconds
+    $max_per_run    = (int) apply_filters( 'wpd_ai_order_cache_collector_max_per_run', 2500 );
+    $batch_size     = $batch_size > 0 ? $batch_size : 250;
+    $time_budget    = $time_budget > 0 ? $time_budget : 20;
+    $max_per_run    = $max_per_run > 0 ? $max_per_run : 2500;
+    $processed      = 0;
+    $found_any      = false;
+    $stop_reason    = '';
+    $attempted      = array();
 
-    wpdai_write_log( 'Searching database for the latest ' . $max_count . ' orders that dont have the cache set.', 'cron' );
-    wpdai_write_log( 'Searching database for the latest ' . $max_count . ' orders that dont have the cache set.', 'cache' );
+    wpdai_write_log( 'Building the order cache in batches of ' . $batch_size . ' for up to ' . $time_budget . ' seconds.', 'cache' );
 
-    $last_n_orders_without_cache = wpdai_get_order_ids_without_calculation_cache( $max_count );
+    while ( '' === $stop_reason ) {
 
-    // Safety Check
-    if ( ! is_array($last_n_orders_without_cache) ) {
+        if ( $processed >= $max_per_run ) {
+            $stop_reason = 'max_per_run';
+            break;
+        }
 
-        wpdai_write_log( 'Couldnt produce an array when searching for orders without cache, execution stopping.', 'cron' );
-        wpdai_write_log( 'Completed wpd_schedule_order_calculation_cache_collector.', 'cron' );
-        wpdai_write_log( 'Couldnt produce an array when searching for orders without cache, execution stopping.', 'cache' );
-        wpdai_write_log( 'Completed wpd_schedule_order_calculation_cache_collector.', 'cache' );
+        $order_ids_without_cache = wpdai_get_order_ids_without_calculation_cache( min( $batch_size, $max_per_run - $processed ) );
 
-        return false; 
-    }
+        // Safety Check
+        if ( ! is_array( $order_ids_without_cache ) ) {
 
-    wpdai_write_log( 'Found ' . count( $last_n_orders_without_cache ) . ' orders with max search count of ' . $max_count, 'cron' );
-    wpdai_write_log( 'Found ' . count( $last_n_orders_without_cache ) . ' orders with max search count of ' . $max_count, 'cache' );
+            wpdai_write_log( 'Couldnt produce an array when searching for orders without cache, execution stopping.', 'cron' );
+            wpdai_write_log( 'Couldnt produce an array when searching for orders without cache, execution stopping.', 'cache' );
 
-    // If we've got some, update the calculations
-    if ( count( $last_n_orders_without_cache ) > 0 ) {
+            return false;
+        }
 
-        wpdai_write_log( 'Looping throgh ' . count( $last_n_orders_without_cache ) . ' orders to update the cache.', 'cron' );
-        wpdai_write_log( 'Looping throgh ' . count( $last_n_orders_without_cache ) . ' orders to update the cache.', 'cache' );
+        if ( empty( $order_ids_without_cache ) ) {
+            $stop_reason = 'complete';
+            break;
+        }
 
-        foreach( $last_n_orders_without_cache as $order_id ) {
+        $found_any = true;
 
-            // Log the memory usage
-            if ( wpdai_get_peak_memory_usage() > $memory_usage ) $memory_usage = wpdai_get_peak_memory_usage();
+        // Orders that could not be cached come back in every batch: stop rather than retry them all run
+        $order_ids_without_cache = array_diff( $order_ids_without_cache, array_keys( $attempted ) );
+        if ( empty( $order_ids_without_cache ) ) {
+            $stop_reason = 'no_progress';
+            break;
+        }
+
+        foreach ( $order_ids_without_cache as $order_id ) {
 
             wpdai_calculate_cost_profit_by_order( $order_id, true );
+            $attempted[ (int) $order_id ] = true;
+            $processed++;
+
+            // Check the budgets after every order, so one slow batch cannot run past the request limits
+            if ( ( microtime( true ) - $start ) >= $time_budget ) {
+                $stop_reason = 'time_budget';
+                break;
+            }
+
+            if ( 0 === $processed % 25 ) {
+
+                if ( wpdai_get_peak_memory_usage() > $memory_usage ) $memory_usage = wpdai_get_peak_memory_usage();
+
+                if ( wpdai_is_memory_usage_greater_than( 60 ) ) {
+                    $stop_reason = 'memory_budget';
+                    break;
+                }
+
+            }
 
         }
+
+        // Release the order objects WooCommerce keeps in memory for this request
+        wpdai_flush_runtime_cache();
+
+    }
+
+    // Log the memory usage
+    if ( wpdai_get_peak_memory_usage() > $memory_usage ) $memory_usage = wpdai_get_peak_memory_usage();
+
+    // If we've got some, report them
+    if ( $found_any ) {
 
         $finish             = microtime( true );
         $total_time_elapsed = round( $finish - $start, 2 );
 
-        wpdai_write_log( 'Completed wpd_schedule_order_calculation_cache_collector. Process took ' . $total_time_elapsed . ' seconds and ' . $memory_usage . ' memory usage.', 'cron' );
-        wpdai_write_log( 'Completed wpd_schedule_order_calculation_cache_collector. Process took ' . $total_time_elapsed . ' seconds and ' . $memory_usage . ' memory usage.', 'cache' );
+        wpdai_write_log( 'Completed wpd_schedule_order_calculation_cache_collector. Cached ' . $processed . ' orders (stopped: ' . $stop_reason . '). Process took ' . $total_time_elapsed . ' seconds and ' . $memory_usage . ' memory usage.', 'cron' );
+        wpdai_write_log( 'Completed wpd_schedule_order_calculation_cache_collector. Cached ' . $processed . ' orders (stopped: ' . $stop_reason . '). Process took ' . $total_time_elapsed . ' seconds and ' . $memory_usage . ' memory usage.', 'cache' );
 
-        return count( $last_n_orders_without_cache );
+        // Orders still waiting: book the next run rather than wait for the 5 minute schedule
+        if ( in_array( $stop_reason, array( 'time_budget', 'max_per_run', 'memory_budget' ), true ) && function_exists( 'wpdai_schedule_order_cache_followup' ) ) {
+            wpdai_schedule_order_cache_followup();
+        }
+
+        // Reached the end in this run
+        if ( 'complete' === $stop_reason ) {
+            update_option( 'wpd_ai_all_orders_cached', 1 );
+            delete_transient( '_wpd_updating_all_orders_cache' );
+        }
+
+        return $processed;
 
     } else {
 
@@ -183,74 +273,89 @@ function wpdai_collect_customer_statistics_cron() {
 
 /**
  * 
- *  Hourly schedule to update product analytics
- * 
- *  Will fetch info like total sales etc etc
+ *  Scheduled update of product analytics (sales totals and tracked events), oldest first.
+ *
+ *  Built for large stores:
+ *  - Sales totals for the whole batch come from one pass over the order line items, and event
+ *    counts from one grouped query. Each product used to scan every line item on its own, which at
+ *    100k orders made one run of 150 products take about half an hour and hold a PHP worker.
+ *  - The run stops after a time budget; products it doesn't reach are first in line next time.
+ *  - A lock stops a second run starting while one is still going.
+ *
+ *  Filters: wpd_ai_product_analytics_collector_batch_size (default 500),
+ *  wpd_ai_product_analytics_collector_time_budget (seconds, default 20).
  * 
  **/
 function wpdai_collect_product_statistics_cron() {
 
     // Start timer
 	$start          = microtime( true );
-    $memory_usage   = 0;
 
-    wpdai_write_log( 'Executing wpd_schedule_product_analytics_collector', 'cron' );
-    wpdai_write_log( 'This function will store sales data and reference the analytics database to check for website activity and store in the DB.', 'cron' );
-    wpdai_write_log( 'Collecting product IDs', 'cron' );
-    
-    // List of product Id's
-    // Runs 4 times a day, so 150 per run keeps the old 25-per-hour daily throughput.
-    $product_ids = wpdai_query_product_ids_for_analytics_collector( 150 );
+    $lock_key = 'wpd_ai_product_analytics_collector_lock';
+    if ( get_transient( $lock_key ) ) {
+        wpdai_write_log( 'Skipped wpd_schedule_product_analytics_collector: a previous run is still in progress.', 'cron' );
+        return;
+    }
+    set_transient( $lock_key, time(), 10 * MINUTE_IN_SECONDS );
 
-    // Make sure the data is correct
-    if ( is_array($product_ids) && ! empty($product_ids) ) {
+    $batch_size  = max( 1, (int) apply_filters( 'wpd_ai_product_analytics_collector_batch_size', 500 ) );
+    $time_budget = max( 1, (float) apply_filters( 'wpd_ai_product_analytics_collector_time_budget', 20 ) );
 
-        $product_count = count( $product_ids );
-        $i = 1;
+    wpdai_write_log( 'Executing wpd_schedule_product_analytics_collector for up to ' . $batch_size . ' products.', 'cron' );
 
-        // Entry logging
-        wpdai_write_log( 'We have an array of product IDs, ' . $product_count . ' products found.', 'cron' );
-        wpdai_write_log( 'Looping through product IDs to fetch product analytics.', 'cron' );
+    // Products with no analytics first, then the oldest
+    $product_ids = array_values( array_filter( array_map( 'absint', (array) wpdai_query_product_ids_for_analytics_collector( $batch_size ) ) ) );
+    $updated     = 0;
+    $stop_reason = 'complete';
+
+    if ( ! empty( $product_ids ) ) {
 
         // One grouped query for the whole batch instead of four per product.
         // With tracking off, each product keeps its stored counts instead.
         $event_counts = wpdai_is_analytics_enabled() ? wpdai_get_product_event_counts( $product_ids ) : false;
 
-        foreach( $product_ids as $product_id ) {
+        // Sales totals for the whole batch in one pass over the order line items
+        $sales_data = wpdai_collect_product_sales_data_for_product_ids( $product_ids );
 
-            $product_event_counts = ( is_array( $event_counts ) && isset( $event_counts[ (int) $product_id ] ) ) ? $event_counts[ (int) $product_id ] : null;
+        update_meta_cache( 'post', $product_ids );
 
-            // False = force refresh data collection and update transients and meta
-            $product_analytics = wpdai_fetch_product_analytics_by_product_id( $product_id, false, $product_event_counts );
+        foreach ( $product_ids as $product_id ) {
 
-            // Log iteration
-            wpdai_write_log( '(' . $i . '/' . $product_count . ') Calculating analytics for product id: ' . $product_id . '.', 'cron' );
-
-            if ( is_array($product_analytics) && ! empty( $product_analytics ) ) {
-
-                wpdai_write_log( 'Update succesful.', 'cron' );
-    
+            if ( ( microtime( true ) - $start ) >= $time_budget ) {
+                $stop_reason = 'time_budget';
+                break;
             }
 
-            // Log the memory usage
-            if ( wpdai_get_peak_memory_usage() > $memory_usage ) $memory_usage = wpdai_get_peak_memory_usage();
+            if ( wpdai_is_memory_usage_greater_than( 60 ) ) {
+                $stop_reason = 'memory';
+                break;
+            }
 
-            // Iterator
-            $i++;
-    
+            $product_event_counts = ( is_array( $event_counts ) && isset( $event_counts[ $product_id ] ) ) ? $event_counts[ $product_id ] : null;
+            $product_sales_data   = isset( $sales_data[ $product_id ] ) ? $sales_data[ $product_id ] : null;
+
+            // False = force refresh data collection and update transients and meta
+            $product_analytics = wpdai_fetch_product_analytics_by_product_id( $product_id, false, $product_event_counts, $product_sales_data );
+
+            if ( is_array( $product_analytics ) && ! empty( $product_analytics ) ) {
+                $updated++;
+            }
+
         }
 
     } else {
 
-        wpdai_write_log( 'We couldnt find a good data collection, the format wasnt an array or it was empty. Couldnt find product IDs? Check debug.log.', 'cron' );
+        wpdai_write_log( 'No products found for the product analytics collector.', 'cron' );
         
     }
 
-    $finish             = microtime( true );
-	$total_time_elapsed = round( $finish - $start, 2 );
+    delete_transient( $lock_key );
 
-    wpdai_write_log( 'Completed wpd_schedule_product_analytics_collector. Process took ' . $total_time_elapsed . ' seconds and ' . $memory_usage . ' memory usage.', 'cron' );
-    wpdai_write_log( 'Completed wpd_schedule_product_analytics_collector. Process took ' . $total_time_elapsed . ' seconds and ' . $memory_usage . ' memory usage.', 'cache' );
+    $total_time_elapsed = round( microtime( true ) - $start, 2 );
+    $message            = 'Completed wpd_schedule_product_analytics_collector. Updated ' . $updated . ' of ' . count( $product_ids ) . ' products (stopped: ' . $stop_reason . '). Process took ' . $total_time_elapsed . ' seconds and ' . wpdai_get_peak_memory_usage() . ' memory usage.';
+
+    wpdai_write_log( $message, 'cron' );
+    wpdai_write_log( $message, 'cache' );
 
 }
 

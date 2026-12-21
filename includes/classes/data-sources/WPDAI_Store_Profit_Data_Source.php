@@ -82,7 +82,7 @@ class WPDAI_Store_Profit_Data_Source extends WPDAI_Custom_Data_Source_Base {
 			'store_profit_by_date' => $data_warehouse->get_data_by_date_range_container(),
 		);
 
-		$n_days_period = $data_warehouse->get_n_days_range();
+		$n_days_period = $data_warehouse->get_n_days_elapsed();
 
 		// Daily store profit from order profit and expenses by date.
 		foreach ( $data_by_date['store_profit_by_date'] as $date_key => $data_array ) {
@@ -92,9 +92,10 @@ class WPDAI_Store_Profit_Data_Source extends WPDAI_Custom_Data_Source_Base {
 		}
 
 		$totals['total_store_profit']                 = ( isset( $orders_data['totals']['total_order_profit'] ) ? $orders_data['totals']['total_order_profit'] : 0 ) - ( isset( $expense_data['totals']['total_amount_paid'] ) ? $expense_data['totals']['total_amount_paid'] : 0 );
-		$totals['average_store_margin']               = wpdai_calculate_percentage( $totals['total_store_profit'], isset( $orders_data['totals']['total_order_revenue_ex_tax'] ) ? $orders_data['totals']['total_order_revenue_ex_tax'] : 0 );
+		// Margin helper keeps negative results, so a loss period shows a negative margin rather than 0%.
+		$totals['average_store_margin']               = wpdai_calculate_margin( $totals['total_store_profit'], isset( $orders_data['totals']['total_order_revenue_ex_tax'] ) ? $orders_data['totals']['total_order_revenue_ex_tax'] : 0 );
 		$totals['daily_average_store_profit']         = wpdai_divide( $totals['total_store_profit'], $n_days_period );
-		$totals['expense_percentage_of_order_profit'] = wpdai_calculate_percentage( isset( $expense_data['totals']['total_amount_paid'] ) ? $expense_data['totals']['total_amount_paid'] : 0, isset( $orders_data['totals']['total_order_profit'] ) ? $orders_data['totals']['total_order_profit'] : 0 );
+		$totals['expense_percentage_of_order_profit'] = wpdai_calculate_margin( isset( $expense_data['totals']['total_amount_paid'] ) ? $expense_data['totals']['total_amount_paid'] : 0, isset( $orders_data['totals']['total_order_profit'] ) ? $orders_data['totals']['total_order_profit'] : 0 );
 
 		$parent_expense_array = array();
 		if ( ! empty( $expense_data['categorized_data']['parent_expense_type_categories'] ) && is_array( $expense_data['categorized_data']['parent_expense_type_categories'] ) ) {

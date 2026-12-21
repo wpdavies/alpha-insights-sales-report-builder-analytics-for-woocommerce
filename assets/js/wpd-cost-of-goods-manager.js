@@ -293,7 +293,15 @@
                         self.totalItems = response.data.total_items;
                         self.renderProducts();
                         self.renderPagination();
-                        self.updateStats(response.data.stats);
+                        if (response.data.stats) {
+                            self.updateStats(response.data.stats);
+                        } else {
+                            // Stats are built separately; only while the panel is open
+                            self.statsStale = true;
+                            if ($('.wpd-cogs-stats').hasClass('visible')) {
+                                self.loadStats();
+                            }
+                        }
                     } else {
                         self.showError(response.data.message || 'Failed to load products');
                     }
@@ -1019,54 +1027,85 @@
             $('#wpd-cogs-migrate-step-2').show();
             $('#wpd-cogs-migrate-cancel').hide();
 
-            // Update progress bar
-            $('.wpd-cogs-migrate-progress-fill').css('width', '50%').text('50%');
-            $('.wpd-cogs-migrate-status').text('Migrating cost data...');
+            // Migrate in batches, one request at a time, so large catalogs stay inside the request limits
+            const expectedTotal = parseInt($('#wpd-cogs-migrate-count').text(), 10) || 0;
+            const totals = { found: 0, migrated: 0, skipped: 0, errors: [] };
 
-            $.ajax({
-                url: ajaxurl,
-                type: 'POST',
-                data: {
-                    action: 'wpd_migrate_cogs_data',
-                    nonce: wpdCogsManager.nonce,
-                    source_meta_key: sourceMetaKey,
-                    overwrite: overwrite
-                },
-                success: function(response) {
-                    // Complete progress
-                    $('.wpd-cogs-migrate-progress-fill').css('width', '100%').text('100%');
-                    
-                    if (response.success) {
-                        // Show results
-                        setTimeout(function() {
-                            $('#wpd-cogs-migrate-step-2').hide();
-                            $('#wpd-cogs-migrate-step-3').show();
-                            $('#wpd-cogs-migrate-done').show();
+            const setProgress = function(done) {
+                const percent = done ? 100 : (expectedTotal > 0 ? Math.min(99, Math.round(totals.found / expectedTotal * 100)) : 50);
+                $('.wpd-cogs-migrate-progress-fill').css('width', percent + '%').text(percent + '%');
+            };
 
-                            $('#wpd-cogs-migrate-result-total').text(response.data.total_found);
-                            $('#wpd-cogs-migrate-result-migrated').text(response.data.migrated_count);
-                            $('#wpd-cogs-migrate-result-skipped').text(response.data.skipped_count);
+            const showResults = function() {
+                setProgress(true);
+                setTimeout(function() {
+                    $('#wpd-cogs-migrate-step-2').hide();
+                    $('#wpd-cogs-migrate-step-3').show();
+                    $('#wpd-cogs-migrate-done').show();
 
-                            // Show errors if any
-                            if (response.data.errors && response.data.errors.length > 0) {
-                                let errorsHtml = '';
-                                response.data.errors.forEach(function(error) {
-                                    errorsHtml += `<div class="wpd-cogs-migrate-error-item">${self.escapeHtml(error)}</div>`;
-                                });
-                                $('#wpd-cogs-migrate-errors-list').html(errorsHtml);
-                                $('#wpd-cogs-migrate-errors-container').show();
-                            }
-                        }, 500);
-                    } else {
-                        self.showError(response.data.message || 'Migration failed');
+                    $('#wpd-cogs-migrate-result-total').text(totals.found);
+                    $('#wpd-cogs-migrate-result-migrated').text(totals.migrated);
+                    $('#wpd-cogs-migrate-result-skipped').text(totals.skipped);
+
+                    // Show errors if any
+                    if (totals.errors.length > 0) {
+                        let errorsHtml = '';
+                        totals.errors.forEach(function(error) {
+                            errorsHtml += `<div class="wpd-cogs-migrate-error-item">${self.escapeHtml(error)}</div>`;
+                        });
+                        $('#wpd-cogs-migrate-errors-list').html(errorsHtml);
+                        $('#wpd-cogs-migrate-errors-container').show();
+                    }
+                }, 500);
+            };
+
+            const runBatch = function(lastId) {
+                $.ajax({
+                    url: ajaxurl,
+                    type: 'POST',
+                    data: {
+                        action: 'wpd_migrate_cogs_data',
+                        nonce: wpdCogsManager.nonce,
+                        source_meta_key: sourceMetaKey,
+                        overwrite: overwrite,
+                        last_id: lastId,
+                        batch_size: 500
+                    },
+                    success: function(response) {
+                        if (!response.success) {
+                            self.showError((response.data && response.data.message) || 'Migration failed');
+                            self.closeMigrationModal();
+                            return;
+                        }
+
+                        const data = response.data;
+                        totals.found += parseInt(data.total_found, 10) || 0;
+                        totals.migrated += parseInt(data.migrated_count, 10) || 0;
+                        totals.skipped += parseInt(data.skipped_count, 10) || 0;
+                        if (data.errors && data.errors.length && totals.errors.length < 500) {
+                            totals.errors = totals.errors.concat(data.errors).slice(0, 500);
+                        }
+
+                        const nextId = parseInt(data.last_id, 10) || 0;
+                        if (data.done || nextId <= lastId) {
+                            showResults();
+                            return;
+                        }
+
+                        setProgress(false);
+                        $('.wpd-cogs-migrate-status').text('Migrating cost data... ' + totals.found.toLocaleString() + (expectedTotal ? ' of ' + expectedTotal.toLocaleString() : '') + ' products');
+                        runBatch(nextId);
+                    },
+                    error: function() {
+                        self.showError('Migration failed - network error. ' + totals.migrated + ' products were migrated before the error. Running the migration again is safe.');
                         self.closeMigrationModal();
                     }
-                },
-                error: function() {
-                    self.showError('Migration failed - network error');
-                    self.closeMigrationModal();
-                }
-            });
+                });
+            };
+
+            setProgress(false);
+            $('.wpd-cogs-migrate-status').text('Migrating cost data...');
+            runBatch(0);
         },
 
         createHelpModal: function() {
@@ -1313,6 +1352,9 @@
             // Update button text/state
             if (statsContainer.hasClass('visible')) {
                 statsBtn.html('<span class="dashicons dashicons-chart-bar"></span> Hide Stats');
+                if (this.statsStale !== false) {
+                    this.loadStats();
+                }
             } else {
                 statsBtn.html('<span class="dashicons dashicons-chart-bar"></span> Stats');
             }
@@ -1406,20 +1448,111 @@
         },
 
 
+        // Fetch the export in batches and build the file in the browser, so a large catalog
+        // never depends on one long request finishing inside the host's time limit
         exportToCSV: function() {
-            const params = new URLSearchParams({
-                action: 'wpd_export_cogs_csv',
-                nonce: wpdCogsManager.nonce,
-                filters: JSON.stringify(this.filters),
-                sort_by: this.sortBy,
-                sort_order: this.sortOrder
-            });
+            const self = this;
+            const button = $('#wpd-cogs-export-csv');
 
-            window.location.href = ajaxurl + '?' + params.toString();
+            if (button.prop('disabled')) {
+                return;
+            }
+
+            const originalHtml = button.html();
+            const filters = JSON.stringify(this.filters);
+            const lines = [];
+            let total = 0;
+            let exported = 0;
+            let filename = 'cost-of-goods.csv';
+
+            const csvCell = function(value) {
+                const text = value === null || value === undefined ? '' : String(value);
+                return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+            };
+            const csvLine = function(row) {
+                return row.map(csvCell).join(',');
+            };
+
+            const finish = function() {
+                button.prop('disabled', false).html(originalHtml);
+            };
+
+            const setProgress = function() {
+                const label = total > 0
+                    ? 'Exporting... ' + exported.toLocaleString() + ' of ' + total.toLocaleString()
+                    : 'Exporting...';
+                button.html('<span class="dashicons dashicons-download"></span> ' + label);
+            };
+
+            const download = function() {
+                const blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+            };
+
+            const runBatch = function(lastId) {
+                $.ajax({
+                    url: ajaxurl,
+                    type: 'POST',
+                    data: {
+                        action: 'wpd_export_cogs_csv_batch',
+                        nonce: wpdCogsManager.nonce,
+                        filters: filters,
+                        last_id: lastId
+                    },
+                    success: function(response) {
+                        if (!response || !response.success || !response.data) {
+                            finish();
+                            self.showError((response && response.data && response.data.message) || 'Export failed. Please try again.');
+                            return;
+                        }
+
+                        const data = response.data;
+
+                        if (data.header) {
+                            lines.push(csvLine(data.header));
+                            total = parseInt(data.total, 10) || 0;
+                            filename = data.filename || filename;
+                        }
+
+                        (data.rows || []).forEach(function(row) {
+                            lines.push(csvLine(row));
+                        });
+                        exported += (data.rows || []).length;
+                        setProgress();
+
+                        const nextId = parseInt(data.last_id, 10) || 0;
+                        if (data.done || nextId <= lastId) {
+                            download();
+                            finish();
+                            return;
+                        }
+
+                        runBatch(nextId);
+                    },
+                    error: function() {
+                        finish();
+                        self.showError('Export failed after ' + exported.toLocaleString() + ' products. Please try again.');
+                    }
+                });
+            };
+
+            button.prop('disabled', true);
+            setProgress();
+            runBatch(0);
         },
 
         updateStats: function(stats) {
             if (!stats) return;
+
+            this.statsStale = false;
+            $('#wpd-cogs-stats-progress').hide().text('');
 
             $('#wpd-cogs-total-products').text(stats.total_products || 0);
             $('#wpd-cogs-products-with-cost').text(stats.products_with_cost || 0);
@@ -1431,29 +1564,62 @@
         },
 
         refreshStatsOnly: function() {
-            const self = this;
+            // Costs changed, so the cached stats are stale. Rebuild now only if the panel is open.
+            this.statsStale = true;
+            if ($('.wpd-cogs-stats').hasClass('visible')) {
+                this.loadStats();
+            }
+        },
 
-            $.ajax({
-                url: ajaxurl,
-                type: 'POST',
-                data: {
-                    action: 'wpd_get_cogs_products',
-                    nonce: wpdCogsManager.nonce,
-                    page: self.currentPage,
-                    per_page: self.perPage,
-                    filters: self.filters,
-                    sort_by: self.sortBy,
-                    sort_order: self.sortOrder
-                },
-                success: function(response) {
-                    if (response.success && response.data.stats) {
-                        self.updateStats(response.data.stats);
+        /**
+         * Build stats for the current filters. On a large catalog the server works through the
+         * products a few seconds at a time, so keep asking until it reports complete.
+         * A newer call (filters changed, panel reopened) cancels the older loop.
+         */
+        loadStats: function() {
+            const self = this;
+            const token = (self.statsToken = (self.statsToken || 0) + 1);
+            const $progress = $('#wpd-cogs-stats-progress');
+
+            const step = function() {
+                if (token !== self.statsToken) return;
+
+                $.ajax({
+                    url: ajaxurl,
+                    type: 'POST',
+                    data: {
+                        action: 'wpd_get_cogs_stats',
+                        nonce: wpdCogsManager.nonce,
+                        filters: self.filters
+                    },
+                    success: function(response) {
+                        if (token !== self.statsToken) return;
+                        if (!response.success || !response.data) {
+                            $progress.text('Unable to calculate stats.').show();
+                            return;
+                        }
+
+                        const data = response.data;
+                        if (data.complete && data.stats) {
+                            self.updateStats(data.stats);
+                            return;
+                        }
+
+                        const total = parseInt(data.total, 10) || 0;
+                        const processed = Math.min(parseInt(data.processed, 10) || 0, total);
+                        $progress.text('Calculating stats... ' + processed.toLocaleString() + ' of ' + total.toLocaleString() + ' products').show();
+                        setTimeout(step, 250);
+                    },
+                    error: function() {
+                        if (token !== self.statsToken) return;
+                        // Stats are not critical
+                        $progress.text('Unable to calculate stats.').show();
                     }
-                },
-                error: function() {
-                    // Silently fail - stats refresh is not critical
-                }
-            });
+                });
+            };
+
+            $progress.text('Calculating stats...').show();
+            step();
         },
 
         formatCurrency: function(amount) {
@@ -2016,7 +2182,17 @@
             };
 
             let processed = 0;
+            const validRows = [];
 
+            const markProcessed = function(count) {
+                processed += count;
+                self.updateImportProgress(processed, results.total);
+                if (processed >= results.total) {
+                    self.showImportResults(results);
+                }
+            };
+
+            // Check every row locally first
             self.csvData.forEach(function(row, index) {
                 const identifier = row[self.csvHeaders[self.importMapping.identifier_column]];
                 const costValue = row[self.csvHeaders[self.importMapping.cost_column]];
@@ -2032,11 +2208,6 @@
                         message: 'Missing both identifier and cost value'
                     });
                     processed++;
-                    self.updateImportProgress(processed, results.total);
-                    
-                    if (processed === results.total) {
-                        self.showImportResults(results);
-                    }
                     return;
                 } else if (!identifier) {
                     results.failed++;
@@ -2047,11 +2218,6 @@
                         message: 'Missing ' + (self.importMapping.identifier_type === 'sku' ? 'SKU' : 'Product ID')
                     });
                     processed++;
-                    self.updateImportProgress(processed, results.total);
-                    
-                    if (processed === results.total) {
-                        self.showImportResults(results);
-                    }
                     return;
                 } else if (!costValue) {
                     results.skipped++;
@@ -2062,66 +2228,99 @@
                         message: 'No cost value found, skipping row'
                     });
                     processed++;
-                    self.updateImportProgress(processed, results.total);
-                    
-                    if (processed === results.total) {
-                        self.showImportResults(results);
-                    }
                     return;
                 }
 
-                // Send AJAX request to update cost
+                validRows.push({ row: rowNumber, identifier: String(identifier), cost: String(costValue) });
+            });
+
+            self.updateImportProgress(processed, results.total);
+
+            if (validRows.length === 0) {
+                self.showImportResults(results);
+                return;
+            }
+
+            /**
+             * Send rows in batches, one request at a time. One request per row, all at once,
+             * floods the server on a large CSV and clears the order cache once per row.
+             */
+            const batchSize = 100;
+
+            const sendBatch = function(offset) {
+                const batch = validRows.slice(offset, offset + batchSize);
+                if (batch.length === 0) {
+                    return;
+                }
+
+                const next = function() {
+                    markProcessed(batch.length);
+                    sendBatch(offset + batchSize);
+                };
+
                 $.ajax({
                     url: ajaxurl,
                     type: 'POST',
                     data: {
-                        action: 'wpd_import_product_cost',
+                        action: 'wpd_import_product_costs_batch',
                         nonce: wpdCogsManager.nonce,
-                        identifier: identifier,
                         identifier_type: self.importMapping.identifier_type,
-                        cost: costValue
+                        rows: JSON.stringify(batch),
+                        // Lets the server reset caches store-wide when the whole import is large
+                        total_rows: validRows.length
                     },
                     success: function(response) {
-                        if (response.success) {
-                            results.updated++;
-                            results.log.push({
-                                type: 'success',
-                                row: rowNumber,
-                                identifier: identifier,
-                                cost: costValue,
-                                message: 'Cost updated to ' + costValue
+                        if (response.success && response.data && Array.isArray(response.data.results)) {
+                            response.data.results.forEach(function(result) {
+                                if (result.success) {
+                                    results.updated++;
+                                    results.log.push({
+                                        type: 'success',
+                                        row: result.row,
+                                        identifier: result.identifier,
+                                        cost: result.cost,
+                                        message: 'Cost updated to ' + result.cost
+                                    });
+                                } else {
+                                    results.failed++;
+                                    results.log.push({
+                                        type: 'wpd-error',
+                                        row: result.row,
+                                        identifier: result.identifier,
+                                        message: result.message || 'Update failed'
+                                    });
+                                }
                             });
                         } else {
-                            results.failed++;
-                            // Use the specific error message from server
+                            // Whole batch rejected
                             const errorMsg = response.data && response.data.message ? response.data.message : 'Update failed';
-                            results.log.push({
-                                type: 'wpd-error',
-                                row: rowNumber,
-                                identifier: identifier,
-                                message: errorMsg
+                            batch.forEach(function(item) {
+                                results.failed++;
+                                results.log.push({
+                                    type: 'wpd-error',
+                                    row: item.row,
+                                    identifier: item.identifier,
+                                    message: errorMsg
+                                });
                             });
                         }
                     },
                     error: function() {
-                        results.failed++;
-                        results.log.push({
-                            type: 'wpd-error',
-                            row: rowNumber,
-                            identifier: identifier,
-                            message: 'Network error'
+                        batch.forEach(function(item) {
+                            results.failed++;
+                            results.log.push({
+                                type: 'wpd-error',
+                                row: item.row,
+                                identifier: item.identifier,
+                                message: 'Network error'
+                            });
                         });
                     },
-                    complete: function() {
-                        processed++;
-                        self.updateImportProgress(processed, results.total);
-                        
-                        if (processed === results.total) {
-                            self.showImportResults(results);
-                        }
-                    }
+                    complete: next
                 });
-            });
+            };
+
+            sendBatch(0);
         },
 
         updateImportProgress: function(current, total) {

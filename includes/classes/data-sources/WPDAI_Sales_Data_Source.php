@@ -24,6 +24,36 @@ defined( 'ABSPATH' ) || exit;
 class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
     /**
+     * Positions in each product's packed running totals during the order loop.
+     * A short numeric array per product keeps memory low on catalogs with many products sold.
+     */
+    const P_TIMES_SOLD       = 0;
+    const P_REVENUE_RRP      = 1;
+    const P_REVENUE          = 2;
+    const P_QTY              = 3;
+    const P_COST             = 4;
+    const P_PROFIT           = 5;
+    const P_COUPONS          = 6;
+    const P_DISCOUNT         = 7;
+    const P_MARGIN_SUM       = 8;
+    const P_DISCOUNT_PCT_SUM = 9;
+    const P_SELL_PRICE_SUM   = 10;
+    const P_REVENUE_EX_TAX   = 11;
+
+    /**
+     * Most product data stores held in memory at once while a report runs (about 2 KB each).
+     * Filter: wpd_ai_report_product_cache_size.
+     */
+    const PRODUCT_CACHE_KEEP = 15000;
+
+    /**
+     * Most product data stores held in memory for the report being built.
+     *
+     * @var int
+     */
+    private $product_cache_keep = self::PRODUCT_CACHE_KEEP;
+
+    /**
      * Entity names this data source provides (sales group)
      *
      * @since 5.0.0
@@ -49,11 +79,22 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
      */
     public function fetch_data( WPDAI_Data_Warehouse $data_warehouse ) {
 
+        // Products held in memory at once. Lower it on small hosts, raise it to reload products less often.
+        $this->product_cache_keep = max( 1000, (int) apply_filters( 'wpd_ai_report_product_cache_size', self::PRODUCT_CACHE_KEEP, $data_warehouse ) );
+
+        // Time each entity's own share of the work, so the report's performance panel adds up
+        $entity_times = array_fill_keys( array( 'orders', 'customers', 'products', 'coupons', 'refunds', 'taxes' ), 0.0 );
+        $lap_start    = microtime( true );
+
         // If we need to fetch additional data
         $additional_data                = ( $data_warehouse->get_filter( 'additional_order_data' ) ) ? $data_warehouse->get_filter( 'additional_order_data' ) : array();
         $orders_data_table_limit        = $data_warehouse->get_data_table_limit('orders');
-        $products_data_table_limit      = $data_warehouse->get_data_table_limit('products');
+        $products_data_table_limit      = $this->get_products_data_table_limit( $data_warehouse );
         $customers_data_table_limit     = $data_warehouse->get_data_table_limit('customers');
+
+        // Subscriptions report: what each subscription's orders earned, collected here so it does not need every order row
+        $collect_subscription_renewals  = ! empty( $additional_data['subscription_renewals'] );
+        $subscription_renewals          = array( 'subscriptions' => array(), 'products' => array(), 'renewal_order_count' => 0 );
 
         // Totals only (P&L, store profit): order totals and order by-date series, nothing per customer, product, coupon or tax.
         $totals_only = ( 'totals' === $data_warehouse->get_filter( 'sales_data_scope' ) );
@@ -357,7 +398,9 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
         );
 
         // Fetch refunds data from external source and integrate into our data above
+        $this->lap( $entity_times, $lap_start, 'orders' );
         $data_warehouse->fetch_data( array( 'refunds_internal' ) );
+        $lap_start = microtime( true ); // refunds_internal is timed as its own source
         $totals['refund_metrics'] = $data_warehouse->get_data( 'refunds_internal', 'totals' );
         $categorized_data['refund_metrics'] = $data_warehouse->get_data( 'refunds_internal', 'categorized_data' );
         $data_by_date['refund_metrics'] = $data_warehouse->get_data( 'refunds_internal', 'data_by_date' );
@@ -367,7 +410,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
         // Capture Meta Variables
         $date_from                                 = $data_warehouse->get_date_from();
         $date_to                                   = $data_warehouse->get_date_to();
-        $n_days_period                              = $data_warehouse->get_n_days_range();
+        $n_days_period                              = $data_warehouse->get_n_days_elapsed();
         $date_format                                = $data_warehouse->get_filter( 'date_format_string' );
         $custom_order_cost_options                  = wpdai_get_custom_order_cost_options();
         $memory_limit                               = ini_get('memory_limit');
@@ -392,6 +435,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
         $custom_order_cost_data                     = array();
         $payment_gateway_data                       = array();
         $unique_customer_daily_data_tracking        = array();
+        $customer_order_counts                      = array(); // lowercase billing email => order count
         $unique_counter                             = array(
             'unique_customers_by_email' => array()
         );
@@ -511,6 +555,10 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
         $offset = 0;
         $total_batches = ceil( wpdai_divide($total_db_records, $batch_size) );
 
+        // Orders left out because they weren't calculated yet and the report ran out of time to calculate them
+        $deferred_order_count       = 0;
+        $calculation_budget_reached = false;
+
         while( $offset < $total_batches ) {
 
             // A previous batch, or the refunds fetch, already stopped. Do not load another cache chunk.
@@ -539,6 +587,14 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
             // Load the desired calculation cache
             wpdai_setup_order_calculations_in_object_cache( $current_order_ids_batch );
+
+            // Load this batch's product data in a few queries, rather than one product at a time.
+            // Not with a product ID filter: that keeps a few products, and the rest would be loaded for nothing.
+            if ( ! $totals_only && ! ( is_array( $product_ids_filter ) && ! empty( $product_ids_filter ) ) ) {
+                $this->lap( $entity_times, $lap_start, 'orders' );
+                $this->prime_product_data_for_orders( $data_warehouse, $current_order_ids_batch );
+                $this->lap( $entity_times, $lap_start, 'products' );
+            }
             
             // Loop through order ID's to build organised data and calculate totals
             foreach ( $current_order_ids_batch as $order_id ) {
@@ -556,6 +612,16 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                         )
                     );
                     break;
+                }
+
+                // Past the report's time for calculating orders inline: use calculated orders only, and
+                // leave the rest to the background collector rather than run past the request limit
+                if ( ! $calculation_budget_reached && wpdai_report_order_calculation_budget_reached() ) {
+                    $calculation_budget_reached = true;
+                }
+                if ( $calculation_budget_reached && ! wpdai_is_order_calculation_loaded( $order_id ) ) {
+                    $deferred_order_count++;
+                    continue;
                 }
 
                 // Calculate order totals via cache
@@ -631,7 +697,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                 if ( is_array($product_ids_filter) && ! empty($product_ids_filter) ) {
                     
                     // Collect an array of the order's product IDs
-                    $order_product_ids = ( isset($order_data['product_data']) && is_array($order_data['product_data'] ) && ! empty($order_data['product_data'])) ? array_keys( $order_data['product_data'] ) : array();
+                    $order_product_ids = ( isset($order_data['product_data']) && is_array($order_data['product_data'] ) && ! empty($order_data['product_data'])) ? array_map( 'wpdai_get_line_item_product_id', array_keys( $order_data['product_data'] ), $order_data['product_data'] ) : array();
                     
                     // Skip over this entire order, if we are filtering by product ID
                     if ( empty( array_intersect( $product_ids_filter, $order_product_ids ) ) ) continue;
@@ -647,13 +713,15 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                     $order_data['total_product_cost']               = 0;
 
                     // Will need to adjust all order data values here
-                    foreach( $order_data['product_data'] as $product_id => $product_data ) {
+                    foreach( $order_data['product_data'] as $line_key => $product_data ) {
+
+                        $product_id = wpdai_get_line_item_product_id( $line_key, $product_data );
 
                         // Some filtering of non-target product IDs
                         if ( ! in_array( $product_id, $product_ids_filter ) ) {
 
                             // Remove from array
-                            unset( $order_data['product_data'][$product_id] );
+                            unset( $order_data['product_data'][$line_key] );
 
                             // Don't update any calculations
                             continue;
@@ -694,7 +762,9 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
                     if ( is_array($order_data['product_data']) && ! empty($order_data['product_data']) ) {
 
-                        foreach( $order_data['product_data'] as $product_id => $product_data ) {
+                        foreach( $order_data['product_data'] as $line_key => $product_data ) {
+
+                            $product_id = wpdai_get_line_item_product_id( $line_key, $product_data );
 
                             $product_data_store = $data_warehouse->get_product_data_cache( $product_id );
                             $product_is_in_target_category = false;
@@ -722,6 +792,9 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                                         $order_data['total_product_profit']             += $product_data['total_profit'];
                                         $order_data['total_product_cost']               += $product_data['total_cost_of_goods'];
 
+                                        // Count each line once, even when it matches several selected categories
+                                        break;
+
                                     }
 
                                 }
@@ -729,7 +802,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                             }
 
                             // Remove the product data if not hit
-                            if ( ! $product_is_in_target_category ) unset( $order_data['product_data'][$product_id] );
+                            if ( ! $product_is_in_target_category ) unset( $order_data['product_data'][$line_key] );
 
                         }
 
@@ -761,7 +834,9 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
                     if ( is_array($order_data['product_data']) && ! empty($order_data['product_data']) ) {
 
-                        foreach( $order_data['product_data'] as $product_id => $product_data ) {
+                        foreach( $order_data['product_data'] as $line_key => $product_data ) {
+
+                            $product_id = wpdai_get_line_item_product_id( $line_key, $product_data );
 
                             $product_data_store = $data_warehouse->get_product_data_cache( $product_id );
                             $product_is_in_target_tag = false;
@@ -789,6 +864,9 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                                         $order_data['total_product_profit']             += $product_data['total_profit'];
                                         $order_data['total_product_cost']               += $product_data['total_cost_of_goods'];
 
+                                        // Count each line once, even when it matches several selected tags
+                                        break;
+
                                     }
 
                                 }
@@ -796,7 +874,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                             }
 
                             // Remove the product data if not hit
-                            if ( ! $product_is_in_target_tag ) unset( $order_data['product_data'][$product_id] );
+                            if ( ! $product_is_in_target_tag ) unset( $order_data['product_data'][$line_key] );
 
                         }
 
@@ -826,7 +904,9 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
                     if ( is_array( $order_data['product_data'] ) && ! empty( $order_data['product_data'] ) ) {
 
-                        foreach ( $order_data['product_data'] as $product_id => $product_data ) {
+                        foreach( $order_data['product_data'] as $line_key => $product_data ) {
+
+                            $product_id = wpdai_get_line_item_product_id( $line_key, $product_data );
 
                             $product_data_store = $data_warehouse->get_product_data_cache( $product_id );
                             $product_is_in_target_brand = false;
@@ -852,6 +932,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                                         $order_data['total_product_discounts']      += $product_data['product_discount_amount'];
                                         $order_data['total_product_profit']         += $product_data['total_profit'];
                                         $order_data['total_product_cost']           += $product_data['total_cost_of_goods'];
+                                        break;
 
                                     }
 
@@ -860,7 +941,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                             }
 
                             if ( ! $product_is_in_target_brand ) {
-                                unset( $order_data['product_data'][ $product_id ] );
+                                unset( $order_data['product_data'][$line_key] );
                             }
 
                         }
@@ -891,7 +972,9 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
                     if ( is_array( $order_data['product_data'] ) && ! empty( $order_data['product_data'] ) ) {
 
-                        foreach ( $order_data['product_data'] as $product_id => $product_data ) {
+                        foreach( $order_data['product_data'] as $line_key => $product_data ) {
+
+                            $product_id = wpdai_get_line_item_product_id( $line_key, $product_data );
 
                             $product_data_store = $data_warehouse->get_product_data_cache( $product_id );
                             $product_is_in_target_supplier = false;
@@ -926,7 +1009,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                             }
 
                             if ( ! $product_is_in_target_supplier ) {
-                                unset( $order_data['product_data'][ $product_id ] );
+                                unset( $order_data['product_data'][$line_key] );
                             }
 
                         }
@@ -948,6 +1031,10 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                 if ( $orders_data_table_count < $orders_data_table_limit ) {
                     // Load the main payload into our organised array
                     $data_table['order_metrics'][$order_id] = $order_data_with_refunds_calculated;
+                }
+
+                if ( $collect_subscription_renewals ) {
+                    $this->add_subscription_renewal( $subscription_renewals, $order_data_with_refunds_calculated );
                 }
 
                 // Store vars that are used in calculations
@@ -1197,6 +1284,8 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                 if ( isset($data_by_date['order_metrics']['revenue_by_traffic_type_by_date'][$traffic_type][$date_range_key]) ) $data_by_date['order_metrics']['revenue_by_traffic_type_by_date'][$traffic_type][$date_range_key] += $order_revenue;
 
 
+                $this->lap( $entity_times, $lap_start, 'orders' );
+
                 /**
                  * 
                  *  Additional Data For Customers Report
@@ -1209,11 +1298,11 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                 $billing_first_name     = ( ! empty( $order_data['billing_first_name'] ) ) ? $order_data['billing_first_name'] : 'Unknown';
                 $billing_last_name      = ( ! empty( $order_data['billing_last_name'] ) ) ? $order_data['billing_last_name'] : 'Unknown';
                 $billing_email          = ( ! empty( $order_data['billing_email'] ) ) ?  $order_data['billing_email'] : 'Unknown';
-                $billing_email_key      = strtolower( $billing_email );
+                $billing_email_key      = strtolower( trim( $billing_email ) );
                 $billing_phone          = ( ! empty( $order_data['billing_phone'] ) ) ?  $order_data['billing_phone'] : 'Unknown';
                 
                 // Store unique billing email addresses
-                $unique_counter['unique_customers_by_email'][$billing_email] = true;
+                $unique_counter['unique_customers_by_email'][$billing_email_key] = true;
                 
                 // Get clean country and state names (performance optimized)
                 $billing_country_code   = ( ! empty( $order_data['billing_country'] ) ) ? $order_data['billing_country'] : 'Unknown';
@@ -1238,8 +1327,8 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
                 // Track unique customers
                 // Keyed by email: an isset() lookup stays fast on large stores, where in_array() scanned every customer seen so far.
-                if ( ! isset( $unique_customer_daily_data_tracking[ (string) $billing_email ] ) ) {
-                    $unique_customer_daily_data_tracking[ (string) $billing_email ] = true;
+                if ( ! isset( $unique_customer_daily_data_tracking[ (string) $billing_email_key ] ) ) {
+                    $unique_customer_daily_data_tracking[ (string) $billing_email_key ] = true;
                     if ( isset($data_by_date['customer_metrics']['unique_customer_orders_by_date'][$date_range_key]) ) $data_by_date['customer_metrics']['unique_customer_orders_by_date'][$date_range_key]++;
                 }
 
@@ -1299,7 +1388,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                 if ( $new_customer == 'new' ) {
 
                     // Summary Data
-                    $categorized_data['customer_metrics']['new_vs_returning_data']['new_customer']['distinct_count'][] = $billing_email;
+                    $categorized_data['customer_metrics']['new_vs_returning_data']['new_customer']['distinct_count'][] = $billing_email_key;
                     $categorized_data['customer_metrics']['new_vs_returning_data']['new_customer']['total_revenue'] += $order_revenue;
                     $categorized_data['customer_metrics']['new_vs_returning_data']['new_customer']['total_cost'] += $order_cost;
                     $categorized_data['customer_metrics']['new_vs_returning_data']['new_customer']['total_profit'] += $order_profit;
@@ -1311,7 +1400,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                 } elseif ( $new_customer == 'returning' ) {
 
                     // Summary Data
-                    $categorized_data['customer_metrics']['new_vs_returning_data']['returning_customer']['distinct_count'][] = $billing_email;
+                    $categorized_data['customer_metrics']['new_vs_returning_data']['returning_customer']['distinct_count'][] = $billing_email_key;
                     $categorized_data['customer_metrics']['new_vs_returning_data']['returning_customer']['total_revenue'] += $order_revenue;
                     $categorized_data['customer_metrics']['new_vs_returning_data']['returning_customer']['total_cost'] += $order_cost;
                     $categorized_data['customer_metrics']['new_vs_returning_data']['returning_customer']['total_profit'] += $order_profit;
@@ -1326,7 +1415,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                 if ( $is_registered_user ) {
 
                     // Summary Data
-                    $categorized_data['customer_metrics']['guest_vs_registered_data']['registered_customer']['distinct_count'][] = $billing_email;
+                    $categorized_data['customer_metrics']['guest_vs_registered_data']['registered_customer']['distinct_count'][] = $billing_email_key;
                     $categorized_data['customer_metrics']['guest_vs_registered_data']['registered_customer']['total_revenue'] += $order_revenue;
                     $categorized_data['customer_metrics']['guest_vs_registered_data']['registered_customer']['total_cost'] += $order_cost;
                     $categorized_data['customer_metrics']['guest_vs_registered_data']['registered_customer']['total_profit'] += $order_profit;
@@ -1338,7 +1427,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                 } else {
 
                     // Summary Data
-                    $categorized_data['customer_metrics']['guest_vs_registered_data']['guest_customer']['distinct_count'][] = $billing_email;
+                    $categorized_data['customer_metrics']['guest_vs_registered_data']['guest_customer']['distinct_count'][] = $billing_email_key;
                     $categorized_data['customer_metrics']['guest_vs_registered_data']['guest_customer']['total_revenue'] += $order_revenue;
                     $categorized_data['customer_metrics']['guest_vs_registered_data']['guest_customer']['total_cost'] += $order_cost;
                     $categorized_data['customer_metrics']['guest_vs_registered_data']['guest_customer']['total_profit'] += $order_profit;
@@ -1349,8 +1438,14 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
                 }
 
-                $customers_data_table_count = is_array($data_table['customer_metrics']) ? count($data_table['customer_metrics']) : 0;  
-                if ( $customers_data_table_count < $customers_data_table_limit ) {
+                // Orders per customer for every customer, not just those in the (capped) data table
+                if ( ! isset( $customer_order_counts[ $billing_email_key ] ) ) $customer_order_counts[ $billing_email_key ] = 0;
+                $customer_order_counts[ $billing_email_key ]++;
+
+                // The cap limits how many customers get a row; a customer already in the table keeps updating,
+                // otherwise their totals would stop part-way through the range.
+                $customers_data_table_count = is_array($data_table['customer_metrics']) ? count($data_table['customer_metrics']) : 0;
+                if ( isset( $data_table['customer_metrics'][$billing_email] ) || $customers_data_table_count < $customers_data_table_limit ) {
                 
                     // Customer Data -> Setup Default Container
                     if ( ! isset($data_table['customer_metrics'][$billing_email]) ) {
@@ -1386,6 +1481,8 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                     // refund_count, refund_value, refund_rate populated from refunds_internal in Customer Calculations below
 
                 }
+
+                $this->lap( $entity_times, $lap_start, 'customers' );
 
                 /**
                  * 
@@ -1483,6 +1580,8 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
                 }
 
+                $this->lap( $entity_times, $lap_start, 'coupons' );
+
                 /**
                  * 
                  *  Handle Product Specific Information
@@ -1491,7 +1590,9 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                 if ( isset($order_data['product_data'] ) && is_array($order_data['product_data']) ) {
 
                     // Loop through each product in the order payload, product_id is variation id if set
-                    foreach( $order_data['product_data'] as $product_id => $product_data ) {
+                    foreach( $order_data['product_data'] as $line_key => $product_data ) {
+
+                        $product_id = wpdai_get_line_item_product_id( $line_key, $product_data );
                         
                         // Required for all reports
                         $unique_sku_array[ $product_data['product_id'] ] = true; // Keyed set, so it grows by product rather than by line item
@@ -1505,73 +1606,27 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                         // Get additional Product Data
                         $product_data_store = $data_warehouse->get_product_data_cache( $product_id );
 
-                        // Load up the product array if it hasn't been used yet
-                        if ( ! isset($product_item_data[$product_id]) ) {
-
-                            $product_item_data[$product_id] = array(
-
-                                'product_display'                       => $data_warehouse->get_product_html_display_badge( $product_id ), // Html representation of product
-                                'product_id'                            => $product_id,
-                                'parent_id'                             => $product_data_store['parent_id'],
-                                'product_image'                         => '<img src="'.$product_data_store['product_image'].'" class="wpd-product-thumbnail">',
-                                'product_view_link'                     => $product_data_store['product_link'],
-                                'product_name'                          => $product_data_store['product_name'],
-                                'product_sku'                           => $product_data_store['product_sku'],
-                                'product_type'                          => $product_data_store['product_type'],
-                                'product_rrp'                           => $product_data_store['product_rrp'],
-                                'product_cost_price'                    => $product_data_store['product_cost_price'],
-                                'product_date_created'                  => $product_data_store['product_date_created'] ?? null,
-                                'total_product_revenue_value_rrp'       => 0,
-                                'total_product_revenue'                 => 0,
-                                'total_product_revenue_excluding_tax'   => 0,
-                                'total_quantity_sold'                   => 0,
-                                'total_times_sold'                      => 0,
-                                'total_product_cost'                    => 0,
-                                'total_product_profit'                  => 0,
-                                'total_product_coupons_applied'         => 0,
-                                'total_product_discount_amount'         => 0,
-                                'total_quantity_refunded'               => 0,
-                                'total_times_refunded'                  => 0,
-                                'total_refund_amount'                   => 0,
-                                'refund_rate'                           => 0,
-                                'purchase_rate'                         => 0,
-                                'average_margin'                        => 0,
-                                'average_margin_sum'                    => 0,
-                                'average_product_discount_percent'      => 0,
-                                'average_product_discount_percent_sum'  => 0,
-                                'average_sell_price'                    => 0,
-                                'average_sell_price_sum'                => 0,
-                                'product_category'                      => ( $product_data_store['product_category'] ) ? $product_data_store['product_category'] : array(),
-                                'product_tags'                          => ( $product_data_store['product_tags'] ) ? $product_data_store['product_tags'] : array()
-
-                            );
-
-                            if ( $brand_reporting_enabled ) {
-                                $product_item_data[ $product_id ]['product_brand'] = ! empty( $product_data_store['product_brand'] ) ? $product_data_store['product_brand'] : array();
-                            }
-
-                            if ( $supplier_reporting_enabled ) {
-                                $product_item_data[ $product_id ]['product_supplier'] = ! empty( $product_data_store['product_supplier'] ) ? $product_data_store['product_supplier'] : array();
-                            }
-
+                        // Running totals only. Full rows are built after the loop, for the products the table keeps.
+                        if ( ! isset( $product_item_data[ $product_id ] ) ) {
+                            $product_item_data[ $product_id ] = array( 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 );
                         }
 
                         // Any vars used for calculations (refund fields populated from refunds_internal below)
                         $product_profit_at_rrp      = $product_data['product_revenue_at_rrp'] - $product_data['total_cost_of_goods'];
 
                         // Make Product Calculations
-                        $product_item_data[$product_id]['total_times_sold']++;
-                        $product_item_data[$product_id]['total_product_revenue_value_rrp']       += $product_data['product_revenue_at_rrp'];
-                        $product_item_data[$product_id]['total_product_revenue']                 += $product_data['product_revenue'];
-                        $product_item_data[$product_id]['total_quantity_sold']                   += $product_data['qty_sold'];
-                        $product_item_data[$product_id]['total_product_cost']                    += $product_data['total_cost_of_goods'];
-                        $product_item_data[$product_id]['total_product_profit']                  += $product_data['total_profit'];
-                        $product_item_data[$product_id]['total_product_coupons_applied']         += $product_data['coupon_discount_amount'];
-                        $product_item_data[$product_id]['total_product_discount_amount']         += $product_data['product_discount_amount'];
-                        $product_item_data[$product_id]['average_margin_sum']                    += $product_data['product_margin'];
-                        $product_item_data[$product_id]['average_product_discount_percent_sum']  += $product_data['product_discount_percentage'];
-                        $product_item_data[$product_id]['average_sell_price_sum']                += $product_data['product_revenue_per_unit'];
-                        $product_item_data[$product_id]['total_product_revenue_excluding_tax']   += $product_data['product_revenue_excluding_tax'];
+                        $product_item_data[ $product_id ][ self::P_TIMES_SOLD ]++;
+                        $product_item_data[ $product_id ][ self::P_REVENUE_RRP ]         += $product_data['product_revenue_at_rrp'];
+                        $product_item_data[ $product_id ][ self::P_REVENUE ]             += $product_data['product_revenue'];
+                        $product_item_data[ $product_id ][ self::P_QTY ]                 += $product_data['qty_sold'];
+                        $product_item_data[ $product_id ][ self::P_COST ]                += $product_data['total_cost_of_goods'];
+                        $product_item_data[ $product_id ][ self::P_PROFIT ]              += $product_data['total_profit'];
+                        $product_item_data[ $product_id ][ self::P_COUPONS ]             += $product_data['coupon_discount_amount'];
+                        $product_item_data[ $product_id ][ self::P_DISCOUNT ]            += $product_data['product_discount_amount'];
+                        $product_item_data[ $product_id ][ self::P_MARGIN_SUM ]          += $product_data['product_margin'];
+                        $product_item_data[ $product_id ][ self::P_DISCOUNT_PCT_SUM ]    += $product_data['product_discount_percentage'];
+                        $product_item_data[ $product_id ][ self::P_SELL_PRICE_SUM ]      += $product_data['product_revenue_per_unit'];
+                        $product_item_data[ $product_id ][ self::P_REVENUE_EX_TAX ]      += $product_data['product_revenue_excluding_tax'];
 
                         // Totals (refund totals updated when merging refund_metrics into product_item_data below)
                         $total_product_profit_at_rrp                += $product_profit_at_rrp;
@@ -1784,6 +1839,8 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
                 } // End Product Data Availability Check
 
+                $this->lap( $entity_times, $lap_start, 'products' );
+
                 // Inside the order loop, after processing the order data:
                 // Must make sure we use the calculations after refunds for this, in case we've subtracted some tax data
                 if (isset($order_data_with_refunds_calculated['tax_data']) && is_array($order_data_with_refunds_calculated['tax_data'])) {
@@ -1829,8 +1886,10 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                     }
                 }
 
+                $this->lap( $entity_times, $lap_start, 'taxes' );
+
             } // End Order Loop
-            
+
             // Delete the calculation cache
             wpdai_delete_order_calculations_in_object_cache( $current_order_ids_batch );
 
@@ -1843,6 +1902,27 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
             $offset++;
             
         }
+
+        if ( $deferred_order_count > 0 ) {
+
+            $data_warehouse->mark_incomplete();
+            $data_warehouse->set_error(
+                sprintf(
+                    /* translators: 1: Number of orders left out, 2: Total number of orders in the report */
+                    __( '%1$s of %2$s orders in this report haven\'t been calculated yet, so these figures leave them out. Alpha Insights is calculating them in the background: reload the report in a few minutes for complete figures.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+                    number_format_i18n( $deferred_order_count ),
+                    number_format_i18n( $total_db_records )
+                )
+            );
+
+            // Get the background collector onto them now rather than at its next scheduled run
+            if ( function_exists( 'wpdai_schedule_order_cache_followup' ) ) {
+                wpdai_schedule_order_cache_followup( 0 );
+            }
+
+        }
+
+        $this->lap( $entity_times, $lap_start, 'orders' );
 
         // Totals only: the brand and supplier passes below build per-product series that are not needed.
         // Brand and supplier filters were already applied to the orders above.
@@ -1877,27 +1957,24 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
             }
         }
 
-        foreach( $product_item_data as $product_id => $product_data ) {
+        // Refunds per product, from refunds_internal (matched by product_id / active_product_id)
+        $product_refunds = array();
+        foreach( $product_item_data as $product_id => $product_totals ) {
 
             // Order collection already stopped for memory. Skip enrichment if usage is still high so the partial result can be encoded.
             if ( wpdai_is_memory_usage_greater_than() ) {
                 break;
             }
 
-            // Populate refund fields from refunds_internal (matched by product_id / active_product_id)
-            $total_quantity_refunded = isset( $product_data['total_quantity_refunded'] ) ? (float) $product_data['total_quantity_refunded'] : 0;
-            $total_times_refunded    = isset( $product_data['total_times_refunded'] ) ? (int) $product_data['total_times_refunded'] : 0;
-            $total_refund_amount     = isset( $product_data['total_refund_amount'] ) ? (float) $product_data['total_refund_amount'] : 0;
-            if ( isset( $refund_by_product_id[ $product_id ] ) ) {
-                $ref = $refund_by_product_id[ $product_id ];
-                $total_quantity_refunded = isset( $ref['total_quantity_refunded'] ) ? (float) $ref['total_quantity_refunded'] : 0;
-                $total_times_refunded    = isset( $ref['refund_count'] ) ? (int) $ref['refund_count'] : 0;
-                $total_refund_amount     = isset( $ref['total_refund_amount'] ) ? (float) $ref['total_refund_amount'] : 0;
+            if ( ! isset( $refund_by_product_id[ $product_id ] ) ) {
+                continue;
             }
-            $product_item_data[ $product_id ]['total_quantity_refunded'] = $total_quantity_refunded;
-            $product_item_data[ $product_id ]['total_times_refunded']    = $total_times_refunded;
-            $product_item_data[ $product_id ]['total_refund_amount']     = $total_refund_amount;
-            $product_item_data[ $product_id ]['refund_rate']             = wpdai_divide( $total_times_refunded, $product_data['total_times_sold'] ) * 100;
+
+            $ref = $refund_by_product_id[ $product_id ];
+            $total_quantity_refunded = isset( $ref['total_quantity_refunded'] ) ? (float) $ref['total_quantity_refunded'] : 0;
+            $total_times_refunded    = isset( $ref['refund_count'] ) ? (int) $ref['refund_count'] : 0;
+            $total_refund_amount     = isset( $ref['total_refund_amount'] ) ? (float) $ref['total_refund_amount'] : 0;
+            $product_refunds[ $product_id ] = array( $total_quantity_refunded, $total_times_refunded, $total_refund_amount );
 
             if ( $brand_reporting_enabled && ( $total_refund_amount > 0 || $total_quantity_refunded > 0 ) ) {
                 $refund_brand_store = $data_warehouse->get_product_data_cache( $product_id );
@@ -1937,25 +2014,14 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                 }
             }
 
-            // Calculations
-            $product_item_data[$product_id]['purchase_rate']                    = wpdai_divide( $product_data['total_times_sold'], $total_order_count ) * 100;
-            $product_item_data[$product_id]['average_margin']                   = wpdai_divide( $product_data['average_margin_sum'], $product_data['total_times_sold'] );
-            $product_item_data[$product_id]['average_product_discount_percent'] = wpdai_divide( $product_data['average_product_discount_percent_sum'], $product_data['total_times_sold'] );
-            $product_item_data[$product_id]['average_sell_price']               = wpdai_divide( $product_data['average_sell_price_sum'], $product_data['total_times_sold'] );
-
-            // Get rid of trash
-            unset( $product_item_data[$product_id]['average_margin_sum'] );
-            unset( $product_item_data[$product_id]['average_product_discount_percent_sum'] );
-            unset( $product_item_data[$product_id]['average_sell_price_sum'] );
-
         }
 
         // Recompute product refund totals from merged data (for totals.product_metrics)
         $total_product_refund_amount = 0;
         $total_line_items_refunded   = 0;
-        foreach ( $product_item_data as $row ) {
-            $total_product_refund_amount += isset( $row['total_refund_amount'] ) ? (float) $row['total_refund_amount'] : 0;
-            $total_line_items_refunded   += isset( $row['total_times_refunded'] ) ? (int) $row['total_times_refunded'] : 0;
+        foreach ( $product_item_data as $product_id => $product_totals ) {
+            $total_product_refund_amount += isset( $product_refunds[ $product_id ] ) ? $product_refunds[ $product_id ][2] : 0.0;
+            $total_line_items_refunded   += isset( $product_refunds[ $product_id ] ) ? $product_refunds[ $product_id ][1] : 0;
         }
         $totals['product_metrics']['total_product_refund_amount'] = $total_product_refund_amount;
         $totals['product_metrics']['total_line_items_refunded']  = $total_line_items_refunded;
@@ -2017,6 +2083,8 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                 }
             }
         }
+
+        $this->lap( $entity_times, $lap_start, 'products' );
 
         /**
          * 
@@ -2129,6 +2197,8 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
         }
 
+        $this->lap( $entity_times, $lap_start, 'refunds' );
+
         // Additional Acquisitions Calculations
         // Traffic Type
         foreach( $categorized_data['order_metrics']['acquisition_traffic_type'] as $data_key => $data ) {
@@ -2184,6 +2254,8 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
         }
 
+        $this->lap( $entity_times, $lap_start, 'orders' );
+
         // Coupons
         foreach( $categorized_data['coupon_metrics']['orders_with_and_without_coupons'] as $data_key => $data ) {
 
@@ -2192,6 +2264,8 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
             $categorized_data['coupon_metrics']['orders_with_and_without_coupons'][$data_key]['percent_of_revenue'] = wpdai_calculate_percentage( $data['total_revenue'], $total_revenue, 2 );
 
         }
+
+        $this->lap( $entity_times, $lap_start, 'coupons' );
 
         // Additional Customers Calculations
         // New vs Returning
@@ -2297,10 +2371,15 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
             $data_table['customer_metrics'][$data_key]['average_order_value'] = wpdai_divide( $data['total_revenue'], $data['total_order_count'], 2 );
             $data_table['customer_metrics'][$data_key]['percent_of_revenue']  = wpdai_calculate_percentage( $data['total_revenue'], $total_revenue, 2 );
 
-            if ( $data['total_order_count'] > 1 ) $customer_count_purchase_more_than_once++;
             if ( $refund_count > 0 ) $customers_with_refund_count++;
 
         }
+
+        // Repeat customers across every order in range (the data table above may be capped)
+        foreach ( $customer_order_counts as $customer_order_count ) {
+            if ( $customer_order_count > 1 ) $customer_count_purchase_more_than_once++;
+        }
+        unset( $customer_order_counts );
 
         // For safe calculations
         $unique_customer_count              = (int) (is_array($unique_counter['unique_customers_by_email'])) ? count( $unique_counter['unique_customers_by_email'] ) : 0;
@@ -2310,7 +2389,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
         $returning_customer_count           = (int) $categorized_data['customer_metrics']['new_vs_returning_data']['returning_customer']['distinct_count'];
         $average_customer_value_revenue     = (float) wpdai_divide( $total_revenue, $unique_customer_count, 2 );
         $average_customer_value_profit      = (float) wpdai_divide( $total_profit, $unique_customer_count, 2 );
-        $orders_per_customer                = (float) wpdai_divide( $totals['order_metrics']['total_order_count'], $unique_customer_count, 2 );
+        $orders_per_customer                = (float) wpdai_divide( $total_order_count, $unique_customer_count, 2 );
         $products_purchased_per_customer    = (float) wpdai_divide( $total_product_line_items_sold, $unique_customer_count, 2 );
         $quantity_purchased_per_customer    = (float) wpdai_divide( $total_qty_sold, $unique_customer_count, 2 );
 
@@ -2336,6 +2415,8 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
         // Customer related refund data
         $totals['refund_metrics']['refunds_per_customer']                        = (float) wpdai_divide( $totals['refund_metrics']['total_order_count_with_refund'], $unique_customer_count, 4 ); // Already in refunds, can be removed here & in data mapping
         $totals['refund_metrics']['customer_refund_rate']                        = (float) wpdai_calculate_percentage( $totals['refund_metrics']['total_customers_with_refund'], $unique_customer_count, 2 );; // Already in refunds, can be removed here & in data mapping
+
+        $this->lap( $entity_times, $lap_start, 'customers' );
 
         // Additional Acquisitions Calculations
         foreach( $data_table['coupon_metrics'] as $data_key => $data ) {
@@ -2363,7 +2444,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
             }
 
             // Coupon specific data
-            $data_table['coupon_metrics'][$data_key]['percent_of_orders_applied']               = wpdai_calculate_percentage($data['total_orders_applied'], $totals['order_metrics']['total_order_count'], 2);
+            $data_table['coupon_metrics'][$data_key]['percent_of_orders_applied']               = wpdai_calculate_percentage($data['total_orders_applied'], $total_order_count, 2);
             $data_table['coupon_metrics'][$data_key]['percent_of_orders_where_coupon_used']     = wpdai_calculate_percentage($data['total_orders_applied'], $totals['coupon_metrics']['orders_with_coupons'], 2);
             $data_table['coupon_metrics'][$data_key]['average_margin']                          = wpdai_calculate_margin($data['total_profit'], $data['total_revenue']);
             $data_table['coupon_metrics'][$data_key]['customers_by_email_address']              = (is_array($data_table['coupon_metrics'][$data_key]['customers_by_email_address'])) ?  array_unique($data_table['coupon_metrics'][$data_key]['customers_by_email_address']) : array();
@@ -2375,17 +2456,19 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
         }
 
+        $this->lap( $entity_times, $lap_start, 'coupons' );
+
         // More totals
         $totals['coupon_metrics']['average_margin_with_coupons']                             = wpdai_calculate_margin( $totals['coupon_metrics']['total_profit_with_coupons'], $totals['coupon_metrics']['total_revenue_with_coupons'] );
         $totals['coupon_metrics']['revenue_percent_with_coupons']                            = wpdai_calculate_percentage( $totals['coupon_metrics']['total_revenue_with_coupons'], $total_revenue, 2 );
         $totals['coupon_metrics']['profit_percent_with_coupons']                             = wpdai_calculate_percentage( $totals['coupon_metrics']['total_profit_with_coupons'], $total_profit, 2 );
-        $totals['coupon_metrics']['order_percent_with_coupons']                              = wpdai_calculate_percentage( $totals['coupon_metrics']['orders_with_coupons'], $totals['order_metrics']['total_order_count'], 2 );
-        $totals['coupon_metrics']['coupons_per_order']                                       = wpdai_divide( $totals['coupon_metrics']['orders_with_coupons'], $totals['order_metrics']['total_order_count'], 4 );
+        $totals['coupon_metrics']['order_percent_with_coupons']                              = wpdai_calculate_percentage( $totals['coupon_metrics']['orders_with_coupons'], $total_order_count, 2 );
+        $totals['coupon_metrics']['coupons_per_order']                                       = wpdai_divide( $totals['coupon_metrics']['total_coupons_used'], $total_order_count, 4 );
         $totals['coupon_metrics']['average_coupon_discount_per_discounted_order']            = wpdai_divide( $totals['coupon_metrics']['total_discount_amount'], $totals['coupon_metrics']['orders_with_coupons'], 2 );
         $totals['coupon_metrics']['average_coupon_discount_percent_per_discounted_order']    = wpdai_calculate_percentage( $totals['coupon_metrics']['total_discount_amount'], $totals['coupon_metrics']['total_discount_amount'] + $totals['coupon_metrics']['total_revenue_with_coupons'], 2 );
-        $totals['coupon_metrics']['orders_without_coupons']                                  = (int) $totals['order_metrics']['total_order_count'] - (int) $totals['coupon_metrics']['orders_with_coupons'];
-        $totals['coupon_metrics']['percent_of_orders_with_coupons']                          = wpdai_calculate_percentage( $totals['coupon_metrics']['orders_with_coupons'], $totals['order_metrics']['total_order_count'] );
-        $totals['coupon_metrics']['percent_of_orders_without_coupons']                       = wpdai_calculate_percentage( $totals['coupon_metrics']['orders_without_coupons'], $totals['order_metrics']['total_order_count'] );
+        $totals['coupon_metrics']['orders_without_coupons']                                  = max( 0, (int) $total_order_count - (int) $totals['coupon_metrics']['orders_with_coupons'] );
+        $totals['coupon_metrics']['percent_of_orders_with_coupons']                          = wpdai_calculate_percentage( $totals['coupon_metrics']['orders_with_coupons'], $total_order_count );
+        $totals['coupon_metrics']['percent_of_orders_without_coupons']                       = wpdai_calculate_percentage( $totals['coupon_metrics']['orders_without_coupons'], $total_order_count );
 
 
         // After the order loop, calculate percentages
@@ -2487,7 +2570,7 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
         $totals['order_metrics']['largest_order_revenue'] 				      = $largest_order_revenue;
         $totals['order_metrics']['largest_order_cost'] 					      = $largest_order_cost;
         $totals['order_metrics']['largest_order_profit'] 				      = $largest_order_profit;
-        $totals['order_metrics']['average_order_margin']					  = wpdai_calculate_percentage( $total_profit, $total_order_revenue_ex_tax, 2 );
+        $totals['order_metrics']['average_order_margin']					  = wpdai_calculate_margin( $total_profit, $total_order_revenue_ex_tax );
         $totals['order_metrics']['average_order_revenue'] 				      = wpdai_divide( $total_revenue, $total_order_count, 2 );
         $totals['order_metrics']['average_order_cost']					      = wpdai_divide( $total_cost, $total_order_count, 2 );
         $totals['order_metrics']['average_order_profit'] 				      = wpdai_divide( $total_profit, $total_order_count, 2 );
@@ -2517,8 +2600,14 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
         $totals['product_metrics']['largest_product_count_sold_per_order']     = $largest_product_count_sold_per_order;
         $totals['product_metrics']['largest_quantity_sold_per_order']          = $largest_quantity_sold_per_order;
 
+        $this->lap( $entity_times, $lap_start, 'orders' );
+
         // Additional Product Report Data
-        $data_table['product_metrics']                                         = $product_item_data;
+        $data_table['product_metrics']                                         = $this->build_product_rows( $data_warehouse, $product_item_data, $product_refunds, $products_data_table_limit, $total_order_count, $brand_reporting_enabled, $supplier_reporting_enabled );
+        unset( $product_item_data, $product_refunds );
+
+        // Product data is no longer needed here; anything that reads it later loads it again
+        $data_warehouse->clear_product_data_cache();
         $categorized_data['product_metrics']['product_type_data']              = $product_type_data;
         $categorized_data['product_metrics']['product_cat_data']               = $product_cat_data;
         $categorized_data['product_metrics']['product_tag_data']               = $product_tag_data;
@@ -2665,6 +2754,8 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
             }
         }
 
+        $this->lap( $entity_times, $lap_start, 'products' );
+
         // After the order loop, calculate averages and percentages
         if ($totals['order_metrics']['total_tax_collected'] > 0) {
             foreach ($data_table['tax_metrics'] as $rate_id => &$summary) {
@@ -2688,6 +2779,8 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
         }
 
+        $this->lap( $entity_times, $lap_start, 'taxes' );
+
         // Create no data found array
         foreach ( $data_by_date as $data_key => $data_values ) {
             $data_by_date[ $data_key ] = $data_warehouse->maybe_create_no_data_found_date_array( $data_by_date[ $data_key ] );
@@ -2699,7 +2792,9 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
                 'totals'            => $totals['order_metrics'],
                 'categorized_data'  => $categorized_data['order_metrics'],
                 'data_by_date'      => $data_by_date['order_metrics'],
-                'data_table'        => array( 'orders' => $data_table['order_metrics'] ),
+                'data_table'        => $collect_subscription_renewals
+                    ? array( 'orders' => $data_table['order_metrics'], 'subscription_renewals' => $subscription_renewals )
+                    : array( 'orders' => $data_table['order_metrics'] ),
                 'total_db_records'  => $total_db_records,
             ),
             'customers' => array(
@@ -2739,7 +2834,249 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
             ),
         );
 
+        // Each entity's own processing time, for the report's performance panel
+        $this->lap( $entity_times, $lap_start, 'orders' );
+        foreach ( $entity_times as $entity => $seconds ) {
+            $sales_data[ $entity ]['execution_time'] = $seconds;
+        }
+
         return apply_filters( 'wpd_alpha_insights_data_source_sales', $sales_data, $data_warehouse );
+    }
+
+    /**
+     * Rows for the products data table, built from the running totals kept during the order loop.
+     *
+     * Rows are only built for the products the table keeps. With a limit, those are the top
+     * products by revenue (ties keep the order they were first sold), so each page of a paged
+     * request is the start of the next.
+     *
+     * @param WPDAI_Data_Warehouse $data_warehouse            Warehouse, for product data.
+     * @param array                $product_totals            Product ID => packed running totals (self::P_*).
+     * @param array                $product_refunds           Product ID => array( quantity, times, amount ) refunded.
+     * @param int                  $limit                     Most rows to build. PHP_INT_MAX for all, 0 for none.
+     * @param int                  $total_order_count         Orders in the report, for purchase_rate.
+     * @param bool                 $brand_reporting_enabled    Whether rows carry product_brand.
+     * @param bool                 $supplier_reporting_enabled Whether rows carry product_supplier.
+     * @return array Product ID => row.
+     */
+    private function build_product_rows( WPDAI_Data_Warehouse $data_warehouse, array $product_totals, array $product_refunds, $limit, $total_order_count, $brand_reporting_enabled, $supplier_reporting_enabled ) {
+
+        $limit = (int) $limit;
+        if ( $limit <= 0 || empty( $product_totals ) ) {
+            return array();
+        }
+
+        $product_ids = array_keys( $product_totals );
+
+        if ( $limit !== PHP_INT_MAX ) {
+            $revenues  = array();
+            $positions = array();
+            foreach ( $product_ids as $position => $product_id ) {
+                $revenues[]  = (float) $product_totals[ $product_id ][ self::P_REVENUE ];
+                $positions[] = $position;
+            }
+            array_multisort( $revenues, SORT_DESC, SORT_NUMERIC, $positions, SORT_ASC, SORT_NUMERIC, $product_ids );
+            $product_ids = array_slice( $product_ids, 0, $limit );
+            unset( $revenues, $positions );
+        }
+
+        $rows = array();
+
+        // As many at a time as memory holds: products still in memory from the order loop are reused
+        foreach ( array_chunk( $product_ids, $this->product_cache_keep ) as $chunk ) {
+
+            $data_warehouse->prime_product_data_cache( $chunk, $this->product_cache_keep );
+
+            foreach ( $chunk as $product_id ) {
+
+                $totals             = $product_totals[ $product_id ];
+                $product_data_store = $data_warehouse->get_product_data_cache( $product_id );
+                $refund             = isset( $product_refunds[ $product_id ] ) ? $product_refunds[ $product_id ] : array( 0.0, 0, 0.0 );
+                $times_sold         = $totals[ self::P_TIMES_SOLD ];
+
+                $row = array(
+                    'product_display'                       => $data_warehouse->get_product_html_display_badge( $product_id ), // Html representation of product
+                    'product_id'                            => $product_id,
+                    'parent_id'                             => $product_data_store['parent_id'],
+                    'product_image'                         => '<img src="'.$product_data_store['product_image'].'" class="wpd-product-thumbnail">',
+                    'product_view_link'                     => $product_data_store['product_link'],
+                    'product_name'                          => $product_data_store['product_name'],
+                    'product_sku'                           => $product_data_store['product_sku'],
+                    'product_type'                          => $product_data_store['product_type'],
+                    'product_rrp'                           => $product_data_store['product_rrp'],
+                    'product_cost_price'                    => $product_data_store['product_cost_price'],
+                    'product_date_created'                  => $product_data_store['product_date_created'] ?? null,
+                    'total_product_revenue_value_rrp'       => $totals[ self::P_REVENUE_RRP ],
+                    'total_product_revenue'                 => $totals[ self::P_REVENUE ],
+                    'total_product_revenue_excluding_tax'   => $totals[ self::P_REVENUE_EX_TAX ],
+                    'total_quantity_sold'                   => $totals[ self::P_QTY ],
+                    'total_times_sold'                      => $times_sold,
+                    'total_product_cost'                    => $totals[ self::P_COST ],
+                    'total_product_profit'                  => $totals[ self::P_PROFIT ],
+                    'total_product_coupons_applied'         => $totals[ self::P_COUPONS ],
+                    'total_product_discount_amount'         => $totals[ self::P_DISCOUNT ],
+                    'total_quantity_refunded'               => $refund[0],
+                    'total_times_refunded'                  => $refund[1],
+                    'total_refund_amount'                   => $refund[2],
+                    'refund_rate'                           => wpdai_divide( $refund[1], $times_sold ) * 100,
+                    'purchase_rate'                         => wpdai_divide( $times_sold, $total_order_count ) * 100,
+                    'average_margin'                        => wpdai_divide( $totals[ self::P_MARGIN_SUM ], $times_sold ),
+                    'average_product_discount_percent'      => wpdai_divide( $totals[ self::P_DISCOUNT_PCT_SUM ], $times_sold ),
+                    'average_sell_price'                    => wpdai_divide( $totals[ self::P_SELL_PRICE_SUM ], $times_sold ),
+                    'product_category'                      => ( $product_data_store['product_category'] ) ? $product_data_store['product_category'] : array(),
+                    'product_tags'                          => ( $product_data_store['product_tags'] ) ? $product_data_store['product_tags'] : array(),
+                );
+
+                if ( $brand_reporting_enabled ) {
+                    $row['product_brand'] = ! empty( $product_data_store['product_brand'] ) ? $product_data_store['product_brand'] : array();
+                }
+
+                if ( $supplier_reporting_enabled ) {
+                    $row['product_supplier'] = ! empty( $product_data_store['product_supplier'] ) ? $product_data_store['product_supplier'] : array();
+                }
+
+                $rows[ $product_id ] = $row;
+
+            }
+
+        }
+
+        return $rows;
+
+    }
+
+    /**
+     * Most rows for the products data table.
+     *
+     * The products table is only limited when the caller asks for a limit for it (a data table
+     * widget's Max Records, or an MCP page). Otherwise every product sold is returned, as before:
+     * other widgets add up or count the table's rows.
+     *
+     * @param WPDAI_Data_Warehouse $data_warehouse Warehouse.
+     * @return int PHP_INT_MAX for all, 0 for none.
+     */
+    private function get_products_data_table_limit( WPDAI_Data_Warehouse $data_warehouse ) {
+
+        $limits = $data_warehouse->get_filter( 'data_table_limit' );
+
+        if ( ! is_array( $limits ) || ! array_key_exists( 'products', $limits ) || null === $limits['products'] || '' === $limits['products'] ) {
+            return PHP_INT_MAX;
+        }
+
+        return (int) $data_warehouse->get_data_table_limit( 'products' );
+
+    }
+
+    /**
+     * Load the product data for a batch of orders' line items in a few queries.
+     *
+     * @param WPDAI_Data_Warehouse $data_warehouse Warehouse.
+     * @param array                $order_ids      Order IDs in the batch.
+     * @return void
+     */
+    private function prime_product_data_for_orders( WPDAI_Data_Warehouse $data_warehouse, array $order_ids ) {
+
+        global $wpdb;
+
+        $order_ids = array_values( array_filter( array_map( 'absint', $order_ids ) ) );
+        if ( empty( $order_ids ) ) {
+            return;
+        }
+
+        $product_ids = array();
+
+        foreach ( array_chunk( $order_ids, 1000 ) as $chunk ) {
+
+            $placeholders = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
+
+            // The variation when there is one, otherwise the product: the ID each line is reported under
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+            $rows = $wpdb->get_results(
+                $wpdb->prepare(
+                    "SELECT MAX( CASE WHEN item_meta.meta_key = '_variation_id' THEN item_meta.meta_value END ) AS variation_id,
+                            MAX( CASE WHEN item_meta.meta_key = '_product_id' THEN item_meta.meta_value END ) AS product_id
+                     FROM {$wpdb->prefix}woocommerce_order_items AS items
+                     INNER JOIN {$wpdb->prefix}woocommerce_order_itemmeta AS item_meta ON item_meta.order_item_id = items.order_item_id
+                     WHERE items.order_id IN ( {$placeholders} )
+                       AND items.order_item_type = 'line_item'
+                       AND item_meta.meta_key IN ( '_product_id', '_variation_id' )
+                     GROUP BY items.order_item_id", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                    $chunk
+                )
+            );
+
+            foreach ( (array) $rows as $row ) {
+                $product_id = (int) $row->variation_id > 0 ? (int) $row->variation_id : (int) $row->product_id;
+                if ( $product_id > 0 ) {
+                    $product_ids[ $product_id ] = true;
+                }
+            }
+
+        }
+
+        // Products already in memory are kept; past the limit, memory is cleared for this batch's products
+        $data_warehouse->prime_product_data_cache( array_keys( $product_ids ), $this->product_cache_keep );
+
+    }
+
+    /**
+     * Add an order to the subscriptions report's renewal totals: revenue, cost, profit and order IDs per
+     * subscription, and the subscriptions and orders seen per product. Orders not linked to a subscription are skipped.
+     *
+     * @param array $renewals   Renewal totals. Updated in place.
+     * @param array $order_data The order's calculation, as the orders table stores it.
+     * @return void
+     */
+    private function add_subscription_renewal( array &$renewals, $order_data ) {
+
+        $subscription_ids = isset( $order_data['parent_subscription_ids'] ) ? $order_data['parent_subscription_ids'] : array();
+        if ( ! is_array( $subscription_ids ) || empty( $subscription_ids ) ) {
+            return;
+        }
+
+        $order_id    = $order_data['order_id'];
+        $product_ids = array();
+        if ( isset( $order_data['product_data'] ) && is_array( $order_data['product_data'] ) ) {
+            foreach ( $order_data['product_data'] as $line_key => $product_data ) {
+                $product_ids[ wpdai_get_line_item_product_id( $line_key, $product_data ) ] = true;
+            }
+        }
+
+        foreach ( $subscription_ids as $subscription_id ) {
+
+            if ( ! isset( $renewals['subscriptions'][ $subscription_id ] ) ) {
+                $renewals['subscriptions'][ $subscription_id ] = array( 'total_revenue' => 0, 'total_cost' => 0, 'total_profit' => 0, 'order_ids' => array() );
+            }
+
+            $renewals['subscriptions'][ $subscription_id ]['total_revenue'] += $order_data['total_order_revenue'];
+            $renewals['subscriptions'][ $subscription_id ]['total_cost']    += $order_data['total_order_cost'];
+            $renewals['subscriptions'][ $subscription_id ]['total_profit']  += $order_data['total_order_profit'];
+            $renewals['subscriptions'][ $subscription_id ]['order_ids'][]    = $order_id;
+
+            // Keyed sets: each subscription and order counts once per product
+            foreach ( $product_ids as $product_id => $unused ) {
+                $renewals['products'][ $product_id ]['subscription_ids'][ $subscription_id ] = true;
+                $renewals['products'][ $product_id ]['renewal_order_ids'][ $order_id ]       = true;
+            }
+        }
+
+        $renewals['renewal_order_count']++;
+    }
+
+    /**
+     * Add the time since the last lap to an entity.
+     *
+     * @param array  $entity_times Entity => seconds. Updated in place.
+     * @param float  $lap_start    When the current lap started. Updated in place.
+     * @param string $entity       Entity the time belongs to.
+     * @return void
+     */
+    private function lap( array &$entity_times, &$lap_start, $entity ) {
+
+        $now                      = microtime( true );
+        $entity_times[ $entity ] += $now - $lap_start;
+        $lap_start                = $now;
+
     }
 
     /**

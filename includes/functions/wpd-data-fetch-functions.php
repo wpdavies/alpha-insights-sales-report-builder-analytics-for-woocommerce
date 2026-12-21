@@ -80,13 +80,12 @@ function wpdai_customers_first_order( $order, $use_cache = true ) {
 	if ( ! is_a( $order, 'WC_Order' ) ) return false;
 
 	// Transient Management
+	$transient_key = '_wpd_customer_first_order_id_' . $order->get_id();
 	if ( $use_cache ) {
 
-		$order_id 		= $order->get_id();
-		$transient_key 	= '_wpd_customer_first_order_id_' . $order_id;
 		$cached_result 	= get_transient( $transient_key );
-		if ( is_numeric( $cached_result ) ) return $cached_result;
-		
+		if ( is_numeric( $cached_result ) ) return (bool) (int) $cached_result;
+
 	}
 
 	// Date created
@@ -127,8 +126,10 @@ function wpdai_customers_first_order( $order, $use_cache = true ) {
 	//  30 Days
 	$expiration = 86400 * 30;
 
-	// Update transient -> No expiry set. Store as 1 or 0
-	set_transient( $transient_key, (int) $result, $expiration );
+	// Update transient (30 days). Store as 1 or 0. Only when caching is on, as the key is set above.
+	if ( $use_cache ) {
+		set_transient( $transient_key, (int) $result, $expiration );
+	}
 
 	// Return result
 	return $result;
@@ -1406,10 +1407,11 @@ function wpdai_get_product_event_counts( $product_ids ) {
  *  @param int $variation_id (Optional)
  * 	@param bool $cache, whether to check against transients & product meta or not
  * 	@param array|null $event_counts Optional pre-fetched counts from wpdai_get_product_event_counts() for this product
+ * 	@param array|null $sales_data Optional pre-fetched sales data from wpdai_collect_product_sales_data_for_product_ids() for this product
  * 	@return array
  * 
  */
-function wpdai_fetch_product_analytics_by_product_id( $product_id = 0, $cache = true, $event_counts = null ) {
+function wpdai_fetch_product_analytics_by_product_id( $product_id = 0, $cache = true, $event_counts = null, $sales_data = null ) {
 
 	// Safety check
 	if ( ! is_numeric($product_id) || $product_id < 1 ) {
@@ -1423,13 +1425,13 @@ function wpdai_fetch_product_analytics_by_product_id( $product_id = 0, $cache = 
 	// Transient Management
 	if ( $cache ) {
 
-		// Check transients first
+		// Check transients first. Either cache only counts if it was built in the current product cache generation.
 		$cached_result 	= get_transient( $transient_key );
-		if ( is_array( $cached_result ) ) return $cached_result;
+		if ( wpdai_is_product_cache_current( $cached_result ) ) return $cached_result;
 
 		// Otherwise check post meta
 		$post_meta = get_post_meta( $product_id, '_wpd_ai_product_analytics', true );
-		if ( is_array( $post_meta ) ) return $post_meta;
+		if ( wpdai_is_product_cache_current( $post_meta ) ) return $post_meta;
 		
 	}
 
@@ -1455,7 +1457,10 @@ function wpdai_fetch_product_analytics_by_product_id( $product_id = 0, $cache = 
 		);
 	}
 
-	$sales_data 					= wpdai_collect_product_sales_data_db_direct( $product_id );
+	// Sales data may have been collected for a batch of products already
+	if ( ! is_array( $sales_data ) ) {
+		$sales_data = wpdai_collect_product_sales_data_db_direct( $product_id );
+	}
 	$product_page_views 			= isset( $event_counts['page_view'] ) ? (int) $event_counts['page_view'] : 0;
 	$product_cat_page_clicks 		= isset( $event_counts['product_click'] ) ? (int) $event_counts['product_click'] : 0;
 	$product_add_to_carts 			= isset( $event_counts['add_to_cart'] ) ? (int) $event_counts['add_to_cart'] : 0;
@@ -1485,6 +1490,7 @@ function wpdai_fetch_product_analytics_by_product_id( $product_id = 0, $cache = 
         'average_price_pre_discount' 				=> $average_price_pre_discount,
         'average_price_post_discount' 				=> $average_price_post_discount,
 		'total_profit' 								=> $total_profit,
+		WPD_AI_PRODUCT_CACHE_GENERATION_KEY 		=> wpdai_get_product_cache_generation(),
 
 	);
 
@@ -1512,143 +1518,190 @@ function wpdai_fetch_product_analytics_by_product_id( $product_id = 0, $cache = 
  */
 function wpdai_collect_product_sales_data_db_direct( $product_id ) {
 
-    $product_data = array(
+	$product_id = absint( $product_id );
+	$sales_data = wpdai_collect_product_sales_data_for_product_ids( array( $product_id ) );
 
-        'total_qty_sold' => 0,
-        'total_revenue_pre_discount' => 0,
-        'total_revenue_post_discount' => 0,
-        'average_price_pre_discount' => 0,
-        'average_price_post_discount' => 0,
-		'total_revenue' => 0,
-		'total_profit' => 0,
-		'unit_cost_price' => 0
+	return $sales_data[ $product_id ];
 
-    );
+}
 
-    global $wpdb;
+/**
+ *
+ * Fetches product sales data for many products in one pass over the order line items.
+ *
+ * Order item meta has no index on meta_value, so finding one product's line items means reading
+ * every _product_id row. Doing that once per product made the analytics collector and the products
+ * list run one full scan per product, which takes seconds each on a store with 100k orders. This
+ * reads them once for the whole set and groups the totals by product.
+ *
+ * @param array $product_ids Product IDs.
+ * @return array Sales data keyed by product ID; every ID passed in is present.
+ *
+ */
+function wpdai_collect_product_sales_data_for_product_ids( $product_ids ) {
+
+	$empty = array(
+		'total_qty_sold'              => 0,
+		'total_revenue_pre_discount'  => 0,
+		'total_revenue_post_discount' => 0,
+		'average_price_pre_discount'  => 0,
+		'average_price_post_discount' => 0,
+		'total_revenue'               => 0,
+		'total_profit'                => 0,
+		'unit_cost_price'             => 0,
+	);
+
+	$product_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) $product_ids ) ) ) );
+	$results     = array_fill_keys( $product_ids, $empty );
+
+	if ( empty( $product_ids ) ) {
+		return $results;
+	}
+
+	global $wpdb;
 
 	// Table names are constructed from trusted $wpdb->prefix + known strings
 	// WordPress.org compliance: validate table name patterns rather than using esc_sql()
-	$item_meta_table = $wpdb->prefix . 'woocommerce_order_itemmeta';
-	$order_item_table = $wpdb->prefix . 'woocommerce_order_items';
-	$posts_table = $wpdb->posts; // Use wpdb property directly for standard tables
+	$item_meta_table   = $wpdb->prefix . 'woocommerce_order_itemmeta';
+	$order_item_table  = $wpdb->prefix . 'woocommerce_order_items';
+	$posts_table       = $wpdb->posts; // Use wpdb property directly for standard tables
 	$hpos_orders_table = $wpdb->prefix . 'wc_orders';
 
 	// Validate table name patterns (WordPress.org prefers validation over esc_sql)
-	// Ensure table names match expected pattern (only alphanumeric, underscore, prefix)
 	$table_name_pattern = '/^' . preg_quote( $wpdb->prefix, '/' ) . '[a-z0-9_]+$/i';
-	$valid_tables = array( $item_meta_table, $order_item_table, $hpos_orders_table );
-	foreach ( $valid_tables as $table ) {
+	foreach ( array( $item_meta_table, $order_item_table, $hpos_orders_table ) as $table ) {
 		if ( ! preg_match( $table_name_pattern, $table ) ) {
 			wpdai_write_log( sprintf( __( 'Invalid table name pattern: %s', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ), esc_html( $table ) ), 'db_error' );
-			return $product_data;
+			return $results;
 		}
 	}
 
 	if ( wpdai_is_hpos_enabled() ) {
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names are validated above.
-		$sql_query = $wpdb->prepare("
-			SELECT *
-			FROM `{$item_meta_table}` AS item_meta
-			WHERE item_meta.order_item_id IN (
-				SELECT order_items.order_item_id
-				FROM `{$order_item_table}` AS order_items
-				LEFT JOIN `{$item_meta_table}` AS item_meta ON order_items.order_item_id = item_meta.order_item_id
-				LEFT JOIN `{$hpos_orders_table}` AS post ON order_items.order_id = post.id
-				WHERE order_items.order_item_type = 'line_item'
-				AND item_meta.meta_key = '_product_id'
-				AND item_meta.meta_value = %d
-				AND post.status IN ('wc-completed', 'wc-processing')
-			)
-			AND item_meta.meta_key IN ('_qty', '_line_total', '_line_subtotal')
-			ORDER BY item_meta.order_item_id DESC",
-			absint( $product_id )
-		);
-
+		$orders_join = "INNER JOIN `{$hpos_orders_table}` AS orders ON orders.id = order_items.order_id AND orders.status IN ('wc-completed', 'wc-processing')";
 	} else {
+		$orders_join = "INNER JOIN {$posts_table} AS orders ON orders.ID = order_items.order_id AND orders.post_status IN ('wc-completed', 'wc-processing')";
+	}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names are validated above, $posts_table is wpdb property.
-		$sql_query = $wpdb->prepare("
-			SELECT *
-			FROM `{$item_meta_table}` AS item_meta
-			WHERE item_meta.order_item_id IN (
-				SELECT order_items.order_item_id
-				FROM `{$order_item_table}` AS order_items
-				LEFT JOIN `{$item_meta_table}` AS item_meta ON order_items.order_item_id = item_meta.order_item_id
-				LEFT JOIN {$posts_table} AS post ON order_items.order_id = post.ID
-				WHERE order_items.order_item_type = 'line_item'
-				AND item_meta.meta_key = '_product_id'
-				AND item_meta.meta_value = %d
-				AND post.post_status IN ('wc-completed', 'wc-processing')
-			)
-			AND item_meta.meta_key IN ('_qty', '_line_total', '_line_subtotal')
-			ORDER BY item_meta.order_item_id DESC",
-			absint( $product_id )
+	// Sums per product and meta key
+	$totals = array();
+
+	foreach ( array_chunk( $product_ids, 500 ) as $chunk ) {
+
+		$placeholders = implode( ', ', array_fill( 0, count( $chunk ), '%s' ) );
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Table names are validated above; placeholders are built for the chunk.
+		// STRAIGHT_JOIN: start from the _product_id rows. Left to itself MySQL may start from every line
+		// item and look up its meta, which took more than twice as long at 300k line items.
+		$sql_query = $wpdb->prepare(
+			"SELECT STRAIGHT_JOIN product_meta.meta_value AS product_id, item_meta.meta_key AS meta_key, SUM( item_meta.meta_value ) AS total
+			FROM `{$item_meta_table}` AS product_meta
+			INNER JOIN `{$order_item_table}` AS order_items ON order_items.order_item_id = product_meta.order_item_id AND order_items.order_item_type = 'line_item'
+			{$orders_join}
+			INNER JOIN `{$item_meta_table}` AS item_meta ON item_meta.order_item_id = product_meta.order_item_id AND item_meta.meta_key IN ('_qty', '_line_total', '_line_subtotal')
+			WHERE product_meta.meta_key = '_product_id'
+			AND product_meta.meta_value IN ( {$placeholders} )
+			GROUP BY product_meta.meta_value, item_meta.meta_key",
+			array_map( 'strval', $chunk )
 		);
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Prepared above.
+		$rows = $wpdb->get_results( $sql_query, ARRAY_A );
+
+		// DB Error
+		if ( $wpdb->last_error ) {
+			wpdai_write_log( $wpdb->last_error, 'db_error' );
+			continue;
+		}
+
+		foreach ( (array) $rows as $row ) {
+			$totals[ absint( $row['product_id'] ) ][ $row['meta_key'] ] = (float) $row['total'];
+		}
 
 	}
 
-	$results = $wpdb->get_results( $sql_query, ARRAY_A );
+	foreach ( $totals as $product_id => $product_totals ) {
 
-    // DB Error
-    if ( $wpdb->last_error ) {
+		if ( ! isset( $results[ $product_id ] ) ) {
+			continue;
+		}
 
-      wpdai_write_log( $wpdb->last_error, 'db_error' );
-      return $product_data;
+		$product_data = $empty;
 
-    }
+		$product_data['total_qty_sold']              = isset( $product_totals['_qty'] ) ? $product_totals['_qty'] : 0;
+		$product_data['total_revenue_pre_discount']  = isset( $product_totals['_line_subtotal'] ) ? $product_totals['_line_subtotal'] : 0;
+		$product_data['total_revenue_post_discount'] = isset( $product_totals['_line_total'] ) ? $product_totals['_line_total'] : 0;
 
-    // Process data
-    if ( is_array($results) && ! empty($results) ) {
-        foreach( $results as $line_item_array ) {
+		if ( $product_data['total_revenue_pre_discount'] && $product_data['total_qty_sold'] ) {
+			$product_data['average_price_pre_discount'] = wpdai_divide( $product_data['total_revenue_pre_discount'], $product_data['total_qty_sold'], 2 );
+		}
 
-            $line_item_key = $line_item_array['meta_key'];
-            $line_item_value = $line_item_array['meta_value'];
-
-            // Sum the qty
-            if ( $line_item_key == '_qty' ) {
-
-                $product_data['total_qty_sold'] += $line_item_value;
-
-            } 
-
-            // Sum the subtotal
-            if ( $line_item_key == '_line_subtotal' ) {
-
-                $product_data['total_revenue_pre_discount'] += $line_item_value;
-
-                if ( $product_data['total_revenue_pre_discount'] && $product_data['total_qty_sold'] ) {
-                    $product_data['average_price_pre_discount'] = wpdai_divide( $product_data['total_revenue_pre_discount'], $product_data['total_qty_sold'], 2);
-                }
-
-            } 
-
-            // Sum the final price
-            if ( $line_item_key == '_line_total' ) {
-
-                $product_data['total_revenue_post_discount'] += $line_item_value;
-
-                if ( $product_data['total_revenue_post_discount'] && $product_data['total_qty_sold'] ) {
-                    $product_data['average_price_post_discount'] = wpdai_divide( $product_data['total_revenue_post_discount'], $product_data['total_qty_sold'], 2);
-                }
-
-            }
-
-        }
+		if ( $product_data['total_revenue_post_discount'] && $product_data['total_qty_sold'] ) {
+			$product_data['average_price_post_discount'] = wpdai_divide( $product_data['total_revenue_post_discount'], $product_data['total_qty_sold'], 2 );
+		}
 
 		// And a few calculations
-		$total_revenue = (float) $product_data['total_revenue_post_discount'];
+		$total_revenue   = (float) $product_data['total_revenue_post_discount'];
 		$unit_cost_price = wpdai_get_cost_price_by_product_id( $product_id );
-		$total_cost = $unit_cost_price * $product_data['total_qty_sold'];
-		$total_profit = (float) $total_revenue - $total_cost;
-		$product_data['total_revenue'] = $total_revenue;
-		$product_data['total_profit'] = $total_profit;
+		$total_cost      = $unit_cost_price * $product_data['total_qty_sold'];
+
+		$product_data['total_revenue']   = $total_revenue;
+		$product_data['total_profit']    = (float) $total_revenue - $total_cost;
 		$product_data['unit_cost_price'] = $unit_cost_price;
 
-    }
+		$results[ $product_id ] = $product_data;
 
-    return $product_data;
+	}
+
+	return $results;
+
+}
+
+/**
+ *
+ * Make sure these products have current analytics, building any that are missing or out of date
+ * together: one pass over the order line items and one event count query for the whole set.
+ *
+ * The products list shows analytics columns for every row. Without this, each stale row built its
+ * own analytics while the page rendered, one full line item scan per row.
+ *
+ * @param array $product_ids Product IDs.
+ * @return int Number of products whose analytics were rebuilt.
+ *
+ */
+function wpdai_prime_product_analytics( $product_ids ) {
+
+	$product_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) $product_ids ) ) ) );
+
+	if ( empty( $product_ids ) ) {
+		return 0;
+	}
+
+	update_meta_cache( 'post', $product_ids );
+
+	$stale_ids = array();
+	foreach ( $product_ids as $product_id ) {
+		if ( wpdai_is_product_cache_current( get_transient( '_wpd_product_statistics_' . $product_id ) ) ) {
+			continue;
+		}
+		if ( wpdai_is_product_cache_current( get_post_meta( $product_id, '_wpd_ai_product_analytics', true ) ) ) {
+			continue;
+		}
+		$stale_ids[] = $product_id;
+	}
+
+	if ( empty( $stale_ids ) ) {
+		return 0;
+	}
+
+	$sales_data   = wpdai_collect_product_sales_data_for_product_ids( $stale_ids );
+	$event_counts = wpdai_is_analytics_enabled() ? wpdai_get_product_event_counts( $stale_ids ) : false;
+
+	foreach ( $stale_ids as $product_id ) {
+		$product_event_counts = ( is_array( $event_counts ) && isset( $event_counts[ $product_id ] ) ) ? $event_counts[ $product_id ] : null;
+		wpdai_fetch_product_analytics_by_product_id( $product_id, false, $product_event_counts, $sales_data[ $product_id ] );
+	}
+
+	return count( $stale_ids );
 
 }
 
@@ -1880,6 +1933,11 @@ function wpdai_query_product_ids_for_analytics_collector( $limit = 25 ) {
 		'post_type' 		=> array( 'product', 'product_variation' ),
 		'post_status'    	=> 'publish',
 		'fields' 			=> 'ids',
+		// No row count and a primary key sort: the default post_date sort and found rows took
+		// 18 s at 100k products, against 0.04 s for this.
+		'no_found_rows' 	=> true,
+		'orderby' 			=> 'ID',
+		'order' 			=> 'ASC',
 		'meta_query' 		=> array(
 			array(
 				'key' => '_wpd_ai_last_updated',
@@ -1909,6 +1967,7 @@ function wpdai_query_product_ids_for_analytics_collector( $limit = 25 ) {
 		'orderby' 			=> 'meta_value_num',
 		'order' 			=> 'asc',
 		'posts_per_page' 	=> $limit,
+		'no_found_rows' 	=> true,
 
 	);
 

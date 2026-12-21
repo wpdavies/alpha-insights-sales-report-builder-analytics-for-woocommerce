@@ -7,7 +7,7 @@
  * Author:              WP Davies
  * Author URI:          https://wpdavies.dev/
  *
- * Version:             	2.4.0
+ * Version:             	2.5.0
  * Requires at least:   	5.0
  * Tested up to:        	7.2
  * Requires PHP: 			7.4
@@ -39,7 +39,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Pro-owned version (not shared with Free). Used when Free has already claimed WPD_AI_VER this request.
 if ( ! defined( 'WPD_AI_PRO_PACKAGE_VERSION' ) ) {
-	define( 'WPD_AI_PRO_PACKAGE_VERSION', '5.18.1' );
+	define( 'WPD_AI_PRO_PACKAGE_VERSION', '5.18.4' );
 }
 
 class WPD_Alpha_Insights_Free_Plugin {
@@ -185,8 +185,14 @@ class WPD_Alpha_Insights_Free_Plugin {
 
 		// Alpha Insights Meta
 		if ( ! defined('WPD_AI_VER') ) define( 'WPD_AI_VER', WPD_AI_PRO_PACKAGE_VERSION );
-		if ( ! defined('WPD_AI_CACHE_VERSION') ) define( 'WPD_AI_CACHE_VERSION', '5.10.4' ); // Follows along pro versioning
-		if ( ! defined('WPD_AI_CACHE_UPDATE_REQUIRED_VER') ) define( 'WPD_AI_CACHE_UPDATE_REQUIRED_VER', '5.8.0' ); // version this up as cache deletes are required
+		if ( ! defined('WPD_AI_CACHE_VERSION') ) define( 'WPD_AI_CACHE_VERSION', '5.18.2' ); // Follows along pro versioning
+		// Version this up when a release changes how orders are calculated: the order calculation cache is
+		// emptied (one query) and rebuilt in the background.
+		if ( ! defined('WPD_AI_CACHE_UPDATE_REQUIRED_VER') ) define( 'WPD_AI_CACHE_UPDATE_REQUIRED_VER', '5.18.2' );
+		// Version this up only when a release changes the product data store (wpdai_product_data_collection)
+		// or product analytics. A product reset makes reports and the products list rebuild product data as
+		// they read it, which is real work on a large catalog, so don't bump it for order calculation fixes.
+		if ( ! defined('WPD_AI_PRODUCT_CACHE_UPDATE_REQUIRED_VER') ) define( 'WPD_AI_PRODUCT_CACHE_UPDATE_REQUIRED_VER', '5.8.0' );
 		if ( ! defined('WPD_AI_DB_VERSION') ) define( 'WPD_AI_DB_VERSION', '5.15.0' );
 		if ( ! defined('WPD_AI_PRODUCT_ID') ) define( 'WPD_AI_PRODUCT_ID', 8330 );
 		
@@ -496,6 +502,7 @@ class WPD_Alpha_Insights_Free_Plugin {
 			: WPD_AI_PRO_PACKAGE_VERSION;
 		$cache_version = defined( 'WPD_AI_CACHE_VERSION' ) ? WPD_AI_CACHE_VERSION : '5.8.0';
 		update_option( 'wpd_ai_cache_version', $cache_version );
+		update_option( 'wpd_ai_product_cache_version', $cache_version );
 		update_option( 'wpd_ai_plugin_update_version', $plugin_version );
 		
 		// Schedule database creation for next admin load
@@ -1157,59 +1164,83 @@ class WPD_Alpha_Insights_Free_Plugin {
 			return;
 		}
 
-		// Check if cache reset is required
-		$cache_reset_required = $this->check_if_plugin_needs_cache_cleared();
-		
-		if ( $cache_reset_required ) {
+		$required = $this->get_required_cache_resets();
 
-			$cache_version = (string) get_option( 'wpd_ai_cache_version', '' );
-			
+		if ( $required['orders'] || $required['products'] ) {
+
 			$this->log( 'This version of Alpha Insights requires a cache update, attempting to clear cache.' );
-			$this->log( 'Cache version ' . $cache_version . ' is currently installed, latest cache refresh version is ' . WPD_AI_CACHE_UPDATE_REQUIRED_VER . '. Performing update.' );
+			$this->log( 'Order cache version ' . $required['order_version'] . ' (requires ' . WPD_AI_CACHE_UPDATE_REQUIRED_VER . '), product cache version ' . $required['product_version'] . ' (requires ' . $this->get_product_cache_required_version() . '). Performing update.' );
 
-			$this->clear_cache();
+			$this->clear_cache( $required['orders'], $required['products'] );
 
-			$this->log( 'Alpha Insights cache clear has been scheduled.' );
+			$this->log( 'Alpha Insights cache clear has completed.' );
 
 		}
 
 	}
 
 	/**
-	 * Defines which plugin versions need the cache cleared
+	 * The product cache version this release requires.
 	 *
-	 * @return bool
+	 * @return string
 	 */
-	private function check_if_plugin_needs_cache_cleared() {
+	private function get_product_cache_required_version() {
+		return defined( 'WPD_AI_PRODUCT_CACHE_UPDATE_REQUIRED_VER' ) ? WPD_AI_PRODUCT_CACHE_UPDATE_REQUIRED_VER : WPD_AI_CACHE_UPDATE_REQUIRED_VER;
+	}
 
-		if ( ! defined( 'WPD_AI_CACHE_UPDATE_REQUIRED_VER' ) ) {
-			return false;
-		}
+	/**
+	 * Which caches this release needs reset, from the cache versions stored on the site.
+	 *
+	 * Order and product caches are versioned separately so a fix to order calculations doesn't also
+	 * reset every product. Sites from before the split have no product cache version stored; theirs is
+	 * the last full cache version they ran.
+	 *
+	 * @return array orders (bool), products (bool), order_version, product_version
+	 */
+	private function get_required_cache_resets() {
 
-		// Get latest cache version
-		$cache_version = (string) get_option( 'wpd_ai_cache_version', '' );
+		$order_version   = (string) get_option( 'wpd_ai_cache_version', '' );
+		$product_version = (string) get_option( 'wpd_ai_product_cache_version', $order_version );
 
-		if ( empty( $cache_version ) ) {
-			return true;
-		}
-
-		return version_compare( $cache_version, WPD_AI_CACHE_UPDATE_REQUIRED_VER, '<' );
+		return array(
+			'orders'          => '' === $order_version || version_compare( $order_version, WPD_AI_CACHE_UPDATE_REQUIRED_VER, '<' ),
+			'products'        => '' === $product_version || version_compare( $product_version, $this->get_product_cache_required_version(), '<' ),
+			'order_version'   => $order_version,
+			'product_version' => $product_version,
+		);
 
 	}
 
 	/**
 	 * Clear cache on plugin upgrade
+	 *
+	 * Runs inside an admin page load, so it must take the same time on any store size:
+	 * - The versions are stored first. If anything below fails, the next page load does not start over.
+	 * - The order cache table is truncated (one query) and the background collector rebuilds it.
+	 * - The product cache, only when its own version requires it, moves to a new generation (one option
+	 *   update) and each product rebuilds when it is next read.
+	 *
+	 * Before 5.18.3 this deleted the product cache one product at a time and stored the version last,
+	 * so on large catalogs every admin page load restarted the loop until the request timed out. 5.18.2
+	 * only needed the order cache rebuilt, but there was a single version for both.
+	 *
+	 * @param bool $orders   Reset the order calculation cache.
+	 * @param bool $products Reset the product cache.
 	 */
-	private function clear_cache() {
+	private function clear_cache( $orders = true, $products = true ) {
 
-		// Check if function exists before calling
-		if ( function_exists( 'wpdai_delete_all_data_caches' ) ) {
-			wpdai_delete_all_data_caches();
-		}
-
-		// Set latest version since this has been cleared
+		// Claim the upgrade before doing any work
 		$this->log( 'Storing your cache version in the DB.' );
 		update_option( 'wpd_ai_cache_version', WPD_AI_CACHE_VERSION );
+		update_option( 'wpd_ai_product_cache_version', WPD_AI_CACHE_VERSION );
+
+		if ( $orders && function_exists( 'wpdai_delete_all_order_data_cache' ) ) {
+			wpdai_delete_all_order_data_cache();
+		}
+
+		if ( $products && function_exists( 'wpdai_delete_all_product_cache' ) ) {
+			wpdai_delete_all_product_cache();
+		}
 
 	}
 
