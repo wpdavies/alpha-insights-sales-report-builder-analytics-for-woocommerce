@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T05:45:06+00:00\n"
+"POT-Creation-Date: 2026-12-29T05:56:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: Alpha Insights make-pot (scripts/make-pot.mjs)\n"
 "X-Domain: alpha-insights-pro\n"
@@ -185,6 +185,7 @@ msgstr ""
 #: assets/js/react-dashboard/src/components/ProUpsellModal.jsx:87
 #: assets/js/react-dashboard/src/components/StoreHealth.jsx:205
 #: assets/js/react-expense-management/src/components/ProUpsellModal.jsx:81
+#: assets/js/react-dashboard/src/editor/MetricPicker.tsx:24
 #: includes/classes/WPDAI_Getting_Started.php:90
 #: includes/experiments/WPDAI_Experiments_Admin.php:80
 #: includes/experiments/WPDAI_Experiments_Admin.php:1271
@@ -202,6 +203,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: assets/js/react-dashboard/src/App.jsx:900
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:230
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:64
 msgid "Report settings"
 msgstr ""
 
@@ -211,6 +214,7 @@ msgid "Settings for %s"
 msgstr ""
 
 #: assets/js/react-dashboard/src/App.jsx:903
+#: assets/js/react-dashboard/src/editor/WidgetMenu.tsx:67
 msgid "Duplicate"
 msgstr ""
 
@@ -371,6 +375,7 @@ msgstr ""
 
 #: assets/js/react-dashboard/src/App.jsx:1161
 #: assets/js/react-dashboard/src/App.jsx:1194
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:325
 msgid "Delete report"
 msgstr ""
 
@@ -397,6 +402,9 @@ msgstr ""
 #: assets/js/react-expense-management/src/components/ManageTaxonomies.jsx:393
 #: assets/js/react-expense-management/src/components/TaxonomyManager.jsx:167
 #: assets/js/react-expense-management/src/components/TaxonomyManager.jsx:224
+#: assets/js/react-dashboard/src/editor/FormulaBuilder.tsx:94
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:68
+#: assets/js/react-dashboard/src/report/TemplateBanner.tsx:99
 #: includes/experiments/WPDAI_Experiments_Admin.php:1130
 msgid "Cancel"
 msgstr ""
@@ -617,11 +625,13 @@ msgstr ""
 
 #: assets/js/react-dashboard/src/components/LiveShareModal.jsx:11
 #: assets/js/react-dashboard/src/components/SmartDateSelector.jsx:206
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:13
 msgid "Today"
 msgstr ""
 
 #: assets/js/react-dashboard/src/components/LiveShareModal.jsx:12
 #: assets/js/react-dashboard/src/components/SmartDateSelector.jsx:214
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:14
 msgid "Yesterday"
 msgstr ""
 
@@ -637,11 +647,13 @@ msgstr ""
 
 #: assets/js/react-dashboard/src/components/LiveShareModal.jsx:15
 #: assets/js/react-dashboard/src/components/SmartDateSelector.jsx:255
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:19
 msgid "Last month"
 msgstr ""
 
 #: assets/js/react-dashboard/src/components/LiveShareModal.jsx:16
 #: assets/js/react-dashboard/src/components/SmartDateSelector.jsx:265
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:18
 msgid "Month to date"
 msgstr ""
 
@@ -652,11 +664,13 @@ msgstr ""
 
 #: assets/js/react-dashboard/src/components/LiveShareModal.jsx:18
 #: assets/js/react-dashboard/src/components/SmartDateSelector.jsx:284
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:22
 msgid "Last year"
 msgstr ""
 
 #: assets/js/react-dashboard/src/components/LiveShareModal.jsx:19
 #: assets/js/react-dashboard/src/components/SmartDateSelector.jsx:294
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:15
 msgid "Last 7 days"
 msgstr ""
 
@@ -666,6 +680,7 @@ msgstr ""
 
 #: assets/js/react-dashboard/src/components/LiveShareModal.jsx:21
 #: assets/js/react-dashboard/src/components/SmartDateSelector.jsx:304
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:16
 msgid "Last 30 days"
 msgstr ""
 
@@ -675,6 +690,7 @@ msgstr ""
 
 #: assets/js/react-dashboard/src/components/LiveShareModal.jsx:23
 #: assets/js/react-dashboard/src/components/SmartDateSelector.jsx:314
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:17
 msgid "Last 90 days"
 msgstr ""
 
@@ -688,11 +704,13 @@ msgstr ""
 
 #: assets/js/react-dashboard/src/components/LiveShareModal.jsx:26
 #: assets/js/react-dashboard/src/components/SmartDateSelector.jsx:335
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:21
 msgid "Year to date"
 msgstr ""
 
 #: assets/js/react-dashboard/src/components/LiveShareModal.jsx:27
 #: assets/js/react-dashboard/src/components/SmartDateSelector.jsx:344
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:23
 msgid "All time"
 msgstr ""
 
@@ -705,6 +723,7 @@ msgstr ""
 #: assets/js/react-dashboard/src/components/LiveShareModal.jsx:57
 #: assets/js/react-dashboard/src/components/LiveShareModal.jsx:91
 #: assets/js/react-dashboard/src/components/SmartDateSelector.jsx:759
+#: assets/js/react-dashboard/src/widgets/number/index.tsx:38
 msgid "vs previous period"
 msgstr ""
 
@@ -765,6 +784,7 @@ msgstr ""
 #: assets/js/react-dashboard/src/components/ReportSettingsModal.jsx:1027
 #: assets/js/react-dashboard/src/components/ReportSettingsModal.jsx:1066
 #: assets/js/react-expense-management/src/components/ManageAllExpenses.jsx:859
+#: assets/js/react-dashboard/src/ui/Modal.tsx:83
 #: includes/classes/WPDAI_Whats_New.php:98
 #: includes/functions/wpd-debug-session-functions.php:589
 #: includes/functions/wpd-pro-upsell-functions.php:79
@@ -816,6 +836,7 @@ msgid "Required"
 msgstr ""
 
 #: assets/js/react-dashboard/src/components/LiveShareModal.jsx:350
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:243
 #: includes/functions/wpd-debug-session-functions.php:723
 msgid "None"
 msgstr ""
@@ -921,6 +942,8 @@ msgid "One long page, just like the report on screen. Not for printing."
 msgstr ""
 
 #: assets/js/react-dashboard/src/components/PdfExportModal.jsx:82
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:310
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:311
 msgid "Export to PDF"
 msgstr ""
 
@@ -1052,6 +1075,7 @@ msgid "Report Configuration"
 msgstr ""
 
 #: assets/js/react-dashboard/src/components/ReportSettingsModal.jsx:490
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:56
 msgid "Data"
 msgstr ""
 
@@ -1072,6 +1096,7 @@ msgid "Enter report name"
 msgstr ""
 
 #: assets/js/react-dashboard/src/components/ReportSettingsModal.jsx:553
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:99
 msgid "Menu group"
 msgstr ""
 
@@ -1139,6 +1164,7 @@ msgid "Copy JSON configuration"
 msgstr ""
 
 #: assets/js/react-dashboard/src/components/ReportSettingsModal.jsx:744
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:50
 #: includes/integrations/register/WPDAI_Integration_Register_MCP.php:451
 #: includes/integrations/register/WPDAI_Integration_Register_MCP.php:784
 msgid "Copy"
@@ -1276,6 +1302,7 @@ msgid "Select Color"
 msgstr ""
 
 #: assets/js/react-dashboard/src/components/SmartDateSelector.jsx:324
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:20
 msgid "Last 12 months"
 msgstr ""
 
@@ -1288,6 +1315,7 @@ msgid "No changes"
 msgstr ""
 
 #: assets/js/react-dashboard/src/components/SmartDateSelector.jsx:815
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:85
 msgid "Apply"
 msgstr ""
 
@@ -1428,6 +1456,8 @@ msgid "From visit to order"
 msgstr ""
 
 #: assets/js/react-dashboard/src/components/StoreHealth.jsx:262
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:45
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:36
 #: includes/classes/WPDAI_Store_Health.php:1260
 #: includes/functions/wpd-report-functions.php:745
 msgid "Website"
@@ -1470,6 +1500,7 @@ msgid "Profit"
 msgstr ""
 
 #: assets/js/react-dashboard/src/components/StoreHealth.jsx:312
+#: assets/js/react-dashboard/src/widgets/pnl/index.tsx:94
 msgid "Change"
 msgstr ""
 
@@ -1532,6 +1563,8 @@ msgid "Recalculate now"
 msgstr ""
 
 #: assets/js/react-dashboard/src/components/StoreHealth.jsx:523
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:262
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:323
 msgid "Refresh"
 msgstr ""
 
@@ -1544,6 +1577,8 @@ msgid "Email reports"
 msgstr ""
 
 #: assets/js/react-dashboard/src/components/StoreHealth.jsx:541
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:254
+#: assets/js/react-dashboard/src/widgets/WidgetFrame.tsx:107
 msgid "Try again"
 msgstr ""
 
@@ -1682,6 +1717,8 @@ msgid "Treat sales as if refunds did not occur: refund metrics stay empty and or
 msgstr ""
 
 #: assets/js/react-dashboard/src/utils/filterDataMapping.js:68
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:42
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:33
 #: includes/catalogue/catalogue-strings.php:851
 #: includes/classes/WPDAI_Data_Manager.php:2639
 #: includes/classes/WPDAI_Store_Health.php:1220
@@ -1871,6 +1908,7 @@ msgstr ""
 #: assets/js/react-expense-management/src/components/ExpensesList.jsx:141
 #: assets/js/react-expense-management/src/components/ExpensesList.jsx:188
 #: assets/js/react-expense-management/src/components/ManageAllExpenses.jsx:472
+#: assets/js/react-dashboard/src/editor/sections.ts:145
 #: includes/catalogue/catalogue-strings.php:1428
 #: includes/custom-post-types/expense-custom-post-type.php:234
 msgid "Unpaid"
@@ -2110,6 +2148,7 @@ msgid "Net Revenue"
 msgstr ""
 
 #: assets/js/react-expense-management/src/App.jsx:264
+#: assets/js/react-dashboard/src/editor/sections.ts:145
 #: includes/admin/wpd-settings-emails.php:100
 #: includes/catalogue/catalogue-strings.php:593
 msgid "Net Profit"
@@ -2321,6 +2360,8 @@ msgstr ""
 #: assets/js/react-expense-management/src/components/ImportExpenses.jsx:596
 #: assets/js/react-expense-management/src/components/ImportExpenses.jsx:671
 #: assets/js/react-expense-management/src/utils/expenseTableColumns.js:18
+#: assets/js/react-dashboard/src/editor/resultTable.ts:56
+#: assets/js/react-dashboard/src/widgets/table/index.tsx:67
 #: includes/custom-post-types/expense-custom-post-type.php:278
 #: includes/integrations/register/pro/WPDAI_Integration_Register_ShipStation.php:306
 msgid "Date"
@@ -2402,6 +2443,7 @@ msgid "View attachment"
 msgstr ""
 
 #: assets/js/react-expense-management/src/components/ExpenseFormFields.jsx:241
+#: assets/js/react-dashboard/src/editor/WidgetMenu.tsx:69
 #: includes/experiments/WPDAI_Experiments_Admin.php:73
 #: includes/experiments/WPDAI_Experiments_Admin.php:1276
 #: includes/functions/pro/wpd-report-email-functions.php:171
@@ -2424,6 +2466,8 @@ msgstr ""
 #: assets/js/react-expense-management/src/components/ExpenseFormFields.jsx:296
 #: assets/js/react-expense-management/src/components/ExpenseFormFields.jsx:321
 #: assets/js/react-expense-management/src/components/ExpenseFormFields.jsx:433
+#: assets/js/react-dashboard/src/editor/resultTable.ts:24
+#: assets/js/react-dashboard/src/widgets/table/NestedCell.tsx:17
 #: includes/custom-post-types/expense-custom-post-type.php:246
 #: includes/custom-post-types/expense-custom-post-type.php:364
 #: includes/functions/wpd-debug-session-functions.php:1051
@@ -2435,6 +2479,8 @@ msgstr ""
 #: assets/js/react-expense-management/src/components/ExpenseFormFields.jsx:296
 #: assets/js/react-expense-management/src/components/ExpenseFormFields.jsx:321
 #: assets/js/react-expense-management/src/components/ExpenseFormFields.jsx:433
+#: assets/js/react-dashboard/src/editor/resultTable.ts:24
+#: assets/js/react-dashboard/src/widgets/table/NestedCell.tsx:17
 #: includes/custom-post-types/expense-custom-post-type.php:245
 #: includes/custom-post-types/expense-custom-post-type.php:365
 #: includes/functions/wpd-debug-session-functions.php:1051
@@ -2468,6 +2514,7 @@ msgstr ""
 #: assets/js/react-expense-management/src/components/ExpenseFormFields.jsx:355
 #: assets/js/react-expense-management/src/components/RecurringExpenses.jsx:70
 #: assets/js/react-expense-management/src/utils/recurringLabels.js:16
+#: assets/js/react-dashboard/src/widgets/grouping.ts:16
 #: includes/admin/pro/wpd-settings-facebook_integration.php:110
 #: includes/admin/pro/wpd-settings-google_ads_integration.php:132
 #: includes/admin/wpd-settings-emails.php:82
@@ -2482,6 +2529,7 @@ msgstr ""
 #: assets/js/react-expense-management/src/components/RecurringExpenses.jsx:71
 #: assets/js/react-expense-management/src/components/StockPlanner.jsx:239
 #: assets/js/react-expense-management/src/utils/recurringLabels.js:17
+#: assets/js/react-dashboard/src/widgets/grouping.ts:17
 #: includes/admin/wpd-settings-emails.php:83
 #: includes/admin/wpd-settings-emails.php:132
 #: includes/custom-post-types/expense-custom-post-type.php:314
@@ -2500,6 +2548,7 @@ msgstr ""
 #: assets/js/react-expense-management/src/components/RecurringExpenses.jsx:73
 #: assets/js/react-expense-management/src/utils/recurringLabels.js:12
 #: assets/js/react-expense-management/src/utils/recurringLabels.js:19
+#: assets/js/react-dashboard/src/widgets/grouping.ts:18
 #: includes/admin/wpd-settings-emails.php:84
 #: includes/admin/wpd-settings-emails.php:133
 #: includes/custom-post-types/expense-custom-post-type.php:316
@@ -2510,6 +2559,7 @@ msgstr ""
 #: assets/js/react-expense-management/src/components/ExpenseFormFields.jsx:359
 #: assets/js/react-expense-management/src/components/RecurringExpenses.jsx:74
 #: assets/js/react-expense-management/src/utils/recurringLabels.js:20
+#: assets/js/react-dashboard/src/widgets/grouping.ts:19
 msgid "Quarterly"
 msgstr ""
 
@@ -2517,6 +2567,7 @@ msgstr ""
 #: assets/js/react-expense-management/src/components/RecurringExpenses.jsx:75
 #: assets/js/react-expense-management/src/components/RecurringExpenses.jsx:76
 #: assets/js/react-expense-management/src/utils/recurringLabels.js:21
+#: assets/js/react-dashboard/src/widgets/grouping.ts:20
 msgid "Yearly"
 msgstr ""
 
@@ -2620,6 +2671,7 @@ msgstr ""
 #: assets/js/react-expense-management/src/components/ManageTaxonomies.jsx:454
 #: assets/js/react-expense-management/src/components/ManageTaxonomies.jsx:456
 #: assets/js/react-expense-management/src/components/RecurringExpenses.jsx:216
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:332
 #: includes/experiments/WPDAI_Experiments_Admin.php:832
 #: includes/experiments/WPDAI_Experiments_Admin.php:1125
 msgid "Edit"
@@ -2718,6 +2770,7 @@ msgstr ""
 #: assets/js/react-expense-management/src/components/ImportExpenses.jsx:553
 #: assets/js/react-expense-management/src/components/ImportExpenses.jsx:669
 #: assets/js/react-expense-management/src/utils/expenseTableColumns.js:13
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:432
 msgid "Title"
 msgstr ""
 
@@ -2982,6 +3035,7 @@ msgstr ""
 #: assets/js/react-expense-management/src/components/ManageAllExpenses.jsx:542
 #: assets/js/react-expense-management/src/components/Purchasing.jsx:445
 #: assets/js/react-expense-management/src/components/StockPlanner.jsx:155
+#: assets/js/react-dashboard/src/widgets/table/index.tsx:138
 msgid "Search"
 msgstr ""
 
@@ -3155,6 +3209,7 @@ msgstr ""
 
 #: assets/js/react-expense-management/src/components/ManageAllExpenses.jsx:892
 #: assets/js/react-expense-management/src/components/StockPlanner.jsx:360
+#: assets/js/react-dashboard/src/widgets/table/index.tsx:192
 #: includes/functions/wpd-debug-session-functions.php:841
 msgid "Previous"
 msgstr ""
@@ -3166,6 +3221,8 @@ msgstr ""
 
 #: assets/js/react-expense-management/src/components/ManageAllExpenses.jsx:906
 #: assets/js/react-expense-management/src/components/StockPlanner.jsx:368
+#: assets/js/react-dashboard/src/editor/FormulaBuilder.tsx:105
+#: assets/js/react-dashboard/src/widgets/table/index.tsx:193
 #: includes/functions/wpd-debug-session-functions.php:887
 msgid "Next"
 msgstr ""
@@ -3258,6 +3315,8 @@ msgstr ""
 #: assets/js/react-expense-management/src/components/ManageTaxonomies.jsx:271
 #: assets/js/react-expense-management/src/components/ManageTaxonomies.jsx:354
 #: assets/js/react-expense-management/src/components/ManageTaxonomies.jsx:373
+#: assets/js/react-dashboard/src/editor/FormulaBuilder.tsx:76
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:92
 #: includes/classes/WPDAI_Cost_Of_Goods_Manager.php:1000
 #: includes/experiments/WPDAI_Experiments_Admin.php:1106
 #: includes/experiments/WPDAI_Experiments_Admin.php:1448
@@ -3306,6 +3365,7 @@ msgid "Parent"
 msgstr ""
 
 #: assets/js/react-expense-management/src/components/ManageTaxonomies.jsx:356
+#: assets/js/react-dashboard/src/editor/sections.ts:141
 #: includes/catalogue/catalogue-strings.php:412
 #: includes/classes/pro/WPDAI_Pro_Loader.php:155
 #: includes/classes/pro/WPDAI_Pro_Loader.php:429
@@ -3417,6 +3477,7 @@ msgid "Log purchase"
 msgstr ""
 
 #: assets/js/react-expense-management/src/components/Purchasing.jsx:367
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:50
 #: includes/integrations/register/WPDAI_Integration_Register_MCP.php:783
 msgid "Copied"
 msgstr ""
@@ -3749,6 +3810,7 @@ msgid "Suggested qty"
 msgstr ""
 
 #: assets/js/react-expense-management/src/components/StockPlanner.jsx:246
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:279
 msgid "List"
 msgstr ""
 
@@ -3798,6 +3860,7 @@ msgid "Reset defaults"
 msgstr ""
 
 #: assets/js/react-expense-management/src/components/TableColumnConfigurator.jsx:158
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:113
 msgid "Columns"
 msgstr ""
 
@@ -3923,6 +3986,1792 @@ msgstr ""
 
 #: assets/js/react-expense-management/src/utils/proConfig.js:45
 msgid "This is a pro feature"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:41
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:32
+#: includes/classes/WPDAI_Store_Health.php:1210
+#: includes/functions/wpd-report-functions.php:741
+msgid "Sales & Profit"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:43
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:34
+#: includes/catalogue/catalogue-strings.php:327
+#: includes/classes/WPDAI_Store_Health.php:1230
+#: includes/functions/wpd-report-functions.php:743
+msgid "Customers"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:44
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:35
+#: includes/classes/WPDAI_Store_Health.php:1242
+#: includes/functions/wpd-report-functions.php:744
+#: includes/integrations/WPDAI_Integrations_Manager.php:140
+#: includes/integrations/WPDAI_Integrations_Manager.php:152
+msgid "Marketing"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:109
+msgid "New section"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:109
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:198
+#: assets/js/react-dashboard/src/widgets/note/index.tsx:50
+msgid "Note"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:109
+msgid "Summary"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:111
+msgid "Write a note for whoever reads this report."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:118
+msgid "Popular"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:120
+msgid "Sections"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:121
+msgid "Text & AI"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:125
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:248
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:267
+msgid "Add to this report"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:125
+msgid "Write a formula"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:131
+#: includes/classes/WPDAI_Getting_Started.php:304
+msgid "Back"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:135
+msgid "Steps"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:136
+msgid "Choose"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:138
+msgid "Shape"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:141
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:56
+msgid "Display"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:150
+msgid "What do you want to see? Try profit, refunds, ROAS…"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:150
+msgid "Search metrics and breakdowns"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:152
+msgid "Pick a metric first. Next you choose a single number, or a line or bar chart over time."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:156
+msgid "What to add"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:188
+msgid "%d widgets"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:197
+#: assets/js/react-dashboard/src/widgets/heading/index.tsx:26
+msgid "Heading"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:197
+msgid "Start a section of the report"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:198
+msgid "Text and links to other reports"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:201
+#: assets/js/react-dashboard/src/widgets/ai_summary/index.tsx:105
+msgid "AI summary"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:202
+msgid "A short written summary of this report's figures, using your own AI key"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:204
+msgid "AI summaries"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:208
+msgid "Formula metric"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:209
+msgid "Combine metrics: profit per order, ad spend per session…"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:211
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:173
+msgid "Formula metrics"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:263
+msgid "Nothing matches"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:263
+msgid "Try another word, or look through the groups."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:267
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:298
+msgid "Metrics"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:273
+msgid "Breakdowns and lists"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:277
+msgid "Breakdown"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:292
+msgid "Nothing here yet"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:292
+msgid "Turn on the modules for this group in Settings."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:304
+msgid "Breakdowns"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:310
+msgid "Lists"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:342
+msgid "Show it as"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:347
+msgid "One number"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:348
+msgid "The total for the period, with its change"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:354
+msgid "Over time"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:355
+msgid "A line or bar chart by day, week or month"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:363
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:128
+msgid "Split by"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:366
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:110
+msgid "Nothing"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:376
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:141
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:205
+msgid "Compare with the period before"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:376
+msgid "Uses the report’s comparison dates."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:379
+msgid "Add a second line"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:379
+msgid "Add a second figure under it"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:380
+msgid "Second metric"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:383
+msgid "Remove the second metric"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:390
+msgid "Choose a display"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:447
+msgid "Want a single number instead?"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:447
+msgid "Want a line or bar chart?"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:449
+msgid "Show the total"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:449
+msgid "Show it over time"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:458
+msgid "No display can draw this"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:458
+msgid "Go back and change the shape: a total, over time or split by."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:475
+msgid "Best fit"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:477
+msgid "Add as %s"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/AddPanel.tsx:477
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:227
+msgid "Add"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/EditableGrid.tsx:53
+msgid "%1$s: column %2$d, row %3$d, %4$d wide, %5$d tall"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/EditableGrid.tsx:53
+#: assets/js/react-dashboard/src/editor/EditableGrid.tsx:128
+#: assets/js/react-dashboard/src/editor/EditableGrid.tsx:173
+#: assets/js/react-dashboard/src/editor/WidgetMenu.tsx:44
+msgid "Widget"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/EditableGrid.tsx:128
+msgid "%s removed"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/EditableGrid.tsx:182
+msgid "Drag to move"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/EditableGrid.tsx:187
+msgid "Move up"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/EditableGrid.tsx:190
+msgid "Move down"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/EditableGrid.tsx:197
+msgid "Drag to resize"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/FormulaBuilder.tsx:26
+msgid "Write the formula, such as a / b."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/FormulaBuilder.tsx:31
+#: assets/js/react-dashboard/src/editor/FormulaBuilder.tsx:36
+msgid "Use numbers, the letters of your metrics, + - * / and brackets."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/FormulaBuilder.tsx:34
+msgid "Choose a metric for"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/FormulaBuilder.tsx:35
+msgid "Use at least one of your metrics."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/FormulaBuilder.tsx:62
+msgid "Add another metric"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/FormulaBuilder.tsx:67
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:160
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:175
+#: assets/js/react-dashboard/src/widgets/metrics.ts:28
+#: includes/mcp/pro/WPDAI_Report_AI.php:681
+msgid "Formula"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/FormulaBuilder.tsx:71
+msgid "Calculated on the totals for each date range or date, so ratios come out right."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/FormulaBuilder.tsx:78
+msgid "Profit per order"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/FormulaBuilder.tsx:81
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:364
+msgid "Show as"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/FormulaBuilder.tsx:85
+msgid "Number"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/FormulaBuilder.tsx:86
+msgid "Money"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/FormulaBuilder.tsx:87
+msgid "Percentage"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/FormulaBuilder.tsx:88
+msgid "Whole number"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/MetricPicker.tsx:83
+msgid "Search metrics: profit, sessions, refunds…"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/MetricPicker.tsx:99
+msgid "No metric matches. Try another word."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/MetricPicker.tsx:103
+msgid "Keep"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:155
+msgid "Report published. It is in the menu now."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:155
+msgid "Report published."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:176
+msgid "Saving draft…"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:178
+msgid "Unsaved changes"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:180
+msgid "Draft not saved"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:182
+msgid "Draft saved. Only you see it until you publish."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:183
+msgid "No changes yet"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:215
+#: assets/js/react-dashboard/src/report/ReportView.tsx:294
+msgid "Edit report"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:217
+msgid "New report"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:217
+msgid "Editing"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:221
+msgid "Started by an AI assistant: %s"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:221
+msgid "changes to review"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:224
+msgid "Undo"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:224
+msgid "Undo (Ctrl+Z)"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:225
+msgid "Redo"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:225
+msgid "Redo (Ctrl+Shift+Z)"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:233
+msgid "Discard"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:233
+msgid "Done"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:236
+msgid "Publish"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:245
+msgid "Start with a metric or a ready-made section"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:246
+msgid "Search for what you want to see, or pick from the five groups."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:317
+msgid "Delete this new report?"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:317
+msgid "Discard your changes?"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:322
+msgid "Keep editing"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:325
+msgid "Discard changes"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:330
+msgid "It has never been published, so it goes completely."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportEditor.tsx:330
+msgid "The report goes back to how it was last published. This cannot be undone."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:96
+#: assets/js/react-dashboard/src/widgets/pnl/index.tsx:90
+#: includes/catalogue/catalogue-strings.php:362
+#: includes/classes/WPDAI_Data_Manager.php:2690
+#: includes/classes/WPDAI_Migration.php:958
+msgid "Description"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:97
+msgid "What question this report answers"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:100
+msgid "Show in the menu"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:102
+msgid "Opens on"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:104
+msgid "Compared with"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:108
+msgid "The period before"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:109
+msgid "The same dates last year"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/ReportSettings.tsx:114
+msgid "Anyone opening the report can still pick other dates; these are where it starts."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/resultTable.ts:45
+#: assets/js/react-dashboard/src/editor/resultTable.ts:49
+#: assets/js/react-dashboard/src/widgets/table/index.tsx:43
+msgid "Group"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/resultTable.ts:49
+#: assets/js/react-dashboard/src/editor/resultTable.ts:80
+#: assets/js/react-dashboard/src/widgets/metrics.ts:70
+#: includes/experiments/WPDAI_Experiments_Admin.php:1260
+#: includes/functions/wpd-debug-session-functions.php:769
+#: includes/functions/wpd-debug-session-functions.php:1080
+msgid "Value"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/resultTable.ts:80
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:185
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:202
+msgid "Metric"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/resultTable.ts:80
+#: assets/js/react-dashboard/src/widgets/pnl/index.tsx:93
+msgid "Previous period"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:49
+msgid "Headline sales figures"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:50
+msgid "Net sales, gross profit, orders and order value, against the period before."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:52
+msgid "Net Sales"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:52
+#: includes/admin/wpd-settings-emails.php:92
+#: includes/catalogue/catalogue-strings.php:483
+#: includes/emails/wpd-email-template_profit_report.php:109
+msgid "Gross Profit"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:52
+#: includes/catalogue/catalogue-strings.php:714
+#: includes/classes/WPDAI_Data_Manager.php:2633
+#: includes/classes/WPDAI_Store_Health.php:574
+#: includes/custom-post-types/facebook-campaigns-custom-post-type.php:487
+msgid "Orders"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:52
+#: includes/admin/wpd-settings-emails.php:94
+#: includes/catalogue/catalogue-strings.php:87
+#: includes/emails/wpd-email-template_profit_report.php:115
+msgid "Average Order Value"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:56
+msgid "Sales & profit trend"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:57
+msgid "Net sales and gross profit over time, with the period before dashed."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:59
+msgid "Net Sales & Gross Profit"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:63
+msgid "Where net sales go"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:64
+msgid "Net sales down through each cost to gross profit, and the costs side by side."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:67
+msgid "Costs & Margin"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:69
+msgid "Where Net Sales Go"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:70
+#: includes/catalogue/catalogue-strings.php:695
+msgid "Order Costs"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:76
+msgid "When customers buy"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:77
+msgid "Revenue by day of the week and by hour of the day."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:80
+msgid "When Customers Buy"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:82
+msgid "Best Days"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:83
+msgid "Busiest Hours"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:89
+msgid "Top products"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:90
+msgid "Best sellers by revenue, with units, profit and margin."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:92
+msgid "Top Products"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:96
+msgid "New vs returning customers"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:97
+msgid "Customers, orders, revenue and margin for first-time and repeat buyers."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:101
+msgid "Revenue: New vs Returning"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:102
+msgid "New vs Returning"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:108
+msgid "Sales by channel"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:109
+msgid "Orders, revenue and profit from each acquisition channel."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:113
+msgid "Profit By Channel"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:114
+msgid "Channels"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:120
+msgid "Ad spend & return"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:121
+msgid "Meta and Google spend against the profit their orders made."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:124
+msgid "Meta Spend"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:124
+msgid "Meta Final Profit"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:124
+msgid "Google Spend"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:124
+msgid "Google Final Profit"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:129
+msgid "Shopping funnel"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:130
+msgid "Sessions through product views, carts and checkout to orders."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:134
+msgid "Shopping Funnel"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:135
+#: includes/catalogue/catalogue-strings.php:255
+#: includes/custom-post-types/facebook-campaigns-custom-post-type.php:488
+msgid "Conversion Rate"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:142
+msgid "Expenses paid and unpaid, by category."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:145
+msgid "Expenses Paid"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/sections.ts:146
+msgid "By Category"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:56
+msgid "Style"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:59
+msgid "Widget settings"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:62
+msgid "Close settings"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:66
+#: assets/js/react-dashboard/src/editor/WidgetMenu.tsx:62
+#: includes/admin/wpd-admin-page-content.php:191
+#: includes/classes/WPDAI_Admin_Menu.php:187
+#: includes/classes/WPDAI_Admin_Menu.php:188
+#: includes/classes/WPDAI_Admin_Menu.php:748
+#: includes/classes/WPDAI_Admin_Menu.php:761
+#: wpd-alpha-insights.php:1409
+msgid "Settings"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:75
+msgid "Remove widget"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:111
+msgid "Rows of %s."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:118
+msgid "Rows to show (0 for all)"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:138
+msgid "Figures"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:140
+msgid "Groups to show (0 for all)"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:165
+msgid "Save formula"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:185
+msgid "Metric %d"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:192
+msgid "Remove %s"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:201
+msgid "Add a metric"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:210
+msgid "Second figure (optional)"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:219
+msgid "Remove the second figure"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:236
+msgid "Target"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:244
+msgid "Target value"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:252
+msgid "Target is for"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:257
+msgid "for the dates shown"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:258
+msgid "per month"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:263
+msgid "Shows progress under the number. A monthly target is scaled to the dates shown."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:263
+msgid "Shows progress under the number. This figure is a rate or average, so the target applies as it is, whatever the dates."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:295
+msgid "Move %s up"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:298
+msgid "Move %s down"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:309
+msgid "Show all %d"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:325
+msgid "Sort by"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:328
+msgid "As it comes"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:331
+#: includes/integrations/register/pro/WPDAI_Integration_Register_ShipStation.php:305
+msgid "Order"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:336
+msgid "Highest first"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:337
+msgid "Lowest first"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:384
+msgid "This widget has no display options."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:419
+#: assets/js/react-dashboard/src/widgets/grouping.ts:19
+msgid "Quarter"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:420
+msgid "Third"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:421
+msgid "Half"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:422
+msgid "Two thirds"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:423
+msgid "Full width"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:436
+msgid "Width"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:445
+msgid "Height (rows of 80px)"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/SettingsPanel.tsx:446
+msgid "Or drag the widget’s corner on the report. Arrow keys move a selected widget; Shift and an arrow resizes it."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/upsell.tsx:26
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:180
+msgid "Upgrade to Alpha Insights Pro"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/upsell.tsx:27
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:181
+msgid "%s is available in Alpha Insights Pro."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/WidgetMenu.tsx:64
+msgid "View data"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/WidgetMenu.tsx:65
+msgid "Export CSV"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/WidgetMenu.tsx:100
+msgid "Widget options"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/WidgetMenu.tsx:120
+msgid "Change display"
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/WidgetMenu.tsx:170
+msgid "The first 500 rows. Export CSV for all of them."
+msgstr ""
+
+#: assets/js/react-dashboard/src/editor/WidgetMenu.tsx:173
+msgid "This widget has no data for the dates chosen."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/api.ts:87
+msgid "The request failed."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/api.ts:138
+msgid "Report templates can only be previewed when the REST API is available."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:64
+msgid "AI app access is on."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:64
+msgid "Turn on Allow AI apps and give yourself access in Settings, AI."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:65
+msgid "Create a connection there: it gives you the setup to paste into Claude Desktop, Claude Code, Cursor or VS Code."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:69
+#: assets/js/react-dashboard/src/widgets/ai_summary/index.tsx:54
+#: includes/classes/WPDAI_Getting_Started.php:108
+msgid "Open AI settings"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:74
+msgid "Then ask your app about this report:"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:76
+msgid "Explain this report"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:76
+msgid "Using Alpha Insights, explain my \"%1$s\" report (report_id %2$s) for the last 30 days. What changed most against the previous period, and why?"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:77
+msgid "Change this report"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:77
+msgid "Using Alpha Insights, add a chart of net profit over time to my \"%1$s\" report (report_id %2$s)."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:78
+msgid "Server address"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:81
+msgid "Changes an AI app makes are saved as drafts. Nothing changes in the live report until you review it and press Publish."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:82
+msgid "In the free version, AI apps can read and explain your reports. Building and changing reports with AI is part of Pro."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:92
+msgid "Add an API key"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:92
+msgid "From Anthropic (Claude) or OpenAI. Your provider bills you for what you use."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:93
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:117
+msgid "Give yourself access"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:93
+msgid "Tick your name under Who can use AI."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:102
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:117
+#: assets/js/react-dashboard/src/widgets/ai_summary/index.tsx:61
+#: includes/classes/WPDAI_Whats_New.php:92
+msgid "Set up Ask AI"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:103
+msgid "Chat with this report: get plain answers about what changed and why, and have AI add charts and tables for you."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:122
+msgid "An administrator or shop manager sets this up. Send them this link:"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:123
+msgid "AI settings"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:127
+msgid "It takes about a minute."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:134
+msgid "Understand it"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:135
+msgid "Summarise this report in a few bullet points."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:135
+msgid "What changed most against the previous period?"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:135
+msgid "What is driving my profit up or down?"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:138
+msgid "Improve the report"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:139
+msgid "Add a chart of net profit over time."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:139
+msgid "Add a table of my top 10 products by profit."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:144
+msgid "Why did that happen?"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:144
+msgid "What should I do about it?"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:144
+msgid "Show that as a chart."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:167
+msgid "Done."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:186
+msgid "Connected to %s"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:188
+msgid "Ask anything about \"%s\", or ask for a change. Changes are saved as a draft for you to check and publish."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:222
+msgid "Saved as a draft. Nothing is live until you publish it."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:222
+msgid "Added to the draft you are editing."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:226
+msgid "Review the draft"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:236
+msgid "Looking at your report…"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:260
+msgid "Ask about this report…"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:261
+msgid "Your question"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:270
+msgid "Send"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:272
+msgid "Answers come from %s with your API key, using this report's figures. Customer names and emails are not sent unless allowed in settings."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:282
+msgid "Or use your own AI app"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:288
+msgid "Chatting with AI inside your reports, with your own API key, is part of Alpha Insights Pro."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:289
+msgid "Use your own AI app"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:296
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:327
+#: includes/classes/WPDAI_Getting_Started.php:96
+msgid "Ask AI"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/AskAiPanel.tsx:300
+msgid "Use your own AI app instead"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/PerformanceDialog.tsx:53
+msgid "Report performance"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/PerformanceDialog.tsx:55
+msgid "No timings for this report yet. Refresh it to measure a fresh build."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/PerformanceDialog.tsx:60
+msgid "These figures were stored when the report was built at %s; this view loaded the stored copy. Refresh to rebuild and measure again."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/PerformanceDialog.tsx:61
+msgid "Measured when the report was built at %s."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/PerformanceDialog.tsx:71
+msgid "Refresh now"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/PerformanceDialog.tsx:77
+msgid "Load time"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/PerformanceDialog.tsx:81
+msgid "Peak memory"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/PerformanceDialog.tsx:84
+msgid "%s%% of %s"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/PerformanceDialog.tsx:88
+msgid "Records read"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/PerformanceDialog.tsx:92
+msgid "Memory used"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/PerformanceDialog.tsx:98
+msgid "This report came close to the server memory limit. A shorter date range, or fewer widgets, keeps it reliable as the store grows."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/PerformanceDialog.tsx:103
+msgid "Time by data source"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:114
+msgid "Filters in use"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:118
+msgid "Remove filter %s"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:126
+msgid "Clear all"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:204
+msgid "Generating PDF, this may take a while..."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:204
+msgid "PDF generated: %s"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:210
+msgid "Preparing CSV export, this may take a while..."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:216
+msgid "Export complete: %d CSV file."
+msgid_plural "Export complete: %d CSV files."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:224
+msgid "Live: last 30 minutes"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:278
+msgid "Last 30 minutes, refreshed every 5 seconds"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:282
+msgid "See how long this report took to load"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:294
+#: includes/experiments/WPDAI_Experiments_Admin.php:1243
+msgid "Filters"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:304
+msgid "Install this template to export or share it."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:306
+msgid "Export"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:313
+msgid "Export all data"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:314
+msgid "Export all data (CSV)"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:316
+msgid "Live share links"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportHeader.tsx:317
+msgid "Live share link"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportView.tsx:139
+msgid "This report could not be opened"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportView.tsx:172
+msgid "You are previewing the default template \"%1$s\" (version %2$d). It is not installed."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportView.tsx:173
+msgid "Back to the report"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportView.tsx:180
+msgid "An AI assistant made changes to this report that are not published: %s"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportView.tsx:180
+msgid "review them in edit mode."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportView.tsx:181
+msgid "This report has unpublished changes by %s."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportView.tsx:181
+msgid "someone"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportView.tsx:184
+msgid "Review and publish"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportView.tsx:190
+msgid "What changed in this template"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportView.tsx:223
+msgid "Updated %s"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportView.tsx:223
+msgid "Updated just now"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportView.tsx:223
+msgid "Updated %d min ago"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportView.tsx:262
+msgid "Some figures are partial: the server ran low on memory or some orders are still being calculated. Try a shorter date range, or refresh in a few minutes."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportView.tsx:292
+msgid "This report has no widgets yet"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/ReportView.tsx:293
+msgid "Add metrics, breakdowns or a ready-made section."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/TemplateBanner.tsx:54
+msgid "Report updated. Your version is saved as a separate report."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/TemplateBanner.tsx:55
+msgid "Open your version"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/TemplateBanner.tsx:65
+msgid "This default report is no longer included in Alpha Insights."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/TemplateBanner.tsx:66
+msgid "It stays here as it is, and you can keep using or delete it."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/TemplateBanner.tsx:71
+msgid "Open its replacement"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/TemplateBanner.tsx:84
+msgid "A new version of this default report is available (version %d)."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/TemplateBanner.tsx:85
+msgid "You have changed this report, so it was not updated on its own."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/TemplateBanner.tsx:94
+msgid "Your changes to this report will be lost."
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/TemplateBanner.tsx:96
+msgid "Update and replace my changes"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/TemplateBanner.tsx:105
+msgid "Update and keep my version"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/TemplateBanner.tsx:108
+msgid "Update"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/TemplateBanner.tsx:112
+msgid "Preview the new version"
+msgstr ""
+
+#: assets/js/react-dashboard/src/report/TemplateBanner.tsx:116
+#: includes/mcp/WPDAI_MCP_Notice.php:127
+msgid "Not now"
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:55
+msgid "Working out how long this will take…"
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:56
+msgid "Less than a minute left"
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:58
+msgid "About a minute left"
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:58
+msgid "About %d minutes left"
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:60
+msgid "About an hour left"
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:60
+msgid "About %s hours left"
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:216
+msgid "Show profit data setup progress"
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:219
+msgid "Setting up profit data"
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:229
+msgid "Setting up your profit data"
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:230
+msgid "One-time"
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:231
+msgid "Minimise"
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:239
+msgid "%1$s of %2$s orders done"
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:240
+msgid "Paused"
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:243
+msgid "Alpha Insights works out the costs and profit of every order once, so your reports load quickly from then on. This only happens after installing, or when you change your cost settings."
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:247
+msgid "The figures on this page leave out %s orders that aren't done yet. They fill in by themselves."
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:248
+msgid "Your figures appear as soon as they are ready, and fill in by themselves."
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:252
+msgid "Alpha Insights carries on in the background. Check back later for complete figures."
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/CalculationBanner.tsx:258
+msgid "Keep this page open to finish sooner. It carries on in the background if you leave."
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/change.ts:42
+msgid "no change"
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/change.ts:49
+msgid "%s pts"
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/ChangeBadge.tsx:18
+msgid "Up"
+msgstr ""
+
+#: assets/js/react-dashboard/src/ui/ChangeBadge.tsx:19
+msgid "Down"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/ai_summary/index.tsx:48
+msgid "AI summaries are part of Alpha Insights Pro."
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/ai_summary/index.tsx:49
+msgid "The AI summary is written when the report is open in Alpha Insights."
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/ai_summary/index.tsx:53
+msgid "Give yourself access to AI to see this summary."
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/ai_summary/index.tsx:60
+msgid "Add your Anthropic or OpenAI API key to have AI summarise this report."
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/ai_summary/index.tsx:72
+msgid "Writing a summary of this report…"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/ai_summary/index.tsx:92
+msgid "Written by %1$s, %2$s"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/ai_summary/index.tsx:93
+msgid "Written by AI from this report's figures"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/ai_summary/index.tsx:96
+msgid "Rewrite"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/ai_summary/index.tsx:114
+msgid "What to focus on"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/ai_summary/index.tsx:116
+msgid "Optional, such as \"profit and the products behind it\". Left empty, the summary covers the biggest changes in the report."
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/data.ts:281
+msgid "(not set)"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/DateGroupingSelect.tsx:40
+#: assets/js/react-dashboard/src/widgets/timeseries/index.tsx:90
+msgid "Group dates by"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/DateGroupingSelect.tsx:41
+msgid "Group dates by. Only changes what you see."
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/doughnut/index.tsx:17
+#: assets/js/react-dashboard/src/widgets/ranked_bars/index.tsx:28
+#: assets/js/react-dashboard/src/widgets/timeseries/index.tsx:50
+msgid "Other"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/doughnut/index.tsx:56
+msgid "Doughnut"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/doughnut/index.tsx:71
+#: assets/js/react-dashboard/src/widgets/timeseries/index.tsx:95
+msgid "Legend"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/funnel/index.tsx:50
+msgid "Funnel"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/grouping.ts:15
+#: includes/classes/pro/WPDAI_Ad_Data_Tools.php:117
+msgid "Automatic"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/grouping.ts:15
+msgid "Auto"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/grouping.ts:16
+msgid "Day"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/grouping.ts:17
+msgid "Week"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/grouping.ts:18
+#: includes/catalogue/catalogue-strings.php:588
+msgid "Month"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/grouping.ts:20
+msgid "Year"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/heading/index.tsx:35
+msgid "Size"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/heading/index.tsx:38
+msgid "Large"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/heading/index.tsx:39
+msgid "Medium"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/heading/index.tsx:40
+msgid "Small"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/heading/index.tsx:43
+msgid "Note under the heading"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/legacy/index.tsx:11
+msgid "This widget cannot be shown"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/legacy/index.tsx:12
+msgid "It is a \"%s\" widget from an older version, which this version does not have. Remove it, or restore the previous layout in Settings > Tools."
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/legacy/index.tsx:18
+msgid "Version 5 widget"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/metric_list/index.tsx:31
+msgid "Metric list"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/note/index.tsx:56
+msgid "Text"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/number/index.tsx:32
+msgid "vs %s"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/number/index.tsx:37
+msgid "vs %s previous period"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/number/index.tsx:63
+msgid "Previous period: %s"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/number/index.tsx:77
+msgid "%1$s of %2$s target"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/number/index.tsx:87
+msgid "Number card"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/number/index.tsx:95
+msgid "Trend line"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/number/index.tsx:96
+msgid "Show the previous period"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/number/index.tsx:97
+msgid "Shorten large numbers ($1.2k)"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/pnl/index.tsx:24
+#: includes/catalogue/catalogue-strings.php:965
+#: includes/classes/data-sources/WPDAI_Experiments_Data_Source.php:1170
+#: includes/classes/data-sources/WPDAI_Experiments_Data_Source.php:1297
+#: includes/classes/data-sources/WPDAI_Experiments_Data_Source.php:1408
+#: includes/custom-post-types/facebook-campaigns-custom-post-type.php:489
+#: includes/experiments/wpd-experiment-functions.php:176
+#: includes/experiments/wpd-experiment-functions.php:177
+msgid "Revenue"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/pnl/index.tsx:33
+msgid "Cost of sales"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/pnl/index.tsx:39
+msgid "Includes refund adjustments: orders count at full cost on the order date, and each refund adjusts costs on the refund date."
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/pnl/index.tsx:45
+#: includes/classes/WPDAI_Setup_Health.php:328
+msgid "Operating expenses"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/pnl/index.tsx:91
+msgid "This period"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/pnl/index.tsx:92
+msgid "% of net sales"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/pnl/index.tsx:110
+msgid "No operating expenses recorded"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/pnl/index.tsx:119
+msgid "Custom costs"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/pnl/index.tsx:134
+#: includes/catalogue/catalogue-strings.php:857
+msgid "Profit & Loss statement"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/ranked_bars/index.tsx:55
+msgid "Ranked bars"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/reasons.ts:81
+msgid "No data yet"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/reasons.ts:87
+msgid "No data for this period"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/reasons.ts:88
+msgid "Nothing matches the date range and filters. Try a longer range or fewer filters."
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/reasons.ts:88
+msgid "Nothing was recorded in this date range. Try a longer range."
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/reasons.ts:93
+msgid "Available in Alpha Insights Pro"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/reasons.ts:94
+msgid "This widget uses data only Pro collects, such as expenses, ad spend or subscriptions."
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/reasons.ts:95
+msgid "See Pro features"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/table/index.tsx:134
+msgid "Search this table"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/table/index.tsx:191
+msgid "%1$s–%2$s of %3$s"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/table/index.tsx:198
+msgid "Showing the first %s rows. Shorten the date range or add filters to see the rest, or export the report to CSV for every row."
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/table/index.tsx:207
+msgid "Table"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/table/index.tsx:219
+msgid "Search box"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/table/index.tsx:220
+msgid "Sort by clicking a column"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/table/index.tsx:221
+msgid "Compact rows"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/table/index.tsx:222
+msgid "Rows per page"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/table/NestedCell.tsx:64
+msgid "View details"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/table/NestedCell.tsx:64
+msgid "View %d items"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/TimeChart.tsx:50
+msgid "w/c %s"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/TimeChart.tsx:64
+msgid "%s (previous period)"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/timeseries/index.tsx:93
+msgid "Viewers can change it on the chart for themselves. This is what everyone sees first, and what share links, PDFs and emails use."
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/timeseries/index.tsx:100
+msgid "Line"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/timeseries/index.tsx:105
+msgid "Bars"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/timeseries/index.tsx:108
+msgid "Stack the bars"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/timeseries/index.tsx:114
+msgid "Area"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/timeseries/index.tsx:117
+msgid "Stack the areas"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/waterfall/index.tsx:55
+msgid "Waterfall"
+msgstr ""
+
+#: assets/js/react-dashboard/src/widgets/WidgetFrame.tsx:105
+msgid "This widget could not load"
 msgstr ""
 
 #: includes/admin/pro/wpd-settings-facebook_integration.php:45
@@ -4280,15 +6129,6 @@ msgstr ""
 msgid "Costs"
 msgstr ""
 
-#: includes/admin/wpd-admin-page-content.php:191
-#: includes/classes/WPDAI_Admin_Menu.php:187
-#: includes/classes/WPDAI_Admin_Menu.php:188
-#: includes/classes/WPDAI_Admin_Menu.php:748
-#: includes/classes/WPDAI_Admin_Menu.php:761
-#: wpd-alpha-insights.php:1409
-msgid "Settings"
-msgstr ""
-
 #: includes/admin/wpd-settings-ai.php:18
 #: includes/classes/WPDAI_Admin_Menu.php:782
 msgid "AI"
@@ -4618,21 +6458,9 @@ msgstr ""
 msgid "Total Order Costs"
 msgstr ""
 
-#: includes/admin/wpd-settings-emails.php:92
-#: includes/catalogue/catalogue-strings.php:483
-#: includes/emails/wpd-email-template_profit_report.php:109
-msgid "Gross Profit"
-msgstr ""
-
 #: includes/admin/wpd-settings-emails.php:93
 #: includes/catalogue/catalogue-strings.php:696
 msgid "Order Count"
-msgstr ""
-
-#: includes/admin/wpd-settings-emails.php:94
-#: includes/catalogue/catalogue-strings.php:87
-#: includes/emails/wpd-email-template_profit_report.php:115
-msgid "Average Order Value"
 msgstr ""
 
 #: includes/admin/wpd-settings-emails.php:95
@@ -5929,11 +7757,6 @@ msgstr ""
 msgid "Connected ad platforms that spent in the period."
 msgstr ""
 
-#: includes/catalogue/catalogue-strings.php:255
-#: includes/custom-post-types/facebook-campaigns-custom-post-type.php:488
-msgid "Conversion Rate"
-msgstr ""
-
 #: includes/catalogue/catalogue-strings.php:256
 msgid "Conversion Rate %"
 msgstr ""
@@ -6213,12 +8036,6 @@ msgstr ""
 msgid "Customer with refunds"
 msgstr ""
 
-#: includes/catalogue/catalogue-strings.php:327
-#: includes/classes/WPDAI_Store_Health.php:1230
-#: includes/functions/wpd-report-functions.php:743
-msgid "Customers"
-msgstr ""
-
 #: includes/catalogue/catalogue-strings.php:328
 msgid "Customers Applied"
 msgstr ""
@@ -6355,12 +8172,6 @@ msgstr ""
 
 #: includes/catalogue/catalogue-strings.php:361
 msgid "Days to Second Order"
-msgstr ""
-
-#: includes/catalogue/catalogue-strings.php:362
-#: includes/classes/WPDAI_Data_Manager.php:2690
-#: includes/classes/WPDAI_Migration.php:958
-msgid "Description"
 msgstr ""
 
 #: includes/catalogue/catalogue-strings.php:364
@@ -7139,10 +8950,6 @@ msgstr ""
 msgid "Meta Products Sold"
 msgstr ""
 
-#: includes/catalogue/catalogue-strings.php:588
-msgid "Month"
-msgstr ""
-
 #: includes/catalogue/catalogue-strings.php:589
 msgid "Name of the Google Ads campaign"
 msgstr ""
@@ -7557,10 +9364,6 @@ msgstr ""
 msgid "Order Conversion Rate %"
 msgstr ""
 
-#: includes/catalogue/catalogue-strings.php:695
-msgid "Order Costs"
-msgstr ""
-
 #: includes/catalogue/catalogue-strings.php:697
 msgid "Order Count With Full Refunds Applied"
 msgstr ""
@@ -7623,13 +9426,6 @@ msgstr ""
 
 #: includes/catalogue/catalogue-strings.php:713
 msgid "Order status"
-msgstr ""
-
-#: includes/catalogue/catalogue-strings.php:714
-#: includes/classes/WPDAI_Data_Manager.php:2633
-#: includes/classes/WPDAI_Store_Health.php:574
-#: includes/custom-post-types/facebook-campaigns-custom-post-type.php:487
-msgid "Orders"
 msgstr ""
 
 #: includes/catalogue/catalogue-strings.php:715
@@ -8176,10 +9972,6 @@ msgstr ""
 msgid "Products with stock on hand and no sales in the sales window."
 msgstr ""
 
-#: includes/catalogue/catalogue-strings.php:857
-msgid "Profit & Loss statement"
-msgstr ""
-
 #: includes/catalogue/catalogue-strings.php:858
 msgid "Profit After Ad Spend"
 msgstr ""
@@ -8589,16 +10381,6 @@ msgstr ""
 
 #: includes/catalogue/catalogue-strings.php:964
 msgid "Returning Customer Percentage"
-msgstr ""
-
-#: includes/catalogue/catalogue-strings.php:965
-#: includes/classes/data-sources/WPDAI_Experiments_Data_Source.php:1170
-#: includes/classes/data-sources/WPDAI_Experiments_Data_Source.php:1297
-#: includes/classes/data-sources/WPDAI_Experiments_Data_Source.php:1408
-#: includes/custom-post-types/facebook-campaigns-custom-post-type.php:489
-#: includes/experiments/wpd-experiment-functions.php:176
-#: includes/experiments/wpd-experiment-functions.php:177
-msgid "Revenue"
 msgstr ""
 
 #: includes/catalogue/catalogue-strings.php:966
@@ -11071,10 +12853,6 @@ msgstr ""
 msgid "Automatic reads the ad tables once they are copied and checked. Choose Campaign posts to go back to how 5.x read ad data."
 msgstr ""
 
-#: includes/classes/pro/WPDAI_Ad_Data_Tools.php:117
-msgid "Automatic"
-msgstr ""
-
 #: includes/classes/pro/WPDAI_Ad_Data_Tools.php:118
 msgid "Campaign posts"
 msgstr ""
@@ -12451,10 +14229,6 @@ msgid "Product costs, shipping, payment fees and other costs, set once and taken
 msgstr ""
 
 #: includes/classes/WPDAI_Getting_Started.php:96
-msgid "Ask AI"
-msgstr ""
-
-#: includes/classes/WPDAI_Getting_Started.php:96
 msgid "Ask about your figures in plain words, or connect an AI app such as Claude or Cursor."
 msgstr ""
 
@@ -12512,10 +14286,6 @@ msgstr ""
 
 #: includes/classes/WPDAI_Getting_Started.php:108
 msgid "Choose who can use AI, add an API key for Ask AI, or connect an AI app."
-msgstr ""
-
-#: includes/classes/WPDAI_Getting_Started.php:108
-msgid "Open AI settings"
 msgstr ""
 
 #: includes/classes/WPDAI_Getting_Started.php:119
@@ -12683,10 +14453,6 @@ msgstr ""
 
 #: includes/classes/WPDAI_Getting_Started.php:302
 msgid "Skip setup"
-msgstr ""
-
-#: includes/classes/WPDAI_Getting_Started.php:304
-msgid "Back"
 msgstr ""
 
 #: includes/classes/WPDAI_Migration.php:89
@@ -13059,10 +14825,6 @@ msgstr ""
 msgid "Turn on tracking"
 msgstr ""
 
-#: includes/classes/WPDAI_Setup_Health.php:328
-msgid "Operating expenses"
-msgstr ""
-
 #: includes/classes/WPDAI_Setup_Health.php:330
 msgid "Expenses are being recorded, so net profit includes them."
 msgstr ""
@@ -13433,11 +15195,6 @@ msgstr ""
 msgid "Add costs"
 msgstr ""
 
-#: includes/classes/WPDAI_Store_Health.php:1210
-#: includes/functions/wpd-report-functions.php:741
-msgid "Sales & Profit"
-msgstr ""
-
 #: includes/classes/WPDAI_Store_Health.php:1213
 msgid "Net margin"
 msgstr ""
@@ -13473,13 +15230,6 @@ msgstr ""
 
 #: includes/classes/WPDAI_Store_Health.php:1235
 msgid "Profit per customer"
-msgstr ""
-
-#: includes/classes/WPDAI_Store_Health.php:1242
-#: includes/functions/wpd-report-functions.php:744
-#: includes/integrations/WPDAI_Integrations_Manager.php:140
-#: includes/integrations/WPDAI_Integrations_Manager.php:152
-msgid "Marketing"
 msgstr ""
 
 #: includes/classes/WPDAI_Store_Health.php:1246
@@ -13600,10 +15350,6 @@ msgstr ""
 
 #: includes/classes/WPDAI_Whats_New.php:90
 msgid "Read what's new"
-msgstr ""
-
-#: includes/classes/WPDAI_Whats_New.php:92
-msgid "Set up Ask AI"
 msgstr ""
 
 #: includes/classes/WPDAI_Whats_New.php:95
@@ -14546,10 +16292,6 @@ msgstr ""
 msgid "Start/end dates are available in Pro."
 msgstr ""
 
-#: includes/experiments/WPDAI_Experiments_Admin.php:1243
-msgid "Filters"
-msgstr ""
-
 #: includes/experiments/WPDAI_Experiments_Admin.php:1244
 msgid "Only matching visitors enter the test. Leave a filter empty to include everyone for that rule. Empty URL values are ignored; if every URL rule is empty the test includes the entire site and those pages miss cache until you pause it."
 msgstr ""
@@ -14568,12 +16310,6 @@ msgstr ""
 
 #: includes/experiments/WPDAI_Experiments_Admin.php:1259
 msgid "Match"
-msgstr ""
-
-#: includes/experiments/WPDAI_Experiments_Admin.php:1260
-#: includes/functions/wpd-debug-session-functions.php:769
-#: includes/functions/wpd-debug-session-functions.php:1080
-msgid "Value"
 msgstr ""
 
 #: includes/experiments/WPDAI_Experiments_Admin.php:1281
@@ -16329,10 +18065,6 @@ msgstr ""
 msgid "Stop"
 msgstr ""
 
-#: includes/integrations/register/pro/WPDAI_Integration_Register_ShipStation.php:305
-msgid "Order"
-msgstr ""
-
 #: includes/integrations/register/pro/WPDAI_Integration_Register_ShipStation.php:308
 msgid "ShipStation cost"
 msgstr ""
@@ -17459,10 +19191,6 @@ msgstr ""
 msgid "formula.expression must use only its inputs, numbers, + - * / and brackets, such as (a - b) / a."
 msgstr ""
 
-#: includes/mcp/pro/WPDAI_Report_AI.php:681
-msgid "Formula"
-msgstr ""
-
 #: includes/mcp/pro/WPDAI_Report_AI.php:698
 msgid "secondary is for number widgets only, so it was left out."
 msgstr ""
@@ -17784,10 +19512,6 @@ msgstr ""
 
 #: includes/mcp/WPDAI_MCP_Notice.php:126
 msgid "Set up AI agent access"
-msgstr ""
-
-#: includes/mcp/WPDAI_MCP_Notice.php:127
-msgid "Not now"
 msgstr ""
 
 #: includes/mcp/WPDAI_MCP_Query_Service.php:69
