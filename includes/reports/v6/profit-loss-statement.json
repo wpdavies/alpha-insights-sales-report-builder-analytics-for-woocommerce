@@ -1,0 +1,165 @@
+{
+    "template_id": "profit-loss-statement",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "Renamed from Profit & Loss Statement.",
+                "Added net revenue, gross profit, operating expenses and net profit above the statement."
+            ]
+        }
+    ],
+    "schema": 2,
+    "report_category": "sales",
+    "appear_in_menu": true,
+    "realtime_data": false,
+    "icon": "receipt",
+    "color": "blue",
+    "name": "Profit & Loss",
+    "menu_order": "100",
+    "dashboard_id": "profit-loss-statement",
+    "filters": {
+        "date_preset": "last_30_days",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": "previous_period",
+        "data_filters": []
+    },
+    "live_share_links": [],
+    "widgets": [
+        {
+            "id": "tpl_e97530135fbd",
+            "display": "number",
+            "title": "Net Revenue",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.total_order_revenue_ex_tax",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_62dd84c172aa",
+            "display": "number",
+            "title": "Gross Profit",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.total_order_profit",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "orders.average_order_margin",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_200e5d6cce66",
+            "display": "number",
+            "title": "Operating Expenses",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "expenses.total_amount_paid",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "store_profit.expense_percentage_of_order_profit",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_bad3d5774ee6",
+            "display": "number",
+            "title": "Net Profit",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "store_profit.total_store_profit",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "store_profit.average_store_margin",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_1760514111974_difzrwwc0",
+            "display": "pnl",
+            "title": "Profit & Loss Statement",
+            "data": {
+                "metrics": [],
+                "split_by": "store_profit.profit_loss_statement_data",
+                "compare": true
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 2,
+                    "w": 12,
+                    "h": 12
+                }
+            }
+        }
+    ],
+    "description": "Revenue, cost of sales, operating expenses and net profit as a statement, against the previous period."
+}

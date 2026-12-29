@@ -33,41 +33,18 @@ class WPDAI_Experiments_Loader {
 
 		add_filter( 'wpd_ai_child_page_register', array( __CLASS__, 'register_child_pages' ) );
 		add_filter( 'wpd_alpha_insights_menu_items', array( __CLASS__, 'filter_menu_items' ) );
-		add_action( 'admin_init', array( __CLASS__, 'maybe_install_default_report' ) );
 	}
 
 	/**
-	 * Install the experiments default report if it is missing.
+	 * Install the A/B test default report if it is missing.
 	 *
+	 * @deprecated 6.0.0 Default reports are installed by WPDAI_Report_Store::maybe_install_new_default_reports(),
+	 *             and updated from their templates by WPDAI_Report_Templates.
 	 * @return void
 	 */
 	public static function maybe_install_default_report() {
-		if ( ! class_exists( 'WPDAI_Report_Builder' ) ) {
-			return;
-		}
-		$file = WPD_AI_PATH . 'includes/reports/dashboard-config-experiments.json';
-		if ( ! file_exists( $file ) ) {
-			return;
-		}
-		$json = file_get_contents( $file );
-		$data = json_decode( $json, true );
-		if ( ! is_array( $data ) || empty( $data['dashboard_id'] ) ) {
-			return;
-		}
-
-		$existing    = get_option( 'wpd_dashboard_config_experiments' );
-		$new_version = isset( $data['version_number'] ) ? (string) $data['version_number'] : '1.0';
-		$old_version = ( is_array( $existing ) && ! empty( $existing['version_number'] ) ) ? (string) $existing['version_number'] : '0';
-		if ( false !== $existing && version_compare( $new_version, $old_version, '<=' ) ) {
-			return;
-		}
-
-		try {
-			WPDAI_Report_Builder::import_single_default_report( $data['dashboard_id'], $data );
-		} catch ( Exception $e ) {
-			if ( function_exists( 'wpdai_write_log' ) ) {
-				wpdai_write_log( 'Could not install experiments default report: ' . $e->getMessage(), 'experiments' );
-			}
+		if ( class_exists( 'WPDAI_Report_Store' ) ) {
+			WPDAI_Report_Store::maybe_install_new_default_reports();
 		}
 	}
 
@@ -80,11 +57,11 @@ class WPDAI_Experiments_Loader {
 	public static function register_child_pages( $child_pages ) {
 		$child_pages[] = array(
 			'parent_slug'   => WPDAI_Admin_Menu::$top_level_menu_slug,
-			'page_title'    => __( 'A/B Test (Beta)', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
-			'menu_title'    => __( 'A/B Test', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+			'page_title'    => __( 'A/B Tests (Beta)', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+			'menu_title'    => __( 'A/B Tests', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 			'menu_slug'     => WPDAI_Admin_Menu::$experiments_slug,
 			'page_callback' => 'wpdai_experiments_page',
-			'menu_position' => 25,
+			'menu_position' => 55,
 		);
 		return $child_pages;
 	}
@@ -99,11 +76,11 @@ class WPDAI_Experiments_Loader {
 		$base = admin_url( 'admin.php' ) . '?page=' . WPDAI_Admin_Menu::$experiments_slug;
 
 		$menu_items[ WPDAI_Admin_Menu::$experiments_slug ] = array(
-			'title'              => __( 'A/B Test', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+			'title'              => __( 'A/B Tests', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 			'url'                => $base,
-			'icon'               => null,
+			'icon'               => 'experiments',
 			'additional_classes' => array(),
-			'menu_order'         => 25,
+			'menu_order'         => 55,
 			'children'           => array(
 				'all_experiments'  => array(
 					'title'              => __( 'All A/B Tests', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
@@ -122,10 +99,10 @@ class WPDAI_Experiments_Loader {
 					'additional_classes' => array(),
 				),
 				'experiment_results' => array(
-					'title'              => __( 'Report', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
-					'url'                => admin_url( 'admin.php' ) . '?page=' . WPDAI_Admin_Menu::$website_traffic_slug . '&subpage=experiments',
-					'page'               => WPDAI_Admin_Menu::$website_traffic_slug,
-					'subpage'            => 'experiments',
+					'title'              => __( 'Results', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'url'                => $base . '&subpage=results',
+					'page'               => WPDAI_Admin_Menu::$experiments_slug,
+					'subpage'            => 'results',
 					'icon'               => null,
 					'additional_classes' => array(),
 				),

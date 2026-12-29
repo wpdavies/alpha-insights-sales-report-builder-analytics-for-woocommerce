@@ -313,8 +313,10 @@ function wpdai_email_divider() {
  *
  *	Button
  *
+ * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
  */
 function wpdai_email_button( $text, $url ) {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	?><table border="0" cellpadding="0" cellspacing="0" width="100%" class="mcnButtonBlock" style="min-width:100%;">
 		    <tbody class="mcnButtonBlockOuter">
@@ -340,8 +342,10 @@ function wpdai_email_button( $text, $url ) {
  *
  *	Image container
  *
+ * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
  */
 function wpdai_email_image( $image ) {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	?>
 		<table border="0" cellpadding="0" cellspacing="0" width="100%" class="mcnImageBlock" style="min-width:100%;">

@@ -1,0 +1,570 @@
+{
+	"entity": "subscriptions",
+	"label": "Subscriptions",
+	"group": "customers",
+	"pro": true,
+	"metrics": {
+		"total_subscriptions": {
+			"label": "Total Subscription Count",
+			"description": "Total number of subscriptions",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "subscriptions.totals.total_subscriptions"
+			}
+		},
+		"total_subscriptions_active_today": {
+			"label": "Active Subscriptions Today",
+			"description": "Number of subscriptions active today",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "subscriptions.totals.total_subscriptions_active_today"
+			}
+		},
+		"total_subscriptions_created_in_period": {
+			"label": "Subscriptions Created in Period",
+			"description": "Number of subscriptions created during the selected period",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "subscriptions.totals.total_subscriptions_created_in_period",
+				"over_time": "subscriptions.data_by_date.total_subscription_signups_by_date"
+			}
+		},
+		"total_subscriptions_cancelled_in_period": {
+			"label": "Subscriptions Cancelled in Period",
+			"description": "Number of subscriptions cancelled during the selected period",
+			"format": "integer",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"total": "subscriptions.totals.total_subscriptions_cancelled_in_period",
+				"over_time": "subscriptions.data_by_date.total_subscription_cancellations_by_date"
+			}
+		},
+		"total_renewals_in_period": {
+			"label": "Subscription Renewals in Period",
+			"description": "Number of subscription renewals during the selected period",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "subscriptions.totals.total_renewals_in_period"
+			}
+		},
+		"total_subscription_revenue_in_period": {
+			"label": "Subscription Revenue in Period",
+			"description": "Total revenue from subscriptions during the selected period",
+			"format": "currency",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "subscriptions.totals.total_subscription_revenue_in_period"
+			}
+		},
+		"total_subscription_profit_in_period": {
+			"label": "Subscription Profit in Period",
+			"description": "Total profit from subscriptions during the selected period",
+			"format": "currency",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "subscriptions.totals.total_subscription_profit_in_period"
+			}
+		},
+		"average_subscription_revenue_in_period": {
+			"label": "Average Subscription Revenue in Period",
+			"description": "Average revenue per subscription during the selected period",
+			"format": "currency",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "subscriptions.totals.average_subscription_revenue_in_period"
+			}
+		},
+		"average_subscription_profit_in_period": {
+			"label": "Average Subscription Profit in Period",
+			"description": "Average profit per subscription during the selected period",
+			"format": "currency",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "subscriptions.totals.average_subscription_profit_in_period"
+			}
+		},
+		"average_subscription_margin_in_period": {
+			"label": "Average Subscription Margin in Period",
+			"description": "Average profit margin percentage for subscriptions during the selected period",
+			"format": "percentage",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "subscriptions.totals.average_subscription_margin_in_period"
+			}
+		},
+		"cancellation_rate_in_period": {
+			"label": "Cancellation Rate in Period",
+			"description": "Percentage of subscriptions cancelled during the selected period",
+			"format": "percentage",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"total": "subscriptions.totals.cancellation_rate_in_period"
+			}
+		},
+		"total_active_subscription_days": {
+			"label": "Total Active Subscription Days",
+			"description": "Total number of days all subscriptions have been active",
+			"format": "decimal",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "subscriptions.totals.total_active_subscription_days"
+			}
+		},
+		"average_active_subscription_days": {
+			"label": "Average Active Subscription Days",
+			"description": "Average number of days subscriptions have been active",
+			"format": "decimal",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "subscriptions.totals.average_active_subscription_days"
+			}
+		},
+		"active_subscriptions_by_date": {
+			"label": "Active Subscription Count",
+			"description": "Number of active subscriptions on a given date.",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"over_time": "subscriptions.data_by_date.active_subscriptions_by_date"
+			}
+		},
+		"net_subscription_movement_by_date": {
+			"label": "Net Subscription Changes",
+			"description": "Net change in subscriptions - subscriptions created minus subscriptions cancelled.",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"over_time": "subscriptions.data_by_date.net_subscription_movement_by_date"
+			}
+		},
+		"subscription_growth_by_date": {
+			"label": "Subscription Growth",
+			"description": "Total accumulation of subscriptions created over time.",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"over_time": "subscriptions.data_by_date.subscription_growth_by_date"
+			}
+		},
+		"expected_income_by_date": {
+			"label": "Expected Subscription Income",
+			"description": "A forecast of the expected subscription revenue over the next 12 months.",
+			"format": "currency",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"over_time": "subscriptions.data_by_date.expected_income_by_date"
+			}
+		}
+	},
+	"dimensions": {
+		"subscription_status_count": {
+			"id": "subscription_status",
+			"label": "Subscription status",
+			"description": "Distribution of subscriptions by status",
+			"source": "subscriptions.categorized_data.subscription_status_count",
+			"value_metric": "subscriptions.total_subscriptions",
+			"value_format": "integer",
+			"pro": true
+		},
+		"scheduled_payments": {
+			"id": "scheduled_payment_date",
+			"label": "Scheduled payment date",
+			"description": "Breakdown of scheduled payments by period",
+			"source": "subscriptions.categorized_data.scheduled_payments",
+			"value_format": "currency",
+			"pro": true
+		},
+		"subscriptions_created_forecast": {
+			"id": "forecast_date",
+			"label": "Forecast date",
+			"description": "Forecasted subscription creation breakdown",
+			"source": "subscriptions.categorized_data.subscriptions_created_forecast",
+			"value_format": "integer",
+			"pro": true
+		},
+		"expected_income": {
+			"id": "expected_income_month",
+			"label": "Month",
+			"description": "Breakdown of expected subscription income over the next 12 months.",
+			"source": "subscriptions.categorized_data.expected_income",
+			"value_format": "currency",
+			"pro": true
+		},
+		"product_totals": {
+			"id": "subscription_product",
+			"label": "Subscription product",
+			"description": "Subscription sales data by product.",
+			"source": "subscriptions.categorized_data.product_totals",
+			"fields": {
+				"product_rrp": {
+					"label": "Product RRP",
+					"format": "currency"
+				},
+				"product_cost_price": {
+					"label": "Product Cost Price",
+					"format": "currency"
+				},
+				"total_product_revenue_value_rrp": {
+					"label": "Total Product Revenue Value RRP",
+					"format": "currency"
+				},
+				"total_product_revenue": {
+					"label": "Total Product Revenue",
+					"format": "currency"
+				},
+				"total_quantity_sold": {
+					"label": "Total Quantity Sold",
+					"format": "integer"
+				},
+				"total_times_sold": {
+					"label": "Total Times Sold",
+					"format": "integer"
+				},
+				"total_product_cost": {
+					"label": "Total Product Cost",
+					"format": "currency"
+				},
+				"total_product_profit": {
+					"label": "Total Product Profit",
+					"format": "currency"
+				},
+				"total_product_coupons_applied": {
+					"label": "Total Product Coupons Applied",
+					"format": "currency"
+				},
+				"total_product_discount_amount": {
+					"label": "Total Product Discount Amount",
+					"format": "currency"
+				},
+				"total_quantity_refunded": {
+					"label": "Total Quantity Refunded",
+					"format": "integer"
+				},
+				"total_times_refunded": {
+					"label": "Total Times Refunded",
+					"format": "integer"
+				},
+				"total_refund_amount": {
+					"label": "Total Refund Amount",
+					"format": "currency"
+				},
+				"purchase_rate": {
+					"label": "Purchase Rate",
+					"format": "percentage"
+				},
+				"average_margin": {
+					"label": "Average Margin",
+					"format": "percentage"
+				},
+				"average_product_discount_percent": {
+					"label": "Average Product Discount Percent",
+					"format": "percentage"
+				},
+				"average_sell_price": {
+					"label": "Average Sell Price",
+					"format": "currency"
+				},
+				"subscription_count": {
+					"label": "Subscription Count",
+					"format": "integer"
+				},
+				"renewal_order_count": {
+					"label": "Renewal Order Count",
+					"format": "integer"
+				}
+			},
+			"pro": true
+		}
+	},
+	"lists": {
+		"subscriptions": {
+			"label": "Subscriptions",
+			"source": "subscriptions.data_table.subscriptions",
+			"columns": {
+				"subscription_id": {
+					"label": "Subscription ID",
+					"description": "Unique subscription identifier",
+					"format": "text"
+				},
+				"status": {
+					"label": "Status",
+					"description": "Subscription status (active, on-hold, cancelled, etc.)",
+					"format": "badge"
+				},
+				"status_nice_name": {
+					"label": "Status Display",
+					"description": "Formatted status display with HTML styling",
+					"format": "html"
+				},
+				"date_created": {
+					"label": "Date Created",
+					"description": "Subscription creation date (timestamp)",
+					"format": "datetime"
+				},
+				"date_end": {
+					"label": "End Date",
+					"description": "Subscription end date (timestamp)",
+					"format": "datetime"
+				},
+				"date_cancelled": {
+					"label": "Cancelled Date",
+					"description": "Subscription cancellation date (timestamp)",
+					"format": "datetime"
+				},
+				"date_last_payment": {
+					"label": "Last Payment Date",
+					"description": "Date of last payment (timestamp)",
+					"format": "datetime"
+				},
+				"next_payment_date": {
+					"label": "Next Payment Date",
+					"description": "Next scheduled payment date (timestamp)",
+					"format": "datetime"
+				},
+				"subscription_active_today": {
+					"label": "Active Today",
+					"description": "Whether subscription is active today",
+					"format": "boolean"
+				},
+				"renewal_revenue": {
+					"label": "Renewal Net Sales (Incl. Tax)",
+					"description": "Total net sales from subscription renewals including tax",
+					"format": "currency"
+				},
+				"total_revenue": {
+					"label": "Total Net Sales (Incl. Tax)",
+					"description": "Total net sales from this subscription including tax",
+					"format": "currency"
+				},
+				"total_cost": {
+					"label": "Total Cost",
+					"description": "Total cost of goods sold for this subscription",
+					"format": "currency"
+				},
+				"total_profit": {
+					"label": "Gross Profit",
+					"description": "Total gross profit from this subscription",
+					"format": "currency"
+				},
+				"average_margin": {
+					"label": "Average Gross Profit Margin %",
+					"description": "Average gross profit margin percentage",
+					"format": "percentage"
+				},
+				"related_orders_in_period": {
+					"label": "Related Orders",
+					"description": "Array of related order IDs in the period",
+					"format": "array"
+				},
+				"related_orders_in_period_count": {
+					"label": "Related Orders Count",
+					"description": "Number of related orders in the period",
+					"format": "integer"
+				},
+				"active_subscription_days": {
+					"label": "Active Days",
+					"description": "Number of days subscription has been active",
+					"format": "decimal"
+				},
+				"billing_period": {
+					"label": "Billing Period",
+					"description": "Billing period (month, quarter, halfyear, year)",
+					"format": "badge"
+				},
+				"billing_interval": {
+					"label": "Billing Interval",
+					"description": "Billing interval (1 = every period, 2 = every 2 periods, etc.)",
+					"format": "integer"
+				},
+				"scheduled_payments": {
+					"label": "Scheduled Payments",
+					"description": "Array of scheduled payments by period type",
+					"format": "array"
+				},
+				"billing_email": {
+					"label": "Customer Email",
+					"description": "Customer billing email address",
+					"format": "text"
+				}
+			}
+		},
+		"subscription_products": {
+			"label": "Subscription Products",
+			"source": "subscriptions.data_table.subscription_products",
+			"columns": {
+				"product_id": {
+					"label": "Product ID",
+					"description": "Unique product identifier",
+					"format": "integer"
+				},
+				"product_name": {
+					"label": "Product Name",
+					"description": "Name of the product",
+					"format": "text"
+				},
+				"product_sku": {
+					"label": "SKU",
+					"description": "Product SKU (Stock Keeping Unit)",
+					"format": "text"
+				},
+				"product_type": {
+					"label": "Product Type",
+					"description": "Type of product (simple, variable, etc.)",
+					"format": "badge"
+				},
+				"parent_id": {
+					"label": "Parent ID",
+					"description": "Parent product ID for variations",
+					"format": "text"
+				},
+				"product_image": {
+					"label": "Product Image",
+					"description": "Product thumbnail image",
+					"format": "html"
+				},
+				"product_view_link": {
+					"label": "Product Link",
+					"description": "Link to view the product",
+					"format": "url"
+				},
+				"product_category": {
+					"label": "Product Category",
+					"description": "Product categories",
+					"format": "array"
+				},
+				"product_tags": {
+					"label": "Product Tags",
+					"description": "Product tags",
+					"format": "array"
+				},
+				"product_cost_price": {
+					"label": "Cost Price",
+					"description": "Product cost price",
+					"format": "currency"
+				},
+				"product_rrp": {
+					"label": "RRP",
+					"description": "Recommended retail price",
+					"format": "currency"
+				},
+				"average_sell_price": {
+					"label": "Average Selling Price (Incl. Tax)",
+					"description": "Average selling price of the product including tax",
+					"format": "currency"
+				},
+				"average_product_discount_percent": {
+					"label": "Average Discount %",
+					"description": "Average discount percentage applied",
+					"format": "percentage"
+				},
+				"average_margin": {
+					"label": "Average Gross Profit Margin %",
+					"description": "Average gross profit margin percentage",
+					"format": "percentage"
+				},
+				"total_quantity_sold": {
+					"label": "Quantity Sold",
+					"description": "Total quantity of product sold",
+					"format": "integer"
+				},
+				"total_times_sold": {
+					"label": "Times Sold",
+					"description": "Total number of times product was sold",
+					"format": "integer"
+				},
+				"purchase_rate": {
+					"label": "Purchase Rate",
+					"description": "Purchase rate percentage",
+					"format": "percentage"
+				},
+				"total_product_revenue": {
+					"label": "Net Sales (Incl. Tax)",
+					"description": "Total net sales from this product including tax",
+					"format": "currency"
+				},
+				"total_product_revenue_value_rrp": {
+					"label": "Gross Sales At RRP",
+					"description": "Total gross sales if sold at RRP",
+					"format": "currency"
+				},
+				"total_product_cost": {
+					"label": "Total Cost",
+					"description": "Total cost of product sold",
+					"format": "currency"
+				},
+				"total_product_profit": {
+					"label": "Product Gross Profit",
+					"description": "Total product gross profit",
+					"format": "currency"
+				},
+				"total_product_discount_amount": {
+					"label": "Total Discount Amount (Incl. Tax)",
+					"description": "Total discount amount applied including tax",
+					"format": "currency"
+				},
+				"total_product_coupons_applied": {
+					"label": "Coupons Applied",
+					"description": "Total number of coupons applied",
+					"format": "integer"
+				},
+				"total_quantity_refunded": {
+					"label": "Quantity Refunded",
+					"description": "Total quantity refunded",
+					"format": "integer"
+				},
+				"total_times_refunded": {
+					"label": "Times Refunded",
+					"description": "Total number of times refunded",
+					"format": "integer"
+				},
+				"total_refund_amount": {
+					"label": "Total Refund Amount",
+					"description": "Total amount refunded",
+					"format": "currency"
+				},
+				"subscription_ids": {
+					"label": "Subscription IDs",
+					"description": "Array of subscription IDs associated with this product",
+					"format": "array"
+				},
+				"subscription_count": {
+					"label": "Subscription Count",
+					"description": "Number of subscriptions associated with this product",
+					"format": "integer"
+				},
+				"renewal_order_ids": {
+					"label": "Renewal Order IDs",
+					"description": "Array of renewal order IDs for this product",
+					"format": "array"
+				},
+				"renewal_order_count": {
+					"label": "Renewal Order Count",
+					"description": "Number of renewal orders for this product",
+					"format": "integer"
+				}
+			}
+		}
+	},
+	"filters": {}
+}

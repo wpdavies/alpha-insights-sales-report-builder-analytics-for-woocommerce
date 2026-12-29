@@ -76,7 +76,7 @@ class WPDAI_MCP_Notice {
 	}
 
 	/**
-	 * Opening the AI Agents integration screen counts as seeing the notice.
+	 * Opening Settings > AI counts as seeing the notice.
 	 *
 	 * @return void
 	 */
@@ -84,10 +84,11 @@ class WPDAI_MCP_Notice {
 
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only screen detection.
 		$page         = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		$subpage      = isset( $_GET['subpage'] ) ? sanitize_key( wp_unslash( $_GET['subpage'] ) ) : '';
 		$integrations = isset( $_GET['integrations'] ) ? sanitize_key( wp_unslash( $_GET['integrations'] ) ) : '';
 		// phpcs:enable
 
-		if ( 'ai-agents' === $integrations && class_exists( 'WPDAI_Admin_Menu' ) && WPDAI_Admin_Menu::$settings_slug === $page && is_user_logged_in() ) {
+		if ( ( 'ai' === $subpage || 'ai-agents' === $integrations ) && class_exists( 'WPDAI_Admin_Menu' ) && WPDAI_Admin_Menu::$settings_slug === $page && is_user_logged_in() ) {
 			if ( ! get_user_meta( get_current_user_id(), self::USER_META, true ) ) {
 				self::dismiss();
 			}

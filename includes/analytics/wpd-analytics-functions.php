@@ -27,8 +27,10 @@ function wpdai_apply_analytics_filter( $hook, $legacy_hook, $value ) {
  * Always on. The former legacy opt-out setting is ignored.
  *
  * @return bool
+ * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
  */
 function wpdai_is_cache_safe_tracking_enabled() {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 	return (bool) apply_filters( 'wpd_ai_cache_safe_tracking_enabled', true );
 }
 
@@ -38,8 +40,10 @@ function wpdai_is_cache_safe_tracking_enabled() {
  * Always false. Cache-safe analytics is the only loader.
  *
  * @return bool
+ * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
  */
 function wpdai_is_legacy_event_tracking_enabled() {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 	return false;
 }
 
@@ -150,8 +154,10 @@ function wpdai_prepare_event_row_for_db( $data ) {
  * @deprecated 5.10.0 Use wpdai_get_analytics_cookie_storage_mode().
  *
  * @return string
+ * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
  */
 function wpdai_get_analytics_v2_cookie_storage_mode() {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 	return wpdai_get_analytics_cookie_storage_mode();
 }
 
@@ -159,7 +165,9 @@ function wpdai_get_analytics_v2_cookie_storage_mode() {
  * @deprecated 5.10.0 Use wpdai_get_analytics_session_timeout_seconds().
  *
  * @return int
+ * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
  */
 function wpdai_get_analytics_v2_session_timeout_seconds() {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 	return wpdai_get_analytics_session_timeout_seconds();
 }

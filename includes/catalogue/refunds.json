@@ -1,0 +1,444 @@
+{
+	"entity": "refunds",
+	"label": "Refunds",
+	"group": "sales",
+	"pro": false,
+	"metrics": {
+		"total_refund_amount": {
+			"label": "Total Amount Refunded",
+			"description": "Total amount refunded to customers",
+			"format": "currency",
+			"good": "down",
+			"synonyms": [
+				"returns",
+				"refunds"
+			],
+			"popular": true,
+			"shapes": {
+				"total": "refunds.totals.total_refund_amount",
+				"over_time": "refunds.data_by_date.amount_refunded_by_date"
+			}
+		},
+		"total_refund_amount_ex_tax": {
+			"label": "Total Amount Refunded Excluding Tax",
+			"description": "Total amount refunded to customers excluding tax",
+			"format": "currency",
+			"good": "down",
+			"shapes": {
+				"total": "refunds.totals.total_refund_amount_ex_tax"
+			}
+		},
+		"total_refund_count": {
+			"label": "Total Refund Count",
+			"description": "Total number of refunds processed",
+			"format": "integer",
+			"good": "down",
+			"shapes": {
+				"total": "refunds.totals.total_refund_count"
+			}
+		},
+		"total_refund_tax": {
+			"label": "Total Tax Refunded",
+			"description": "Total tax amount refunded to customers",
+			"format": "currency",
+			"good": "down",
+			"shapes": {
+				"total": "refunds.totals.total_refund_tax"
+			}
+		},
+		"total_refund_shipping": {
+			"label": "Total Shipping Refunded",
+			"description": "Total shipping amount refunded to customers",
+			"format": "currency",
+			"good": "down",
+			"shapes": {
+				"total": "refunds.totals.total_refund_shipping"
+			}
+		},
+		"total_refund_shipping_tax": {
+			"label": "Total Shipping Tax Refunded",
+			"description": "Total tax amount refunded for shipping",
+			"format": "currency",
+			"good": "down",
+			"shapes": {
+				"total": "refunds.totals.total_refund_shipping_tax"
+			}
+		},
+		"total_order_count_with_refund": {
+			"label": "Order Count With Refunds Applied",
+			"description": "Total number of orders that had refunds",
+			"format": "integer",
+			"good": "down",
+			"shapes": {
+				"total": "refunds.totals.total_order_count_with_refund",
+				"over_time": "refunds.data_by_date.orders_refunded_by_date"
+			}
+		},
+		"total_order_count_with_full_refund": {
+			"label": "Order Count With Full Refunds Applied",
+			"description": "Number of orders that were fully refunded",
+			"format": "integer",
+			"good": "down",
+			"shapes": {
+				"total": "refunds.totals.total_order_count_with_full_refund"
+			}
+		},
+		"total_order_count_with_partial_refund": {
+			"label": "Order Count With Partial Refunds Applied",
+			"description": "Number of orders that were partially refunded",
+			"format": "integer",
+			"good": "down",
+			"shapes": {
+				"total": "refunds.totals.total_order_count_with_partial_refund"
+			}
+		},
+		"total_qty_refunded": {
+			"label": "Total Product Quantity Refunded",
+			"description": "Total quantity of products refunded",
+			"format": "integer",
+			"good": "down",
+			"shapes": {
+				"total": "refunds.totals.total_qty_refunded",
+				"over_time": "refunds.data_by_date.quantity_refunded_by_date"
+			}
+		},
+		"total_skus_refunded": {
+			"label": "Total Unique SKUs Refunded",
+			"description": "Total number of unique SKUs refunded",
+			"format": "integer",
+			"good": "down",
+			"shapes": {
+				"total": "refunds.totals.total_skus_refunded"
+			}
+		},
+		"total_product_refund_amount": {
+			"label": "Total Amount Refunded For Products",
+			"description": "Total amount refunded for products",
+			"format": "currency",
+			"good": "down",
+			"shapes": {
+				"total": "refunds.totals.total_product_refund_amount",
+				"over_time": "refunds.data_by_date.product_refund_amount_by_date"
+			}
+		},
+		"total_line_items_refunded": {
+			"label": "Total Line Items Refunded",
+			"description": "Total number of product line items refunded",
+			"format": "integer",
+			"good": "down",
+			"shapes": {
+				"total": "refunds.totals.total_line_items_refunded"
+			}
+		},
+		"total_customers_with_refund": {
+			"label": "Total Customers With Refunds Applied",
+			"description": "Total number of customers that have been refunded",
+			"format": "integer",
+			"good": "down",
+			"shapes": {
+				"total": "refunds.totals.total_customers_with_refund"
+			}
+		},
+		"refunds_per_customer": {
+			"label": "Average Refund Count Applied Per Customer",
+			"description": "Average number of refunds per customer",
+			"format": "decimal",
+			"good": "down",
+			"shapes": {
+				"total": "refunds.totals.refunds_per_customer"
+			}
+		},
+		"customer_refund_rate": {
+			"label": "Customer Refund Rate",
+			"description": "Percentage of customers that have been refunded",
+			"format": "percentage",
+			"good": "down",
+			"shapes": {
+				"total": "refunds.totals.customer_refund_rate"
+			}
+		},
+		"refund_percent_of_revenue": {
+			"label": "Refunds As A Percentage Of Gross Revenue",
+			"description": "Percentage of total revenue that was refunded",
+			"format": "percentage",
+			"good": "down",
+			"shapes": {
+				"total": "refunds.totals.refund_percent_of_revenue"
+			}
+		},
+		"refund_rate_percentage": {
+			"label": "Refund Rate Percentage",
+			"description": "Percentage of orders that had refunds",
+			"format": "percentage",
+			"good": "down",
+			"shapes": {
+				"total": "refunds.totals.refund_rate_percentage"
+			}
+		},
+		"refunds_per_day": {
+			"label": "Average Refunds Per Day",
+			"description": "Average number of refunds processed per day",
+			"format": "decimal",
+			"good": "down",
+			"shapes": {
+				"total": "refunds.totals.refunds_per_day"
+			}
+		},
+		"product_refund_quantity_by_date": {
+			"label": "Product Quantity Refunded",
+			"description": "Total quantity of products refunded.",
+			"format": "integer",
+			"good": "down",
+			"hidden": true,
+			"shapes": {
+				"over_time": "refunds.data_by_date.product_refund_quantity_by_date"
+			}
+		}
+	},
+	"dimensions": {
+		"product_refund_data": {
+			"id": "refunded_product",
+			"label": "Refunded product",
+			"description": "Product refund data.",
+			"source": "refunds.categorized_data.product_refund_data",
+			"fields": {
+				"product_id": {
+					"label": "Product ID",
+					"format": "integer"
+				},
+				"variation_id": {
+					"label": "Variation ID",
+					"format": "integer"
+				},
+				"product_name": {
+					"label": "Product Name",
+					"format": "string"
+				},
+				"product_sku": {
+					"label": "Product SKU",
+					"format": "string"
+				},
+				"product_type": {
+					"label": "Product Type",
+					"format": "string"
+				},
+				"total_quantity_refunded": {
+					"label": "Total Quantity Refunded",
+					"format": "integer"
+				},
+				"total_refund_amount": {
+					"label": "Total Refund Amount",
+					"format": "currency"
+				},
+				"total_refund_amount_ex_tax": {
+					"label": "Total Refund Amount Ex Tax",
+					"format": "currency"
+				},
+				"total_refund_tax": {
+					"label": "Total Refund Tax",
+					"format": "currency"
+				},
+				"total_subtotal_refunded": {
+					"label": "Total Subtotal Refunded",
+					"format": "currency"
+				},
+				"total_subtotal_refunded_ex_tax": {
+					"label": "Total Subtotal Refunded Ex Tax",
+					"format": "currency"
+				},
+				"total_subtotal_refunded_tax": {
+					"label": "Total Subtotal Refunded Tax",
+					"format": "currency"
+				},
+				"refund_count": {
+					"label": "Refund Count",
+					"format": "integer"
+				},
+				"order_ids": {
+					"label": "Order IDs",
+					"format": "array"
+				},
+				"refund_ids": {
+					"label": "Refund IDs",
+					"format": "array"
+				},
+				"average_refund_amount_per_unit": {
+					"label": "Average Refund Amount Per Unit",
+					"format": "currency"
+				},
+				"average_refund_amount_per_unit_ex_tax": {
+					"label": "Average Refund Amount Per Unit Ex Tax",
+					"format": "currency"
+				},
+				"percent_of_total_refunds": {
+					"label": "Percent Of Total Refunds",
+					"format": "percentage"
+				}
+			}
+		},
+		"customer_refund_data": {
+			"id": "refunding_customer",
+			"label": "Customer with refunds",
+			"description": "Customer refund data.",
+			"source": "refunds.categorized_data.customer_refund_data",
+			"fields": {
+				"billing_email": {
+					"label": "Billing Email",
+					"format": "string"
+				},
+				"customer_id": {
+					"label": "Customer ID",
+					"format": "integer"
+				},
+				"user_id": {
+					"label": "User ID",
+					"format": "integer"
+				},
+				"refund_count": {
+					"label": "Refund Count",
+					"format": "integer"
+				},
+				"refund_value": {
+					"label": "Refund Value",
+					"format": "currency"
+				},
+				"refund_value_ex_tax": {
+					"label": "Refund Value Ex Tax",
+					"format": "currency"
+				},
+				"refund_tax": {
+					"label": "Refund Tax",
+					"format": "currency"
+				},
+				"refund_quantity": {
+					"label": "Refund Quantity",
+					"format": "integer"
+				},
+				"refund_ids": {
+					"label": "Refund IDs",
+					"format": "array"
+				},
+				"parent_order_ids": {
+					"label": "Parent Order IDs",
+					"format": "array"
+				},
+				"average_refund_amount": {
+					"label": "Average Refund Amount",
+					"format": "currency"
+				},
+				"average_refund_amount_ex_tax": {
+					"label": "Average Refund Amount Ex Tax",
+					"format": "currency"
+				},
+				"percent_of_total_refunds": {
+					"label": "Percent Of Total Refunds",
+					"format": "percentage"
+				}
+			}
+		}
+	},
+	"lists": {
+		"refunds": {
+			"label": "Refunds",
+			"source": "refunds.data_table.refunds",
+			"columns": {
+				"refund_id": {
+					"label": "Refund ID",
+					"description": "WooCommerce refund (order) ID",
+					"format": "integer"
+				},
+				"parent_order_id": {
+					"label": "Parent Order ID",
+					"description": "ID of the order this refund belongs to",
+					"format": "integer"
+				},
+				"original_amount_paid": {
+					"label": "Original Amount Paid",
+					"description": "Total amount originally paid on the parent order",
+					"format": "currency"
+				},
+				"refund_amount": {
+					"label": "Refund Amount",
+					"description": "Total refund amount (incl. tax)",
+					"format": "currency"
+				},
+				"refund_amount_ex_tax": {
+					"label": "Refund Amount (Ex. Tax)",
+					"description": "Refund amount excluding tax",
+					"format": "currency"
+				},
+				"refund_tax": {
+					"label": "Refund Tax",
+					"description": "Tax amount refunded",
+					"format": "currency"
+				},
+				"refund_quantity": {
+					"label": "Refund Quantity",
+					"description": "Total quantity refunded",
+					"format": "integer"
+				},
+				"refund_date": {
+					"label": "Refund Date",
+					"description": "Refund date (UTC unix timestamp)",
+					"format": "datetime"
+				},
+				"refund_date_local": {
+					"label": "Refund Date (Local)",
+					"description": "Refund date in the site timezone",
+					"format": "datetime"
+				},
+				"is_full_refund": {
+					"label": "Full Refund",
+					"description": "Whether this is a full refund",
+					"format": "boolean"
+				},
+				"is_partial_refund": {
+					"label": "Partial Refund",
+					"description": "Whether this is a partial refund",
+					"format": "boolean"
+				},
+				"refund_reason": {
+					"label": "Refund Reason",
+					"description": "Reason for the refund",
+					"format": "text"
+				},
+				"refunded_by_user_id": {
+					"label": "Refunded By (User ID)",
+					"description": "User ID of who processed the refund",
+					"format": "integer"
+				},
+				"refunded_payment": {
+					"label": "Refunded Payment",
+					"description": "Whether payment was refunded",
+					"format": "boolean"
+				},
+				"refund_currency": {
+					"label": "Currency",
+					"description": "Refund currency code",
+					"format": "text"
+				},
+				"refund_shipping_total": {
+					"label": "Refund Shipping",
+					"description": "Shipping amount refunded",
+					"format": "currency"
+				},
+				"refund_shipping_tax": {
+					"label": "Refund Shipping Tax",
+					"description": "Shipping tax refunded",
+					"format": "currency"
+				},
+				"refunded_product_ids": {
+					"label": "Refunded Product IDs",
+					"description": "Product IDs included in this refund",
+					"format": "array"
+				},
+				"refund_items": {
+					"label": "Refund Items",
+					"description": "Detailed refund line items",
+					"format": "array"
+				}
+			}
+		}
+	},
+	"filters": {}
+}

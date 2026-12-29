@@ -106,7 +106,7 @@
 	}
 
 	#wpd-ai-settings .wpd-wrapper > table.wpd-table > tbody > tr > td:first-child:not([colspan]) label {
-		font-weight: 600;
+		font-weight: 500;
 	}
 
 	/* Control column */
@@ -344,3 +344,535 @@
 		padding-right: 12px;
 	}
 }
+
+/* =================================================================================================
+ * 6.0 settings look: the same cards, type, controls and buttons as the reports (src/ui/ui.css).
+ * Every settings screen sits in #wpd-ai-settings, so nothing outside the settings is touched.
+ * ============================================================================================== */
+.wrap:has(#wpd-ai-settings) {
+	--wpd-set-text: #111827;
+	--wpd-set-body: #4b5563;
+	--wpd-set-muted: #6b7280;
+	--wpd-set-border: #e5e7eb;
+	--wpd-set-control: #d1d5db;
+	--wpd-set-subtle: #f9fafb;
+	--wpd-set-primary: var(--alpha-primary, rgb(19, 143, 221));
+	--wpd-set-primary-dark: #0b6fb0;
+	--wpd-set-ring: rgba(19, 143, 221, 0.18);
+}
+
+/* Page title, like a report title */
+.wrap:has(#wpd-ai-settings) > h3 {
+	font-size: 22px;
+	font-weight: 500;
+	color: var(--wpd-set-text);
+	margin: 8px 0 16px;
+}
+
+/* No card around the cards: each section is its own card */
+.wpd-white-block:has(#wpd-ai-settings) {
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+	padding: 0;
+}
+
+#wpd-ai-settings {
+	color: var(--wpd-set-body);
+	font-size: 14px;
+}
+
+#wpd-ai-settings .wpd-wrapper {
+	margin-bottom: 24px;
+}
+
+/* Screen heading and its save button */
+#wpd-ai-settings .wpd-section-heading {
+	font-size: 18px;
+	font-weight: 500;
+	color: var(--wpd-set-text);
+	line-height: 1.3;
+}
+#wpd-ai-settings .wpd-section-heading.wpd-inline {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+#wpd-ai-settings .wpd-section-heading.wpd-inline .pull-right {
+	float: none;
+	margin-left: auto;
+}
+#wpd-ai-settings .wpd-settings-intro {
+	margin: 6px 0 0;
+	font-size: 14px;
+	color: var(--wpd-set-muted);
+	max-width: 760px;
+}
+
+/* Sections: cards */
+#wpd-ai-settings .wpd-wrapper > table.wpd-table {
+	background: #fff;
+	border: 1px solid var(--wpd-set-border);
+	border-radius: 12px;
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+	border-collapse: separate;
+	border-spacing: 0;
+	overflow: hidden;
+}
+#wpd-ai-settings .wpd-wrapper > table.wpd-table > thead > tr > th {
+	padding: 16px 20px;
+	font-size: 15px;
+	font-weight: 500;
+	color: var(--wpd-set-text);
+	background: #fff;
+	border-bottom: 1px solid var(--wpd-set-border);
+	line-height: 1.4;
+}
+/* Some section headers carry an inline cyan fill (Emails): same white header as every other card */
+#wpd-ai-settings .wpd-wrapper > table.wpd-table > thead > tr > th[style] {
+	background: #fff !important;
+	color: var(--wpd-set-text) !important;
+	border-radius: 0 !important;
+}
+#wpd-ai-settings .wpd-wrapper > table.wpd-table > thead > tr > th .wpd-meta {
+	margin-top: 2px;
+	font-size: 13px;
+	font-weight: 400;
+}
+#wpd-ai-settings .wpd-wrapper > table.wpd-table > tbody > tr > td {
+	padding: 18px 20px;
+	vertical-align: top;
+	border-top: 1px solid var(--wpd-set-border);
+	background: #fff;
+}
+#wpd-ai-settings .wpd-wrapper > table.wpd-table > tbody > tr:first-child > td {
+	border-top: 0;
+}
+#wpd-ai-settings .wpd-wrapper > table.wpd-table > tbody > tr > td:first-child {
+	padding-right: 32px;
+}
+
+/* Setting name and its explanation */
+#wpd-ai-settings table.wpd-table label:not(.wpd-checkbox-label) {
+	display: block;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--wpd-set-text);
+	margin-bottom: 4px;
+}
+#wpd-ai-settings .wpd-meta {
+	font-size: 13px;
+	line-height: 1.55;
+	color: var(--wpd-set-muted);
+	opacity: 1; /* older styles fade it to half, too faint to read */
+}
+/* Hints under the fields of a cost table ("Unique Key", "+ Static Fee") */
+#wpd-ai-settings table.wpd-table table.wpd-table label:not(.wpd-checkbox-label) {
+	font-size: 12px;
+	font-weight: 400;
+	color: var(--wpd-set-muted);
+	margin: 4px 0 0;
+	line-height: 1.4;
+}
+#wpd-ai-settings table.wpd-table table.wpd-table .wpd-meta,
+#wpd-ai-settings table.wpd-table table.wpd-table tbody td small {
+	font-size: 12px;
+	line-height: 1.4;
+	margin-top: 4px;
+}
+
+/* Tables inside a setting (costs per gateway, shipping method ...) */
+#wpd-ai-settings table.wpd-table table.wpd-table {
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+}
+#wpd-ai-settings table.wpd-table table.wpd-table thead td,
+#wpd-ai-settings table.wpd-table table.wpd-table thead th {
+	padding: 0 8px 8px 0;
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--wpd-set-muted);
+	border: 0;
+	background: transparent;
+}
+#wpd-ai-settings table.wpd-table table.wpd-table tbody td {
+	padding: 6px 8px 6px 0;
+	border: 0;
+	background: transparent;
+	vertical-align: top;
+}
+
+/* Controls */
+#wpd-ai-settings input[type="text"],
+#wpd-ai-settings input[type="number"],
+#wpd-ai-settings input[type="email"],
+#wpd-ai-settings input[type="url"],
+#wpd-ai-settings input[type="password"],
+#wpd-ai-settings input[type="search"],
+#wpd-ai-settings input[type="date"],
+#wpd-ai-settings select,
+#wpd-ai-settings textarea {
+	box-sizing: border-box;
+	min-height: 38px;
+	padding: 7px 12px;
+	border: 1px solid var(--wpd-set-control);
+	border-radius: 8px;
+	background-color: #fff;
+	color: var(--wpd-set-text);
+	font-size: 14px;
+	line-height: 1.4;
+	box-shadow: none;
+	max-width: 100%;
+}
+#wpd-ai-settings select {
+	padding-right: 32px;
+}
+/* Multi-selects keep their own spacing (the clear and arrow icons are placed for it) */
+#wpd-ai-settings .easySelect .styledSelect {
+	border: 1px solid var(--wpd-set-control);
+	border-radius: 8px;
+	background-color: #fff;
+	color: var(--wpd-set-text) !important;
+	box-shadow: none;
+}
+#wpd-ai-settings textarea {
+	min-height: 90px;
+}
+#wpd-ai-settings input::placeholder,
+#wpd-ai-settings textarea::placeholder {
+	color: #9ca3af;
+}
+#wpd-ai-settings input:focus,
+#wpd-ai-settings select:focus,
+#wpd-ai-settings textarea:focus,
+#wpd-ai-settings .easySelect .styledSelect.active {
+	border-color: var(--wpd-set-primary);
+	box-shadow: 0 0 0 3px var(--wpd-set-ring);
+	outline: none;
+}
+#wpd-ai-settings input[type="checkbox"] {
+	accent-color: var(--wpd-set-primary);
+}
+
+/* Buttons, as in the reports */
+#wpd-ai-settings .button,
+#wpd-ai-settings a.button,
+#wpd-ai-settings button.button {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 38px;
+	padding: 8px 14px;
+	border: 1px solid var(--wpd-set-border);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--wpd-set-text);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.2;
+	text-decoration: none;
+	box-shadow: none;
+	text-shadow: none;
+	cursor: pointer;
+	vertical-align: middle;
+}
+#wpd-ai-settings .button:hover {
+	background: #f3f4f6;
+	border-color: var(--wpd-set-border);
+	color: var(--wpd-set-text);
+}
+#wpd-ai-settings .button-primary,
+#wpd-ai-settings input[type="submit"].button-primary {
+	background: var(--wpd-set-primary);
+	border-color: var(--wpd-set-primary);
+	color: #fff;
+}
+#wpd-ai-settings .button-primary:hover {
+	background: var(--wpd-set-primary-dark);
+	border-color: var(--wpd-set-primary-dark);
+	color: #fff;
+}
+#wpd-ai-settings .button:focus-visible {
+	outline: 2px solid var(--wpd-set-primary);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+/* Links: brand blue; removing something: red, no underline until hover */
+#wpd-ai-settings table.wpd-table a:not(.button) {
+	color: var(--wpd-set-primary);
+}
+/* (inline styles on these, hence !important) */
+#wpd-ai-settings .wpd-delete {
+	display: inline-flex;
+	align-items: center;
+	min-height: 38px;
+	color: #b91c1c !important;
+	text-decoration: none !important;
+	font-size: 13px;
+	font-weight: 500;
+}
+#wpd-ai-settings .wpd-delete:hover {
+	text-decoration: underline !important;
+}
+
+/* Section tabs (Tools): underlined, like report tabs */
+#wpd-ai-settings .wpd-debug-tab-nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0 0 20px;
+	padding: 0;
+	border-bottom: 1px solid var(--wpd-set-border);
+}
+#wpd-ai-settings .wpd-debug-tab-nav .nav-tab {
+	margin: 0;
+	padding: 10px 14px;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	border-radius: 0;
+	background: transparent;
+	color: var(--wpd-set-muted);
+	font-size: 14px;
+	font-weight: 500;
+	box-shadow: none;
+}
+#wpd-ai-settings .wpd-debug-tab-nav .nav-tab:hover {
+	color: var(--wpd-set-text);
+	background: transparent;
+}
+#wpd-ai-settings .wpd-debug-tab-nav .nav-tab.nav-tab-active {
+	color: var(--wpd-set-primary);
+	border-bottom-color: var(--wpd-set-primary);
+	background: transparent;
+	box-shadow: none;
+}
+
+/* Phones: the label above its field, full-width controls and buttons */
+@media (max-width: 782px) {
+	.wrap:has(#wpd-ai-settings) > h3 {
+		font-size: 20px;
+	}
+	#wpd-ai-settings .wpd-wrapper > table.wpd-table > thead > tr > th {
+		padding: 14px 16px;
+	}
+	#wpd-ai-settings .wpd-wrapper > table.wpd-table > tbody > tr,
+	#wpd-ai-settings .wpd-wrapper > table.wpd-table > tbody > tr > td {
+		background: #fff !important;
+	}
+	#wpd-ai-settings .wpd-wrapper > table.wpd-table > tbody > tr > td {
+		padding: 14px 16px;
+	}
+	#wpd-ai-settings .wpd-wrapper > table.wpd-table > tbody > tr > td:first-child {
+		padding-right: 16px;
+		padding-bottom: 6px;
+	}
+	#wpd-ai-settings .wpd-wrapper > table.wpd-table > tbody > tr > td + td {
+		border-top: 0;
+		padding-top: 6px;
+	}
+	#wpd-ai-settings input[type="text"],
+	#wpd-ai-settings input[type="number"],
+	#wpd-ai-settings input[type="email"],
+	#wpd-ai-settings input[type="url"],
+	#wpd-ai-settings input[type="password"],
+	#wpd-ai-settings select,
+	#wpd-ai-settings textarea {
+		width: 100%;
+		font-size: 16px; /* no zoom on focus in iOS */
+	}
+	/* Cost tables (per gateway, per shipping method ...) scroll sideways inside their card */
+	#wpd-ai-settings .wpd-wrapper > table.wpd-table table.wpd-table {
+		display: block;
+		width: 100% !important;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+	}
+	#wpd-ai-settings .wpd-wrapper > table.wpd-table table.wpd-table input,
+	#wpd-ai-settings .wpd-wrapper > table.wpd-table table.wpd-table select {
+		width: auto;
+		min-width: 96px;
+	}
+	#wpd-ai-settings .wpd-wrapper > table.wpd-table table.wpd-table .button {
+		white-space: nowrap;
+	}
+	#wpd-ai-settings .wpd-debug-tab-nav {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+}
+
+
+/* ==========================================================================
+   AI settings (Modules > AI Agents): three cards, short text, detail on demand
+   ========================================================================== */
+#wpd-ai-settings .wpd-ai-card thead th { line-height: 1.4; }
+#wpd-ai-settings .wpd-ai-card-sub {
+	display: block;
+	margin-top: 4px;
+	font-size: 13px;
+	font-weight: 400;
+	color: var(--wpd-set-muted);
+}
+#wpd-ai-settings .wpd-ai-pill {
+	display: inline-block;
+	margin-left: 8px;
+	padding: 2px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 500;
+	vertical-align: 2px;
+	background: #f3f4f6;
+	color: #4b5563;
+}
+#wpd-ai-settings .wpd-ai-pill.is-ok { background: #f0fdf4; color: #15803d; }
+#wpd-ai-settings .wpd-ai-pill.is-warn { background: #fffbeb; color: #92400e; }
+
+/* "Learn more" style disclosures */
+#wpd-ai-settings details.wpd-ai-more { margin-top: 10px; font-size: 13px; color: var(--wpd-set-muted); }
+#wpd-ai-settings details.wpd-ai-more > summary {
+	cursor: pointer;
+	color: var(--wpd-set-primary);
+	list-style: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+#wpd-ai-settings details.wpd-ai-more > summary::-webkit-details-marker { display: none; }
+#wpd-ai-settings details.wpd-ai-more > summary::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-right: 1.5px solid currentColor;
+	border-bottom: 1.5px solid currentColor;
+	transform: rotate(-45deg);
+	transition: transform .15s ease;
+	margin-right: 2px;
+}
+#wpd-ai-settings details.wpd-ai-more[open] > summary::before { transform: rotate(45deg); }
+#wpd-ai-settings details.wpd-ai-more > p,
+#wpd-ai-settings details.wpd-ai-more > div,
+#wpd-ai-settings details.wpd-ai-more > ul { margin: 8px 0 0; }
+#wpd-ai-settings details.wpd-ai-more code { font-size: 12px; word-break: break-all; }
+
+/* Collapsible logs at the foot of a card */
+#wpd-ai-settings details.wpd-ai-section-toggle > summary {
+	cursor: pointer;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--wpd-set-text);
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	list-style: none;
+}
+#wpd-ai-settings details.wpd-ai-section-toggle > summary::-webkit-details-marker { display: none; }
+#wpd-ai-settings details.wpd-ai-section-toggle > summary::after {
+	content: "";
+	width: 7px;
+	height: 7px;
+	margin-left: auto;
+	border-right: 1.5px solid var(--wpd-set-muted);
+	border-bottom: 1.5px solid var(--wpd-set-muted);
+	transform: rotate(45deg);
+	transition: transform .15s ease;
+}
+#wpd-ai-settings details.wpd-ai-section-toggle[open] > summary::after { transform: rotate(-135deg); }
+#wpd-ai-settings .wpd-ai-count {
+	padding: 1px 8px;
+	border-radius: 999px;
+	background: #f3f4f6;
+	color: var(--wpd-set-muted);
+	font-size: 12px;
+	font-weight: 500;
+}
+#wpd-ai-settings .wpd-ai-log-wrap { overflow-x: auto; margin-top: 10px; }
+#wpd-ai-settings table.wpd-ai-mcp-log {
+	border: 1px solid var(--wpd-set-border);
+	border-radius: 8px;
+	border-collapse: separate;
+	border-spacing: 0;
+	overflow: hidden;
+	box-shadow: none;
+}
+#wpd-ai-settings table.wpd-ai-mcp-log th,
+#wpd-ai-settings table.wpd-ai-mcp-log td {
+	padding: 8px 10px !important;
+	font-size: 13px;
+	line-height: 1.4;
+	border-top: 0;
+}
+#wpd-ai-settings table.wpd-ai-mcp-log th { color: var(--wpd-set-muted); font-weight: 500; background: var(--wpd-set-subtle); }
+
+/* Users list */
+#wpd-ai-settings .wpd-ai-users { display: flex; flex-direction: column; gap: 8px; }
+#wpd-ai-settings .wpd-ai-users label { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+
+/* Requirements */
+#wpd-ai-settings .wpd-ai-ready { margin: 0; color: #15803d; display: flex; align-items: center; gap: 6px; }
+#wpd-ai-settings .wpd-ai-checks { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+#wpd-ai-settings .wpd-ai-checks li { display: flex; gap: 8px; align-items: flex-start; margin: 0; }
+#wpd-ai-settings .wpd-ai-checks li > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+#wpd-ai-settings .wpd-ai-checks .dashicons { color: #b45309; flex-shrink: 0; }
+#wpd-ai-settings .wpd-ai-checks li.is-ok .dashicons { color: #15803d; }
+#wpd-ai-settings .wpd-ai-checks--all { gap: 6px; }
+
+/* Steps */
+#wpd-ai-settings .wpd-ai-step {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	margin-right: 8px;
+	border-radius: 50%;
+	background: rgba(19, 143, 221, 0.1);
+	color: var(--wpd-set-primary);
+	font-size: 12px;
+	font-weight: 500;
+	vertical-align: 1px;
+}
+#wpd-ai-settings .wpd-ai-fields { display: flex; flex-wrap: wrap; gap: 12px; }
+#wpd-ai-settings .wpd-ai-fields label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px; max-width: 320px; font-size: 13px; font-weight: 400; color: var(--wpd-set-muted); }
+#wpd-ai-settings .wpd-ai-fields .wpd-input { width: 100%; }
+#wpd-ai-settings .wpd-ai-blocker { color: #b91c1c; }
+#wpd-ai-settings .wpd-ai-mcp-connect-status { margin: 10px 0; padding: 10px 12px; border-radius: 8px; font-size: 13px; }
+#wpd-ai-settings .wpd-ai-mcp-connect-status.is-ok { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+#wpd-ai-settings .wpd-ai-mcp-connect-status.is-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+#wpd-ai-settings .wpd-ai-step-row { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--wpd-set-border); }
+#wpd-ai-settings .wpd-ai-step-label { display: block; margin-bottom: 10px; font-size: 14px; font-weight: 500; color: var(--wpd-set-text); }
+
+/* Client tabs */
+#wpd-ai-settings .wpd-ai-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+#wpd-ai-settings .wpd-ai-tab {
+	padding: 6px 12px;
+	border: 1px solid var(--wpd-set-control);
+	border-radius: 999px;
+	background: #fff;
+	color: #374151;
+	font: inherit;
+	font-size: 13px;
+	cursor: pointer;
+}
+#wpd-ai-settings .wpd-ai-tab:hover { border-color: #9ca3af; }
+#wpd-ai-settings .wpd-ai-tab.is-active { background: rgba(19, 143, 221, 0.08); border-color: var(--wpd-set-primary); color: var(--wpd-set-primary-dark); }
+#wpd-ai-settings .wpd-ai-snippet textarea {
+	display: block;
+	width: 100%;
+	margin: 8px 0;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 12px;
+	background: var(--wpd-set-subtle);
+}
+#wpd-ai-settings .wpd-ai-mcp-test-results { margin: 10px 0 0; padding: 0; list-style: none; }
+#wpd-ai-settings .wpd-ai-mcp-test-results li { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; font-size: 13px; }
+#wpd-ai-settings .wpd-ai-mcp-test-results li.is-ok .dashicons { color: #15803d; }
+#wpd-ai-settings .wpd-ai-mcp-test-results li.is-error .dashicons { color: #b91c1c; }
+#wpd-ai-settings .wpd-ai-card { scroll-margin-top: 140px; }
+#wpd-ai-settings .wpd-ai-card:target { border-color: var(--wpd-set-primary) !important; box-shadow: 0 0 0 3px var(--wpd-set-ring) !important; }

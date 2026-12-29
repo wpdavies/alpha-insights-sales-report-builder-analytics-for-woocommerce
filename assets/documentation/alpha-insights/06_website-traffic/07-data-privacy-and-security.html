@@ -1,3 +1,8 @@
+<!--
+title: Data Privacy and Security
+seo_title: WooCommerce Analytics Privacy, GDPR & Security | Alpha Insights
+description: What Alpha Insights website tracking stores, cookies and IP addresses, GDPR considerations, consent, and how request validation and bot protection work.
+-->
 <h2>Data Privacy & Security</h2>
 
 <p>Alpha Insights is designed with privacy and security as core principles. This guide explains what data is collected, how it's protected, GDPR compliance considerations, security measures, and how to configure privacy settings.</p>
@@ -158,7 +163,7 @@
 <tr>
 <td>_wpd_ai_meta_campaign_id</td>
 <td>Facebook campaign ID</td>
-<td>Facebook Ads profit tracking</td>
+<td>Meta Ads profit tracking</td>
 </tr>
 <tr>
 <td>_wpd_ai_google_campaign_id</td>
@@ -575,7 +580,7 @@ if ($referring_url != $site_url) {
 
 <h4>1. User Role Exclusion</h4>
 
-<p><strong>Location:</strong> Alpha Insights → Settings → General Settings → Alpha Analytics & Event Tracking</p>
+<p><strong>Location:</strong> Alpha Insights → Settings → Tracking</p>
 
 <p><strong>Setting:</strong> "Exclude These Roles From Tracking"</p>
 
@@ -604,7 +609,7 @@ if ($referring_url != $site_url) {
 
 <h4>2. Disable Tracking Entirely</h4>
 
-<p><strong>Location:</strong> Alpha Insights → Settings → General Settings → Alpha Analytics & Event Tracking</p>
+<p><strong>Location:</strong> Alpha Insights → Settings → Tracking</p>
 
 <p><strong>Setting:</strong> "Enable WooCommerce Event Tracking" = False</p>
 
@@ -715,7 +720,7 @@ AND post_id IN (SELECT ID FROM wp_posts WHERE post_author = [USER_ID]);</code></
 
 <h3>Third-Party Integrations & Privacy</h3>
 
-<h4>Facebook Ads Integration</h4>
+<h4>Meta Ads Integration</h4>
 
 <ul>
 <li><strong>Data sent to Facebook:</strong> None (Alpha Insights doesn't send data to Facebook)</li>

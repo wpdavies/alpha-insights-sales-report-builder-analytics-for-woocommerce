@@ -98,48 +98,6 @@ class WPDAI_Report_Filters {
     }
 
     /**
-     * Cap query-parameter key suggestion count and values per key for filter pickers (orders + website traffic).
-     *
-     * @since 5.0.0
-     *
-     * @param array<string, mixed> $parsed_values Key => list of distinct value strings.
-     * @return array<string, array<int, string>>
-     */
-    private function limit_query_parameter_picker_options( array $parsed_values ) {
-
-        /** @var int */
-        $max_keys = (int) apply_filters( 'wpd_ai_report_filters_query_parameter_picker_max_keys', 20 );
-        /** @var int */
-        $max_vals = (int) apply_filters( 'wpd_ai_report_filters_query_parameter_picker_max_values_per_key', 50 );
-        if ( $max_keys < 1 ) {
-            $max_keys = 20;
-        }
-        if ( $max_vals < 1 ) {
-            $max_vals = 50;
-        }
-
-        ksort( $parsed_values );
-        if ( count( $parsed_values ) > $max_keys ) {
-            $parsed_values = array_slice( $parsed_values, 0, $max_keys, true );
-        }
-
-        foreach ( $parsed_values as $key => $values ) {
-            if ( ! is_array( $values ) ) {
-                unset( $parsed_values[ $key ] );
-                continue;
-            }
-            $values = array_values( array_unique( array_map( 'strval', $values ) ) );
-            sort( $values, SORT_STRING );
-            if ( count( $values ) > $max_vals ) {
-                $values = array_slice( $values, 0, $max_vals );
-            }
-            $parsed_values[ $key ] = $values;
-        }
-
-        return $parsed_values;
-    }
-
-    /**
      * Search query parameter keys or values for report filter autosuggest (AJAX only).
      *
      * @since 5.7.4

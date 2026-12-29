@@ -1,0 +1,41 @@
+<!--
+title: wpd_ai_report_template_updates_enabled
+seo_title: wpd_ai_report_template_updates_enabled Filter | Alpha Insights Developer Docs
+description: Stop or allow automatic updates of Alpha Insights built-in report templates with the wpd_ai_report_template_updates_enabled filter.
+-->
+<h2>Filter: wpd_ai_report_template_updates_enabled</h2>
+
+<p>Turn automatic updates of the built-in reports on or off.</p>
+
+<h3>Description</h3>
+
+<p>Built-in reports are versioned templates. When a new Alpha Insights version improves one, an unchanged report updates itself and a changed one shows <strong>Update available</strong>. Return <code>false</code> to freeze every built-in report as installed, for example on a client site with tightly controlled reports.</p>
+
+<h4>Location</h4>
+
+<p><strong>File:</strong> <code>includes/classes/reports/WPDAI_Report_Templates.php</code></p>
+<p><strong>Method:</strong> <code>WPDAI_Report_Templates::updates_enabled()</code></p>
+<p><strong>Since:</strong> 6.0.0</p>
+
+<h3>Parameters</h3>
+
+<table>
+    <tr>
+        <th>Parameter</th>
+        <th>Type</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td>$enabled</td>
+        <td>bool</td>
+        <td>Default <code>true</code> in 6.0.</td>
+    </tr>
+</table>
+
+<h3>Return</h3>
+
+<p><strong>bool</strong></p>
+
+<h3>Example</h3>
+
+<pre><code>add_filter( 'wpd_ai_report_template_updates_enabled', '__return_false' );</code></pre>

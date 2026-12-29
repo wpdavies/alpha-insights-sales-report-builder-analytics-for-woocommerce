@@ -1,0 +1,81 @@
+{
+	"entity": "website_traffic",
+	"label": "Website Traffic",
+	"group": "website",
+	"pro": false,
+	"metrics": {},
+	"dimensions": {},
+	"lists": {},
+	"filters": {
+		"traffic_source": {
+			"label": "Traffic Source",
+			"description": "Filter by traffic source",
+			"type": "multi_select",
+			"data_source": "localized",
+			"localized_key": "website_traffic.traffic_sources"
+		},
+		"device_type": {
+			"label": "Device Type",
+			"description": "Filter by device type",
+			"type": "multi_select",
+			"data_source": "static",
+			"options": [
+				{
+					"value": "desktop",
+					"label": "Desktop"
+				},
+				{
+					"value": "mobile",
+					"label": "Mobile"
+				},
+				{
+					"value": "tablet",
+					"label": "Tablet"
+				}
+			]
+		},
+		"query_parameter_values": {
+			"label": "Query Parameters",
+			"description": "Filter by query string key-value pairs (any parameter). Start typing to load suggestions from your sessions. Multiple pairs use OR logic.",
+			"type": "query_parameter_key_value",
+			"data_source": "ajax_query_parameters",
+			"ajax_source": "website_traffic",
+			"allow_custom_values": true
+		},
+		"session_contains_event": {
+			"label": "Session Contains Event",
+			"description": "Filter by sessions with a particular event",
+			"type": "multi_select",
+			"data_source": "localized",
+			"localized_key": "website_traffic.session_contains_events"
+		},
+		"page_href_contains": {
+			"label": "Event Page URL Contains",
+			"description": "Filter by website events that contain these text values",
+			"type": "tags_input"
+		},
+		"user_id": {
+			"label": "User IDs",
+			"description": "Filter by users by their ID(s) in the website traffic data",
+			"type": "tags_input"
+		},
+		"ip_address": {
+			"label": "IP Address",
+			"description": "Filter by IP addresses",
+			"type": "tags_input"
+		},
+		"product_id": {
+			"label": "Product",
+			"description": "Filter by product - the list shows the last 100 updated products only. Enter product IDs or any text (e.g. SKU); press Enter or + to add. Values are validated when the report runs.",
+			"type": "multi_select",
+			"data_source": "localized",
+			"localized_key": "website_traffic.products",
+			"allow_custom_values": true
+		},
+		"referral_url_contains": {
+			"label": "Referral URL Contains",
+			"description": "Filter by sessions where the referral URL contains these text values",
+			"type": "tags_input"
+		}
+	}
+}

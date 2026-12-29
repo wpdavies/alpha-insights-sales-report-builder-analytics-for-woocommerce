@@ -240,8 +240,10 @@ function wpdai_get_default_currency_conversion_rates() {
  *
  *	Returns the symbol for a currency
  *
+ * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
  */
-function wpdai_get_woocommerce_currency_symbol( $currency = '' ) { 
+function wpdai_get_woocommerce_currency_symbol( $currency = '' ) {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
     if ( ! $currency ) { 
         $currency = wpdai_get_store_currency(); 

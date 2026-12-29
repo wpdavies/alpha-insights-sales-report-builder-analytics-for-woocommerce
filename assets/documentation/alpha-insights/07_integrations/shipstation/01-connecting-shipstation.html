@@ -1,5 +1,10 @@
+<!--
+title: Connecting ShipStation
+seo_title: ShipStation Shipping Costs in WooCommerce Profit | Alpha Insights
+description: Connect ShipStation to Alpha Insights so the real label cost of each shipment is used as the order's shipping cost in your WooCommerce profit reports.
+-->
 <h2>Connecting ShipStation</h2>
-<p>Alpha Insights can sync shipping costs from ShipStation with your WooCommerce orders. Once configured and enabled, a daily sync runs automatically for the last 7 days of purchased labels, and you can run a one-time bulk sync to backfill historical data. Synced costs are saved to orders, and optionally as record-keeping expenses, for accurate profit reporting.</p>
+<p><a href="https://wpdavies.dev/plugins/alpha-insights/">Alpha Insights</a> can sync shipping costs from ShipStation with your WooCommerce orders. Once configured and enabled, a daily sync runs automatically for the last 7 days of purchased labels, and you can run a one-time bulk sync to backfill historical data. Synced costs are saved to orders, and optionally as record-keeping expenses, for accurate profit reporting.</p>
 <h3>What the integration does</h3>
 <ul>
 <li>Syncs <strong>purchased label cost</strong> from ShipStation to WooCommerce orders by matching <code>external_order_id</code>, <code>external_shipment_id</code>, or <code>shipment_number</code> to your WooCommerce order number</li>
@@ -17,7 +22,7 @@
 <li>Action Scheduler (included with WooCommerce) for daily and bulk sync</li>
 </ul>
 <h3>Settings</h3>
-<p>Go to <strong>Alpha Insights → Settings → Integrations</strong> and click the <strong>ShipStation</strong> card.</p>
+<p>Go to <strong>Alpha Insights → Settings → Modules</strong> and click the <strong>ShipStation</strong> card.</p>
 <h4>Enable Integration</h4>
 <p>Turn on ShipStation sync. The integration only runs when this is checked and an API key is set.</p>
 <h4>API Key</h4>
@@ -37,7 +42,7 @@
 <h3>How to set up</h3>
 <ol>
 <li>Create an <strong>API v2 key</strong> in ShipStation (Account → API Settings, API Key authentication).</li>
-<li>In WordPress, go to <strong>Alpha Insights → Settings → Integrations</strong>.</li>
+<li>In WordPress, go to <strong>Alpha Insights → Settings → Modules</strong>.</li>
 <li>Check <strong>Enable ShipStation integration</strong>.</li>
 <li>Enter the API key.</li>
 <li>Optionally enable <strong>Enable ShipStation logging</strong> for debugging.</li>

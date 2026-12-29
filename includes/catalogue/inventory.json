@@ -1,0 +1,287 @@
+{
+	"entity": "inventory",
+	"label": "Inventory",
+	"group": "products",
+	"pro": true,
+	"metrics": {
+		"stock_value_at_cost": {
+			"label": "Stock Value at Cost",
+			"description": "Units on hand today times each product’s cost price, for stock-managed products.",
+			"format": "currency",
+			"good": "down",
+			"synonyms": [
+				"inventory value",
+				"stock value"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "inventory.totals.stock_value_at_cost"
+			}
+		},
+		"total_stock_units": {
+			"label": "Units in Stock",
+			"description": "Units on hand today across stock-managed products.",
+			"format": "integer",
+			"good": "down",
+			"synonyms": [
+				"stock on hand"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "inventory.totals.total_stock_units"
+			}
+		},
+		"tracked_product_count": {
+			"label": "Stock-Managed Products",
+			"description": "Products and variations that manage stock (excluding those left out of the Stock Planner).",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "inventory.totals.tracked_product_count"
+			}
+		},
+		"out_of_stock_count": {
+			"label": "Out of Stock",
+			"description": "Stock-managed products with no stock on hand.",
+			"format": "integer",
+			"good": "down",
+			"synonyms": [
+				"stockouts"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "inventory.totals.out_of_stock_count"
+			}
+		},
+		"low_stock_count": {
+			"label": "Low on Stock",
+			"description": "Products in stock that sell out in under 14 days at the current sales rate.",
+			"format": "integer",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"total": "inventory.totals.low_stock_count"
+			}
+		},
+		"reorder_needed_count": {
+			"label": "Reorder Needed",
+			"description": "Products the Stock Planner marks overdue, due soon or out of stock (needs a lead time).",
+			"format": "integer",
+			"good": "down",
+			"synonyms": [
+				"reorder"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "inventory.totals.reorder_needed_count"
+			}
+		},
+		"no_sales_count": {
+			"label": "In Stock, Not Selling",
+			"description": "Products with stock on hand and no sales in the sales window.",
+			"format": "integer",
+			"good": "down",
+			"synonyms": [
+				"dead stock",
+				"slow movers"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "inventory.totals.no_sales_count"
+			}
+		},
+		"no_sales_stock_value": {
+			"label": "Value of Stock Not Selling",
+			"description": "Cost value of products with stock and no sales in the sales window.",
+			"format": "currency",
+			"good": "down",
+			"synonyms": [
+				"dead stock value"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "inventory.totals.no_sales_stock_value"
+			}
+		},
+		"units_sold_in_window": {
+			"label": "Units Sold (sales window)",
+			"description": "Units sold in the sales window used for stock cover.",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "inventory.totals.units_sold_in_window"
+			}
+		},
+		"average_days_of_cover": {
+			"label": "Days of Cover",
+			"description": "How long the stock of products that are selling lasts at the current sales rate.",
+			"format": "decimal",
+			"good": "down",
+			"synonyms": [
+				"stock cover",
+				"weeks of cover"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "inventory.totals.average_days_of_cover"
+			}
+		},
+		"sell_through_rate": {
+			"label": "Sell-Through Rate",
+			"description": "Units sold in the sales window as a share of units sold plus units on hand.",
+			"format": "percentage",
+			"good": "up",
+			"synonyms": [
+				"sell through"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "inventory.totals.sell_through_rate"
+			}
+		},
+		"incoming_stock_units": {
+			"label": "Incoming Stock",
+			"description": "Units on order, as entered in the Stock Planner.",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "inventory.totals.incoming_stock_units"
+			}
+		},
+		"sales_window_days": {
+			"label": "Sales Window (days)",
+			"description": "Days of sales the sales rate is based on: the Stock Planner window closest to the report period.",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "inventory.totals.sales_window_days"
+			}
+		}
+	},
+	"dimensions": {
+		"stock_status_data": {
+			"id": "stock_status",
+			"label": "Stock status",
+			"description": "Stock-managed products by Stock Planner status.",
+			"source": "inventory.categorized_data.stock_status_data",
+			"fields": {
+				"product_count": {
+					"label": "Products",
+					"format": "integer"
+				},
+				"stock_units": {
+					"label": "Units in Stock",
+					"format": "integer",
+					"metric": "inventory.total_stock_units"
+				},
+				"stock_value_at_cost": {
+					"label": "Stock Value at Cost",
+					"format": "currency",
+					"metric": "inventory.stock_value_at_cost"
+				},
+				"percent_of_stock_value": {
+					"label": "Share of Stock Value",
+					"format": "percentage"
+				},
+				"units_sold": {
+					"label": "Units Sold",
+					"format": "integer",
+					"metric": "inventory.units_sold_in_window"
+				}
+			}
+		}
+	},
+	"lists": {
+		"inventory": {
+			"label": "Stock",
+			"source": "inventory.data_table.inventory",
+			"columns": {
+				"product_name": {
+					"label": "Product",
+					"description": "Product or variation name",
+					"format": "text"
+				},
+				"product_sku": {
+					"label": "SKU",
+					"description": "Product SKU",
+					"format": "text"
+				},
+				"product_id": {
+					"label": "Product ID",
+					"description": "Product or variation ID",
+					"format": "text"
+				},
+				"stock_on_hand": {
+					"label": "In Stock",
+					"description": "Units on hand today",
+					"format": "integer"
+				},
+				"incoming_stock": {
+					"label": "Incoming",
+					"description": "Units on order (Stock Planner)",
+					"format": "integer"
+				},
+				"units_sold": {
+					"label": "Units Sold",
+					"description": "Units sold in the sales window",
+					"format": "integer"
+				},
+				"daily_sales": {
+					"label": "Sold per Day",
+					"description": "Average units sold per day in the sales window",
+					"format": "decimal"
+				},
+				"days_of_cover": {
+					"label": "Days of Cover",
+					"description": "Days the stock lasts at the current sales rate",
+					"format": "decimal"
+				},
+				"stockout_date": {
+					"label": "Runs Out",
+					"description": "Date the stock runs out at the current sales rate",
+					"format": "date"
+				},
+				"reorder_date": {
+					"label": "Reorder By",
+					"description": "Stock-out date less the lead time",
+					"format": "date"
+				},
+				"lead_days": {
+					"label": "Lead Time (days)",
+					"description": "Lead time set in the Stock Planner",
+					"format": "integer"
+				},
+				"suggested_qty": {
+					"label": "Suggested Order",
+					"description": "Units to cover the lead time",
+					"format": "integer"
+				},
+				"status": {
+					"label": "Status",
+					"description": "Stock Planner status",
+					"format": "text"
+				},
+				"cost_price": {
+					"label": "Cost Price",
+					"description": "Cost price per unit",
+					"format": "currency"
+				},
+				"stock_value_at_cost": {
+					"label": "Stock Value",
+					"description": "Units on hand times cost price",
+					"format": "currency"
+				},
+				"product_edit_link": {
+					"label": "Edit Link",
+					"description": "Link to edit the product",
+					"format": "url"
+				}
+			}
+		}
+	},
+	"filters": {}
+}

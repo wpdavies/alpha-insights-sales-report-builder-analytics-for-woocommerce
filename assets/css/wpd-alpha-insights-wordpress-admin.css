@@ -130,7 +130,7 @@ table.display_meta.wpd-line-item-summary .wpd-meta {
 .wpd-table th.wpd-sortable::after {
     content: "\f347";
     font-family: 'Dashicons';
-    color: #03abee;
+    color: var(--alpha-primary, #138fdd);
     font-weight: 900;
     font-size: 14px;
     vertical-align: bottom;
@@ -140,7 +140,7 @@ table.display_meta.wpd-line-item-summary .wpd-meta {
     content: "\f343";
 }
 .wpd-table th.wpd-sortable.active {
-    border-bottom: solid 3px #03abee;
+    border-bottom: solid 3px var(--alpha-primary, #138fdd);
 }
 .wpd-table tbody tr:hover {
     background: #f7f7f7;
@@ -395,7 +395,7 @@ div#wpd-ai-dashboard-summary .wpd-license-inactive-button,
 /* Works on all admin pages across entire WordPress backend */
 
 /* Hide items that will be shown in third level */
-#adminmenu #toplevel_page_wpd-profit-reports .wp-submenu li.wpd-hidden-in-second-level {
+#adminmenu .wp-submenu li.wpd-hidden-in-second-level {
     display: none !important;
 }
 

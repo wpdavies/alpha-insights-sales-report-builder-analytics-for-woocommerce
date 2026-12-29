@@ -241,6 +241,17 @@ function wpdai_calculate_cost_profit_by_order( $order_id_or_object = null, $upda
 		$order_id = (int) $order_id_or_object;
 	}
 
+	// An order saved earlier in this request waits for its recalculation until shutdown (see
+	// WPDAI_Core::queue_order_recalculation()). Reading it first runs that now; recalculating it
+	// anyway makes the queued one unnecessary.
+	if ( $order_id > 0 && class_exists( 'WPDAI_Core', false ) ) {
+		if ( $update_values && ! $ignore_refunds ) {
+			WPDAI_Core::forget_order_recalculation( $order_id );
+		} else {
+			WPDAI_Core::flush_order_recalculation( $order_id );
+		}
+	}
+
 	$cache_key = $order_id . ':' . ( $update_values ? '1' : '0' ) . ':' . ( $ignore_refunds ? '1' : '0' );
 
 	// A no-refund calculation is never saved, so it is safe to reuse within the request even when forced.
@@ -449,6 +460,46 @@ function wpdai_get_bundle_contents_cost( $product ) {
 	}
 
 	return $contents_cost;
+
+}
+
+/**
+ * Load everything wpdai_get_cost_price_by_product_id() reads for many products at once: the posts, their
+ * parents (variations fall back to the parent's cost), post meta and product type terms.
+ *
+ * Without it each product costs a few queries; for a catalog of thousands (inventory value) that was
+ * about 11,000 queries and 10+ seconds, against a dozen queries this way.
+ *
+ * @since 6.0.0
+ * @param int[] $product_ids Product and variation IDs.
+ * @return void
+ */
+function wpdai_prime_product_cost_data( $product_ids ) {
+
+	global $wpdb;
+
+	$product_ids = array_values( array_unique( array_filter( array_map( 'absint', (array) $product_ids ) ) ) );
+	if ( empty( $product_ids ) ) {
+		return;
+	}
+
+	$parent_ids = array();
+	foreach ( array_chunk( $product_ids, 1000 ) as $chunk ) {
+		$placeholders = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		$parents = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT post_parent FROM {$wpdb->posts} WHERE ID IN ( {$placeholders} ) AND post_parent > 0", $chunk ) );
+		foreach ( (array) $parents as $parent_id ) {
+			$parent_ids[] = (int) $parent_id;
+		}
+	}
+
+	$all_ids = array_values( array_unique( array_merge( $product_ids, $parent_ids ) ) );
+
+	foreach ( array_chunk( $all_ids, 1000 ) as $chunk ) {
+		_prime_post_caches( $chunk, false, false );
+		update_meta_cache( 'post', $chunk );
+		update_object_term_cache( $chunk, array( 'product', 'product_variation' ) );
+	}
 
 }
 
@@ -782,7 +833,9 @@ function is_wpdai_page() {
 			|| $screen_post_type == 'google_ad_campaign'
 			|| $taxonomy == 'expense_category'
 			|| $taxonomy == 'suppliers'
+			|| $page == WPDAI_Admin_Menu::$dashboard_slug
 			|| $page == WPDAI_Admin_Menu::$sales_report_slug
+			|| $page == WPDAI_Admin_Menu::$inventory_slug
 			|| $page == WPDAI_Admin_Menu::$website_traffic_slug
 			|| $page == WPDAI_Admin_Menu::$experiments_slug
 			|| $page == WPDAI_Admin_Menu::$profit_loss_statement_slug
@@ -829,6 +882,10 @@ function wpdai_admin_page_url( $target ) {
 
 		return admin_url( 'admin.php') . '?page=' . WPDAI_Admin_Menu::$settings_slug . '&subpage=google-ads';
 
+	} elseif( $target === 'settings-ai' ) {
+
+		return admin_url( 'admin.php') . '?page=' . WPDAI_Admin_Menu::$settings_slug . '&subpage=ai';
+
 	} elseif( $target === 'settings-integrations' ) {
 
 		return admin_url( 'admin.php') . '?page=' . WPDAI_Admin_Menu::$settings_slug . '&subpage=integrations';
@@ -867,7 +924,23 @@ function wpdai_admin_page_url( $target ) {
 
 	} elseif( $target === 'reports-orders' ) {
 
-		return admin_url( 'admin.php') . '?page=' . WPDAI_Admin_Menu::$sales_report_slug;
+		return admin_url( 'admin.php') . '?page=' . WPDAI_Admin_Menu::$sales_report_slug . '&subpage=orders';
+
+	} elseif( $target === 'dashboard' ) {
+
+		return admin_url( 'admin.php') . '?page=' . WPDAI_Admin_Menu::$dashboard_slug;
+
+	} elseif( $target === 'settings-costs' ) {
+
+		return admin_url( 'admin.php') . '?page=' . WPDAI_Admin_Menu::$settings_slug . '&subpage=costs';
+
+	} elseif( $target === 'settings-tracking' ) {
+
+		return admin_url( 'admin.php') . '?page=' . WPDAI_Admin_Menu::$settings_slug . '&subpage=tracking';
+
+	} elseif( $target === 'settings-tools' ) {
+
+		return admin_url( 'admin.php') . '?page=' . WPDAI_Admin_Menu::$settings_slug . '&subpage=debug';
 
 	} elseif( $target === 'reports-products' ) {
 
@@ -883,15 +956,15 @@ function wpdai_admin_page_url( $target ) {
 
 	} elseif( $target === 'purchasing' ) {
 
-		return admin_url( 'admin.php') . '?page=' . WPDAI_Admin_Menu::$manage_expenses_slug . '&subpage=purchasing';
+		return admin_url( 'admin.php') . '?page=' . WPDAI_Admin_Menu::$inventory_slug . '&subpage=purchasing';
 
 	} elseif( $target === 'stock-planner' ) {
 
-		return admin_url( 'admin.php') . '?page=' . WPDAI_Admin_Menu::$manage_expenses_slug . '&subpage=stock-planner';
+		return admin_url( 'admin.php') . '?page=' . WPDAI_Admin_Menu::$inventory_slug . '&subpage=stock-planner';
 
 	} elseif( $target === 'pl-statement' ) {
 
-		return admin_url( 'admin.php') . '?page=' . WPDAI_Admin_Menu::$profit_loss_statement_slug;
+		return WPDAI_Admin_Menu::get_profit_loss_url();
 
 	} elseif( $target === 'facebook-report' ) {
 
@@ -1291,25 +1364,27 @@ function wpdai_checkbox( $name, $value = null, $label = null ) {
  */
 function wpdai_write_log( $data, $log = 'default' ) {
 
+	$log_directory = wpdai_debug_log_directory();
+
 	if ( $log === 'webhook' ) {
 
-		$filepath 	= WPD_AI_UPLOADS_FOLDER_SYSTEM . 'log/wpd_webhook_log.txt';
+		$filepath 	= $log_directory . 'wpd_webhook_log.txt';
 
 	} elseif ( $log === 'email' ) {
 
-		$filepath 	= WPD_AI_UPLOADS_FOLDER_SYSTEM . 'log/wpdai_email_log.txt';
+		$filepath 	= $log_directory . 'wpdai_email_log.txt';
 
 	} elseif ( $log === 'default' ) {
 
-		$filepath 	= WPD_AI_UPLOADS_FOLDER_SYSTEM . 'log/wpd_general_log.txt';
+		$filepath 	= $log_directory . 'wpd_general_log.txt';
 
 	} elseif ( $log === 'facebook' ) {
 
-		$filepath 	= WPD_AI_UPLOADS_FOLDER_SYSTEM . 'log/wpd_facebook_log.txt';
+		$filepath 	= $log_directory . 'wpd_facebook_log.txt';
 
 	} else {
 
-		$filepath 	= WPD_AI_UPLOADS_FOLDER_SYSTEM . 'log/wpd_' . $log . '_log.txt';
+		$filepath 	= $log_directory . 'wpd_' . sanitize_file_name( $log ) . '_log.txt';
 
 	}
 
@@ -1746,11 +1821,78 @@ function wpdai_get_available_payment_gateways() {
 				'title' => $gateway->get_method_title(),
 				'description' => $gateway->get_method_description(),
 				'enabled' => $gateway->enabled,
+				'automatic_fees' => wpdai_get_payment_gateway_fee_plugin( $gateway ),
 			);
 		}
 	}
 
 	return $gateways_data;
+
+}
+
+/**
+ * The payment plugin that records its real fee on each order, for a gateway whose fees Alpha Insights reads
+ * automatically (WPDAI_Order_Calculator::calculate_payment_gateway_fees, filter wpd_ai_payment_gateway_fee_meta_keys).
+ *
+ * Matched by the plugin folder the gateway class lives in, then by gateway ID.
+ *
+ * @since 6.0.0
+ * @param WC_Payment_Gateway $gateway Gateway.
+ * @return string Plugin name, or '' when its fees are not read automatically.
+ */
+function wpdai_get_payment_gateway_fee_plugin( $gateway ) {
+
+	// Plugin folder => name. Each of these saves the fee in a meta key the order calculator reads.
+	$plugins = array(
+		'woocommerce-gateway-stripe'  => 'WooCommerce Stripe Gateway',      // _stripe_fee
+		'woo-stripe-payment'          => 'Payment Plugins for Stripe',      // _stripe_fee
+		'woocommerce-paypal-payments' => 'WooCommerce PayPal Payments',     // PayPal Transaction Fee
+		'pymntpl-paypal-woocommerce'  => 'Payment Plugins for PayPal',      // _paypal_fee
+		'woocommerce-payments'        => 'WooPayments',                     // _wcpay_transaction_fee
+	);
+
+	// Gateway ID (or ID prefix) => name, for gateways not matched by folder.
+	$ids = array(
+		'paypal'               => 'WooCommerce PayPal Standard',            // PayPal Transaction Fee, from PayPal IPN
+		'woocommerce_payments' => 'WooPayments',
+		'hitpay'               => 'HitPay',                                 // HitPay_fees
+	);
+
+	$name = '';
+
+	if ( is_object( $gateway ) ) {
+		try {
+			$file = wp_normalize_path( (string) ( new ReflectionClass( $gateway ) )->getFileName() );
+			$root = trailingslashit( wp_normalize_path( WP_PLUGIN_DIR ) );
+			if ( 0 === strpos( $file, $root ) ) {
+				$folder = strtok( substr( $file, strlen( $root ) ), '/' );
+				if ( isset( $plugins[ $folder ] ) ) {
+					$name = $plugins[ $folder ];
+				}
+			}
+		} catch ( ReflectionException $e ) {
+			$name = '';
+		}
+
+		if ( '' === $name && isset( $gateway->id ) ) {
+			foreach ( $ids as $id => $label ) {
+				if ( $gateway->id === $id || 0 === strpos( (string) $gateway->id, $id . '_' ) ) {
+					$name = $label;
+					break;
+				}
+			}
+		}
+	}
+
+	/**
+	 * Filters the plugin named as recording this gateway's fees on each order. Return '' when its fees are
+	 * not read automatically. Pair with wpd_ai_payment_gateway_fee_meta_keys when adding a gateway.
+	 *
+	 * @since 6.0.0
+	 * @param string             $name    Plugin name, or ''.
+	 * @param WC_Payment_Gateway $gateway Gateway.
+	 */
+	return (string) apply_filters( 'wpd_ai_payment_gateway_fee_plugin', $name, $gateway );
 
 }
 
@@ -1878,8 +2020,10 @@ function wpdai_get_analytics_event_tracking_token() {
  *  @param int $order_id The order ID
  *  @return float The difference in gross profit
  * 
+ * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
  */
 function wpdai_calculate_gross_profit_difference_after_refunds( $order_id ) {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	$order_data_post_refunds = wpdai_calculate_cost_profit_by_order( $order_id, false );
 	$order_data_pre_refunds = wpdai_calculate_cost_profit_by_order( $order_id, true, true );

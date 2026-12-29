@@ -22,9 +22,7 @@ class WPDAI_Cost_Of_Goods_Manager {
 		add_action('wp_ajax_wpd_import_product_costs_batch', [__CLASS__, 'ajax_import_product_costs_batch']);
 		add_action('wpd_ai_product_costs_changed', [__CLASS__, 'invalidate_stats']);
 		add_action('wp_ajax_wpd_update_product_cost', [__CLASS__, 'ajax_update_product_cost']);
-		add_action('wp_ajax_wpd_export_cogs_csv', [__CLASS__, 'ajax_export_csv']);
 		add_action('wp_ajax_wpd_export_cogs_csv_batch', [__CLASS__, 'ajax_export_csv_batch']);
-		add_action('wp_ajax_wpd_import_product_cost', [__CLASS__, 'ajax_import_product_cost']);
 		add_action('wp_ajax_wpd_get_migration_count', [__CLASS__, 'ajax_get_migration_count']);
 		add_action('wp_ajax_wpd_migrate_cogs_data', [__CLASS__, 'ajax_migrate_cogs_data']);
 		add_action('wp_ajax_wpd_get_available_meta_keys', [__CLASS__, 'ajax_get_available_meta_keys']);
@@ -74,7 +72,7 @@ class WPDAI_Cost_Of_Goods_Manager {
 			'price_decimal_sep' => wc_get_price_decimal_separator(),
 			'price_thousand_sep' => wc_get_price_thousand_separator(),
 			'default_cost_percent' => $default_cost_percent,
-			'settings_url' => wpdai_admin_page_url('settings')
+			'settings_url' => wpdai_admin_page_url('settings-costs')
 		]);
 	}
 
@@ -1191,87 +1189,6 @@ class WPDAI_Cost_Of_Goods_Manager {
 	}
 
 	/**
-	 * AJAX: Export the whole catalog as one CSV download.
-	 *
-	 * Kept for backwards compatibility and direct links. The export button now uses
-	 * wpd_export_cogs_csv_batch, because on a large catalog this single request can outlast the
-	 * host's request time limit.
-	 */
-	public static function ajax_export_csv() {
-		check_ajax_referer(WPD_AI_AJAX_NONCE_ACTION, 'nonce');
-
-		if (!current_user_can('manage_woocommerce')) {
-			wp_die('Insufficient permissions');
-		}
-
-		// Get all products (no pagination for export)
-		$filters_raw = isset($_GET['filters']) ? sanitize_textarea_field( wp_unslash( $_GET['filters'] ) ) : '';
-		$filters = ! empty( $filters_raw ) ? json_decode( $filters_raw, true ) : [];
-		// Sanitize decoded JSON array according to WordPress standards
-		if ( ! empty( $filters ) && is_array( $filters ) ) {
-			$filters = wpdai_sanitize_json_decoded_array( $filters );
-		}
-		
-		$args = [
-			'post_type' => ['product', 'product_variation'],
-			'post_status' => 'publish',
-			'posts_per_page' => -1,
-			'fields' => 'ids'
-		];
-
-		if (!empty($filters['search'])) {
-			$args['s'] = sanitize_text_field($filters['search']);
-		}
-
-		$query = new WP_Query($args);
-		$product_ids = $query->posts;
-
-		// Long exports: allow more time where the host permits it
-		if ( function_exists( 'set_time_limit' ) && false === strpos( (string) ini_get( 'disable_functions' ), 'set_time_limit' ) ) {
-			@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Some hosts disallow it.
-		}
-
-		// Send rows as they're written rather than holding the whole file in an output buffer
-		while ( ob_get_level() > 0 ) {
-			@ob_end_clean(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-		}
-
-		// Set headers for CSV download
-		header('Content-Type: text/csv');
-		header('Content-Disposition: attachment; filename="cost-of-goods-' . gmdate('Y-m-d') . '.csv"');
-		header('X-Accel-Buffering: no');
-		
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Direct output to browser for CSV download is acceptable.
-		$output = fopen('php://output', 'w');
-		
-		fputcsv( $output, self::export_header_row() );
-
-		// Data rows, in chunks: load each chunk's data in a few queries, then release it from memory
-		foreach ( array_chunk( array_map( 'absint', (array) $product_ids ), self::EXPORT_CHUNK_SIZE ) as $product_id_chunk ) {
-
-			self::prime_product_chunk( $product_id_chunk );
-
-			foreach ( $product_id_chunk as $product_id ) {
-				$row = self::export_product_row( $product_id );
-				if ( null !== $row ) {
-					fputcsv( $output, $row );
-				}
-			}
-
-			// Send this chunk to the browser and release its products from memory
-			if ( function_exists( 'wpdai_flush_runtime_cache' ) ) {
-				wpdai_flush_runtime_cache();
-			}
-			flush();
-
-		}
-
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Direct output to browser for CSV download is acceptable.
-		fclose($output);
-		exit;
-	}
-
-	/**
 	 * Save one imported cost. Does not clear caches: the caller does that once for all rows.
 	 *
 	 * @since 5.18.3
@@ -1345,39 +1262,6 @@ class WPDAI_Cost_Of_Goods_Manager {
 	}
 
 	/**
-	 * AJAX: Import single product cost from CSV
-	 *
-	 * Kept for backwards compatibility. The import screen now sends rows in batches to
-	 * wpd_import_product_costs_batch.
-	 */
-	public static function ajax_import_product_cost() {
-		check_ajax_referer(WPD_AI_AJAX_NONCE_ACTION, 'nonce');
-
-		if (!current_user_can('manage_woocommerce')) {
-			wp_send_json_error(['message' => 'Insufficient permissions']);
-		}
-
-		$identifier = isset($_POST['identifier']) ? sanitize_text_field( wp_unslash( $_POST['identifier'] ) ) : '';
-		$identifier_type = isset($_POST['identifier_type']) ? sanitize_text_field( wp_unslash( $_POST['identifier_type'] ) ) : 'sku';
-		$cost = isset($_POST['cost']) ? sanitize_text_field( wp_unslash( $_POST['cost'] ) ) : '';
-
-		$result = self::import_one_product_cost( $identifier, $identifier_type, $cost );
-
-		if ( empty( $result['success'] ) ) {
-			wp_send_json_error( array( 'message' => $result['message'] ) );
-		}
-
-		self::clear_caches_after_cost_change( array( $result['product_id'] ) );
-
-		wp_send_json_success([
-			'message' => 'Cost updated successfully',
-			'product_id' => $result['product_id'],
-			'identifier' => $identifier,
-			'cost' => $result['cost']
-		]);
-	}
-
-	/**
 	 * AJAX: Import a batch of product costs from CSV.
 	 *
 	 * The import screen sends rows in batches, one request at a time, instead of one request per row
@@ -1446,21 +1330,6 @@ class WPDAI_Cost_Of_Goods_Manager {
 		self::clear_caches_after_cost_change( array_values( array_unique( $updated_product_ids ) ), $store_wide );
 
 		wp_send_json_success( array( 'results' => $results ) );
-	}
-
-	/**
-	 * Get list of popular COGS plugins and their meta keys
-	 */
-	private static function get_cogs_plugin_options() {
-		return [
-			'_wc_cog_cost' => 'WooCommerce Cost of Goods (SkyVerge)',
-			'_cogs_total_value' => 'WooCommerce 10.0+ (Native COGS)',
-			'_atum_purchase_price' => 'ATUM Inventory Management',
-			'_alg_wc_cog_cost' => 'Cost of Goods for WooCommerce (Algoritmika)',
-			'_yith_cog_cost' => 'YITH Cost of Goods',
-			'_wc_cost_of_good' => 'WC Cost of Goods (Various)',
-			'_purchase_price' => 'Purchase Price (Generic)',
-		];
 	}
 
 	/**

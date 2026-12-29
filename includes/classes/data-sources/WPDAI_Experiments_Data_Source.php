@@ -1055,109 +1055,109 @@ class WPDAI_Experiments_Data_Source extends WPDAI_Custom_Data_Source_Base {
 			'icon'   => 'analytics',
 			'totals' => array(
 				'eligible'        => array(
-					'label'       => __( 'Experiment - Eligible visitors', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Eligible visitors', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'        => 'number',
 					'format'      => 'integer',
 					'description' => __( 'Visitors who matched targeting before assignment.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				),
 				'assigned'        => array(
-					'label'       => __( 'Experiment - Assigned', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Assigned', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'        => 'number',
 					'format'      => 'integer',
 					'description' => __( 'Eligible visitors assigned to a variant (excludes holdout).', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				),
 				'exposed'         => array(
-					'label'       => __( 'Experiment - Exposures', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Exposures', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'        => 'number',
 					'format'      => 'integer',
 					'description' => __( 'Assigned visitors who actually saw the variant.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				),
 				'holdout'         => array(
-					'label'       => __( 'Experiment - Holdout', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Holdout', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'        => 'number',
 					'format'      => 'integer',
 					'description' => __( 'Eligible visitors withheld from the experiment.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				),
 				'conversions'     => array(
-					'label'       => __( 'Experiment - Conversions', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Conversions', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'        => 'number',
 					'format'      => 'integer',
 					'description' => __( 'Exposed visitors who completed the primary goal.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				),
 				'conversion_rate' => array(
-					'label'       => __( 'Experiment - Conversion rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Conversion rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'        => 'percentage',
 					'format'      => 'percentage',
 					'description' => __( 'Conversions divided by exposures.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				),
 				'sessions' => array(
-					'label'       => __( 'Experiment - Sessions', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Sessions', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'        => 'number',
 					'format'      => 'integer',
 					'description' => __( 'Unique sessions linked to an exposed assignment.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				),
 				'average_session_duration' => array(
-					'label'       => __( 'Experiment - Avg. session duration', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Avg. session duration', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'        => 'number',
 					'format'      => 'duration',
 					'description' => __( 'Average duration of exposed experiment sessions.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				),
 				'page_views_per_session' => array(
-					'label'       => __( 'Experiment - Page views / session', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Page views / session', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'        => 'number',
 					'format'      => 'decimal',
 					'description' => __( 'Average page views per exposed session.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				),
 				'product_page_views' => array(
-					'label'       => __( 'Experiment - Product page views', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Product page views', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'        => 'number',
 					'format'      => 'integer',
 					'description' => __( 'Product page views in exposed sessions.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				),
 				'add_to_carts' => array(
-					'label'       => __( 'Experiment - Add to carts', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Add to carts', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'        => 'number',
 					'format'      => 'integer',
 					'description' => __( 'Add to cart events in exposed sessions.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				),
 				'add_to_cart_value' => array(
-					'label'       => __( 'Experiment - Add to cart value', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Add to cart value', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'        => 'currency',
 					'format'      => 'currency',
 					'description' => __( 'Value of add to cart events in exposed sessions.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				),
 				'add_to_cart_rate' => array(
-					'label'       => __( 'Experiment - Add to cart rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Add to cart rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'        => 'percentage',
 					'format'      => 'percentage',
 					'description' => __( 'Add to carts divided by exposures.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				),
 				'initiate_checkouts' => array(
-					'label'       => __( 'Experiment - Initiate checkouts', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Initiate checkouts', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'        => 'number',
 					'format'      => 'integer',
 					'description' => __( 'Checkout starts in exposed sessions.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				),
 				'initiate_checkout_rate' => array(
-					'label'       => __( 'Experiment - Initiate checkout rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Initiate checkout rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'        => 'percentage',
 					'format'      => 'percentage',
 					'description' => __( 'Initiate checkouts divided by exposures.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				),
 				'transactions' => array(
-					'label'       => __( 'Experiment - Transactions', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Transactions', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'        => 'number',
 					'format'      => 'integer',
 					'description' => __( 'Purchase events in exposed sessions.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				),
 				'checkout_rate' => array(
-					'label'       => __( 'Experiment - Checkout rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Checkout rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'        => 'percentage',
 					'format'      => 'percentage',
 					'description' => __( 'Transactions divided by exposures.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				),
 				'transaction_value' => array(
-					'label'       => __( 'Experiment - Transaction value', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Transaction value', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'        => 'currency',
 					'format'      => 'currency',
 					'description' => __( 'Purchase value in exposed sessions.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
@@ -1167,28 +1167,28 @@ class WPDAI_Experiments_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
 		if ( $is_pro ) {
 			$totals['totals']['revenue'] = array(
-				'label'       => __( 'Experiment - Revenue', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'       => __( 'Revenue', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'        => 'currency',
 				'format'      => 'currency',
 				'description' => __( 'Attributed order revenue from exposed converting visitors.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'pro'         => true,
 			);
 			$totals['totals']['revenue_per_exposure'] = array(
-				'label'       => __( 'Experiment - Revenue per exposure', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'       => __( 'Revenue per exposure', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'        => 'currency',
 				'format'      => 'currency',
 				'description' => __( 'Attributed revenue divided by exposures, so variants with more traffic are not favoured.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'pro'         => true,
 			);
 			$totals['totals']['aov'] = array(
-				'label'       => __( 'Experiment - AOV', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'       => __( 'AOV', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'        => 'currency',
 				'format'      => 'currency',
 				'description' => __( 'Average order value of converting exposed visitors.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'pro'         => true,
 			);
 			$totals['totals']['profit'] = array(
-				'label'       => __( 'Experiment - Profit', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'       => __( 'Profit', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'        => 'currency',
 				'format'      => 'currency',
 				'description' => __( 'Attributed profit from exposed converting visitors.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
@@ -1211,139 +1211,139 @@ class WPDAI_Experiments_Data_Source extends WPDAI_Custom_Data_Source_Base {
 				'format' => 'integer',
 			),
 			'exposures'       => array(
-				'label'  => __( 'Experiment - Exposures', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Exposures', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'number',
 				'format' => 'integer',
 			),
 			'sessions' => array(
-				'label'  => __( 'Experiment - Sessions', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Sessions', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'number',
 				'format' => 'integer',
 			),
 			'average_session_duration' => array(
-				'label'  => __( 'Experiment - Avg. duration', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Avg. duration', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'number',
 				'format' => 'duration',
 			),
 			'page_views_per_session' => array(
-				'label'  => __( 'Experiment - Page views / session', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Page views / session', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'number',
 				'format' => 'decimal',
 			),
 			'product_page_views' => array(
-				'label'  => __( 'Experiment - Product page views', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Product page views', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'number',
 				'format' => 'integer',
 			),
 			'add_to_carts' => array(
-				'label'  => __( 'Experiment - Add to carts', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Add to carts', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'number',
 				'format' => 'integer',
 			),
 			'add_to_cart_value' => array(
-				'label'  => __( 'Experiment - Add to cart value', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Add to cart value', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'currency',
 				'format' => 'currency',
 			),
 			'add_to_cart_rate' => array(
-				'label'  => __( 'Experiment - Add to cart rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Add to cart rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'percentage',
 				'format' => 'percentage',
 			),
 			'initiate_checkouts' => array(
-				'label'  => __( 'Experiment - Initiate checkouts', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Initiate checkouts', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'number',
 				'format' => 'integer',
 			),
 			'initiate_checkout_rate' => array(
-				'label'  => __( 'Experiment - Initiate checkout rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Initiate checkout rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'percentage',
 				'format' => 'percentage',
 			),
 			'transactions' => array(
-				'label'  => __( 'Experiment - Transactions', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Transactions', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'number',
 				'format' => 'integer',
 			),
 			'checkout_rate' => array(
-				'label'  => __( 'Experiment - Checkout rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Checkout rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'percentage',
 				'format' => 'percentage',
 			),
 			'transaction_value' => array(
-				'label'  => __( 'Experiment - Transaction value', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Transaction value', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'currency',
 				'format' => 'currency',
 			),
 			'conversions'     => array(
-				'label'  => __( 'Experiment - Conversions', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Conversions', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'number',
 				'format' => 'integer',
 			),
 			'conversion_rate' => array(
-				'label'  => __( 'Experiment - Conversion rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Conversion rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'percentage',
 				'format' => 'percentage',
 			),
 			'lift'            => array(
-				'label'  => __( 'Experiment - Lift vs control (%)', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
-				'type'   => 'number',
-				'format' => 'decimal',
+				'label'  => __( 'Lift vs control', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'type'   => 'percentage',
+				'format' => 'percentage',
 			),
 		);
 
 		if ( $is_pro ) {
 			$columns['revenue'] = array(
-				'label'  => __( 'Experiment - Revenue', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Revenue', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'currency',
 				'format' => 'currency',
 				'pro'    => true,
 			);
 			$columns['revenue_per_exposure'] = array(
-				'label'       => __( 'Experiment - Revenue per exposure', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'       => __( 'Revenue per exposure', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'        => 'currency',
 				'format'      => 'currency',
 				'description' => __( 'Attributed revenue divided by exposures, so variants with more traffic are not favoured.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'pro'         => true,
 			);
 			$columns['aov'] = array(
-				'label'  => __( 'Experiment - AOV', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'AOV', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'currency',
 				'format' => 'currency',
 				'pro'    => true,
 			);
 			$columns['profit'] = array(
-				'label'  => __( 'Experiment - Profit', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Profit', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'currency',
 				'format' => 'currency',
 				'pro'    => true,
 			);
 			$columns['conversion_rate_low'] = array(
-				'label'  => __( 'Experiment - Conversion rate low', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Conversion rate low', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'percentage',
 				'format' => 'percentage',
 				'pro'    => true,
 			);
 			$columns['conversion_rate_high'] = array(
-				'label'  => __( 'Experiment - Conversion rate high', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Conversion rate high', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'percentage',
 				'format' => 'percentage',
 				'pro'    => true,
 			);
 			$columns['p_value'] = array(
-				'label'  => __( 'Experiment - P-value', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'P-value', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'number',
 				'format' => 'decimal',
 				'pro'    => true,
 			);
 			$columns['significant'] = array(
-				'label'  => __( 'Experiment - Significant', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Significant', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'number',
 				'format' => 'integer',
 				'pro'    => true,
 			);
 			$columns['ready'] = array(
-				'label'  => __( 'Experiment - Sample ready', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'  => __( 'Sample ready', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'type'   => 'number',
 				'format' => 'integer',
 				'pro'    => true,
@@ -1352,52 +1352,52 @@ class WPDAI_Experiments_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
 		$categorized_fields = array(
 			array(
-				'label' => __( 'Experiment - Exposures', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label' => __( 'Exposures', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'value' => 'exposures',
 				'type'  => 'number',
 			),
 			array(
-				'label' => __( 'Experiment - Conversions', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label' => __( 'Conversions', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'value' => 'conversions',
 				'type'  => 'number',
 			),
 			array(
-				'label' => __( 'Experiment - Conversion rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label' => __( 'Conversion rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'value' => 'conversion_rate',
 				'type'  => 'percentage',
 			),
 			array(
-				'label' => __( 'Experiment - Lift vs control', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label' => __( 'Lift vs control', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'value' => 'lift',
 				'type'  => 'number',
 			),
 			array(
-				'label' => __( 'Experiment - Add to carts', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label' => __( 'Add to carts', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'value' => 'add_to_carts',
 				'type'  => 'number',
 			),
 			array(
-				'label' => __( 'Experiment - Add to cart rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label' => __( 'Add to cart rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'value' => 'add_to_cart_rate',
 				'type'  => 'percentage',
 			),
 			array(
-				'label' => __( 'Experiment - Initiate checkouts', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label' => __( 'Initiate checkouts', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'value' => 'initiate_checkouts',
 				'type'  => 'number',
 			),
 			array(
-				'label' => __( 'Experiment - Initiate checkout rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label' => __( 'Initiate checkout rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'value' => 'initiate_checkout_rate',
 				'type'  => 'percentage',
 			),
 			array(
-				'label' => __( 'Experiment - Transactions', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label' => __( 'Transactions', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'value' => 'transactions',
 				'type'  => 'number',
 			),
 			array(
-				'label' => __( 'Experiment - Checkout rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label' => __( 'Checkout rate', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'value' => 'checkout_rate',
 				'type'  => 'percentage',
 			),
@@ -1405,7 +1405,7 @@ class WPDAI_Experiments_Data_Source extends WPDAI_Custom_Data_Source_Base {
 
 		if ( $is_pro ) {
 			$categorized_fields[] = array(
-				'label' => __( 'Experiment - Revenue', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label' => __( 'Revenue', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'value' => 'revenue',
 				'type'  => 'currency',
 			);
@@ -1415,21 +1415,21 @@ class WPDAI_Experiments_Data_Source extends WPDAI_Custom_Data_Source_Base {
 			'totals'           => $totals,
 			'data_by_date'     => array(
 				'exposures_by_date'   => array(
-					'label'             => __( 'Experiment - Exposures over time', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'             => __( 'Exposures over time', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'description'       => __( 'Visitors who saw a variant, counted by assignment date.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'              => 'integer',
 					'format'            => 'integer',
 					'chart_calculation' => 'sum',
 				),
 				'conversions_by_date' => array(
-					'label'             => __( 'Experiment - Conversions over time', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'             => __( 'Conversions over time', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'description'       => __( 'Primary-goal conversions, counted by assignment date.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'              => 'integer',
 					'format'            => 'integer',
 					'chart_calculation' => 'sum',
 				),
 				'exposures_by_experiment_by_date' => array(
-					'label'             => __( 'Experiment - Hits by experiment', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'             => __( 'Hits by experiment', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'description'       => __( 'Exposures over time, one series per experiment.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'              => 'integer',
 					'format'            => 'integer',
@@ -1437,7 +1437,7 @@ class WPDAI_Experiments_Data_Source extends WPDAI_Custom_Data_Source_Base {
 					'multi_dimensional' => true,
 				),
 				'lift_by_variant_by_date' => array(
-					'label'             => __( 'Experiment - Daily lift vs control', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'             => __( 'Daily lift vs control', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'description'       => __( 'Relative conversion-rate lift versus the control arm, one series per variant (control omitted because it is the 0% baseline).', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'              => 'percentage',
 					'format'            => 'percentage',
@@ -1445,7 +1445,7 @@ class WPDAI_Experiments_Data_Source extends WPDAI_Custom_Data_Source_Base {
 					'multi_dimensional' => true,
 				),
 				'conversion_rate_by_variant_by_date' => array(
-					'label'             => __( 'Experiment - Conversion rate by variant', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'             => __( 'Conversion rate by variant', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'description'       => __( 'Daily conversion rate for each variant, including the control arm.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'type'              => 'percentage',
 					'format'            => 'percentage',
@@ -1455,7 +1455,7 @@ class WPDAI_Experiments_Data_Source extends WPDAI_Custom_Data_Source_Base {
 			),
 			'categorized_data' => array(
 				'variants' => array(
-					'label'         => __( 'Experiment - Results by variant', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'         => __( 'Results by variant', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'description'   => __( 'Results by experiment variant.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'icon'          => 'analytics',
 					'type'          => 'count',
@@ -1465,7 +1465,7 @@ class WPDAI_Experiments_Data_Source extends WPDAI_Custom_Data_Source_Base {
 			),
 			'data_table'       => array(
 				'variants' => array(
-					'label'       => __( 'Experiment - Results by variant', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'label'       => __( 'Results by variant', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'description' => __( 'Per-arm exposures, conversions, lift, and funnel rates.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'icon'        => 'table_chart',
 					'columns'     => $columns,

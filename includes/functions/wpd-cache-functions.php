@@ -433,6 +433,7 @@ function wpdai_delete_order_cache_by_order_ids( $order_ids ) {
 
 		// Invalidate the cache
 		delete_option( 'wpd_ai_all_orders_cached' );
+		delete_transient( 'wpd_ai_order_calculation_backlog' );
 
 	}
 	
@@ -559,6 +560,7 @@ function wpdai_delete_all_order_data_cache() {
 	wpdai_write_log( 'Execution of WC Orders cache delete succesfully completed. Process took ' . $total_time_elapsed . ' seconds and ' . $memory_usage . ' memory usage.', 'cache' );
 
 	delete_option( 'wpd_ai_all_orders_cached' );
+	delete_transient( 'wpd_ai_order_calculation_backlog' );
 
 	return true;
 
@@ -570,8 +572,10 @@ function wpdai_delete_all_order_data_cache() {
  * 
  * 	@param WC_Order|WC_Order_Refund $order
  * 	
- **/
+ * * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
+*/
 function wpdai_clear_wc_order_object_cache( $order ) {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	if ( ! method_exists($order, 'get_id') ) {
 		return false;
@@ -588,8 +592,10 @@ function wpdai_clear_wc_order_object_cache( $order ) {
  * 
  *	Deletes all order meta overrides
  * 
+ * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
  */
 function wpdai_delete_order_meta_overrides( $order_id ) {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	$order = wc_get_order( $order_id );
 
@@ -1341,6 +1347,13 @@ function wpdai_report_order_calculation_budget_reached() {
 
 	$budget = (float) apply_filters( 'wpd_ai_report_order_calculation_time_budget', 25 );
 
+	// A person looking at a report or the Dashboard sees the calculation banner, which works through the
+	// backlog in short batches and refreshes the figures. With a big backlog, show what is ready rather than
+	// keep them waiting the full budget for figures that will still be partial.
+	if ( wpdai_is_interactive_report_request() && wpdai_get_order_calculation_backlog() >= (int) apply_filters( 'wpd_ai_report_order_calculation_backlog_threshold', 500 ) ) {
+		$budget = min( $budget, (float) apply_filters( 'wpd_ai_report_order_calculation_time_budget_backlog', 4 ) );
+	}
+
 	if ( $budget <= 0 ) {
 		return false;
 	}
@@ -1420,8 +1433,10 @@ function wpdai_count_orders_without_calculation_cache() {
  *
  * 	@return array|bool An array of order IDs, empty if none found, false on failure
  * 
- **/
+ * * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
+*/
 function wpdai_get_order_ids_with_calculation_cache() {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	// Load WPDB
 	global $wpdb;
@@ -1547,3 +1562,208 @@ function wpdai_delete_order_calculations_in_object_cache( $order_ids = array() )
 	return count( $order_ids );
 
 }
+
+/**
+ * Mark this request as a person viewing a report or the Dashboard, who sees the order calculation banner.
+ * Live share visitors, emails and AI tools are not interactive.
+ *
+ * @since 6.0.0
+ * @param bool|null $set True to mark the request. Null to read.
+ * @return bool
+ */
+function wpdai_is_interactive_report_request( $set = null ) {
+	static $interactive = false;
+	if ( null !== $set ) {
+		$interactive = (bool) $set;
+	}
+	return $interactive;
+}
+
+/**
+ * Orders with no calculation yet, counted at most once a minute.
+ *
+ * @since 6.0.0
+ * @return int
+ */
+function wpdai_get_order_calculation_backlog() {
+	$backlog = get_transient( 'wpd_ai_order_calculation_backlog' );
+	if ( false === $backlog ) {
+		$backlog = wpdai_count_orders_without_calculation_cache();
+		set_transient( 'wpd_ai_order_calculation_backlog', $backlog, MINUTE_IN_SECONDS );
+	}
+	return (int) $backlog;
+}
+
+/**
+ * Orders the current report left out because they were not calculated yet, and the message it gave.
+ *
+ * The sales data source records them; the report and Dashboard responses swap that message for the
+ * calculation banner. Reset before each report build.
+ *
+ * @since 6.0.0
+ * @param int|null    $count   Orders to add, null to read, -1 to reset.
+ * @param string|null $message The message given for them.
+ * @return array{count: int, messages: string[]}
+ */
+function wpdai_deferred_orders( $count = null, $message = null ) {
+	static $deferred = array( 'count' => 0, 'messages' => array() );
+	if ( -1 === $count ) {
+		$deferred = array( 'count' => 0, 'messages' => array() );
+	} elseif ( null !== $count ) {
+		$deferred['count'] += (int) $count;
+		if ( is_string( $message ) && '' !== $message ) {
+			$deferred['messages'][] = $message;
+		}
+	}
+	return $deferred;
+}
+
+/**
+ * Every order the calculation covers (the same orders wpdai_count_orders_without_calculation_cache counts).
+ *
+ * @since 6.0.0
+ * @return int
+ */
+function wpdai_count_orders_for_calculation() {
+	global $wpdb;
+	if ( function_exists( 'wpdai_is_hpos_enabled' ) && wpdai_is_hpos_enabled() ) {
+		$count = $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}wc_orders WHERE type = 'shop_order'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	} else {
+		$count = $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'shop_order'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+	return (int) $count;
+}
+
+/**
+ * How far the order calculation has got: for the banner on reports and the Dashboard.
+ *
+ * The time left comes from how fast the remaining count fell over the last few minutes, from samples kept
+ * in the option wpd_ai_order_calculation_progress (one at most every 10 seconds).
+ *
+ * @since 6.0.0
+ * @return array{total: int, calculated: int, remaining: int, percent: float, eta_seconds: int|null}
+ */
+function wpdai_get_order_calculation_progress() {
+
+	$remaining = wpdai_count_orders_without_calculation_cache();
+	$total     = max( $remaining, wpdai_count_orders_for_calculation() );
+	$now       = time();
+
+	set_transient( 'wpd_ai_order_calculation_backlog', $remaining, MINUTE_IN_SECONDS );
+
+	$samples = get_option( 'wpd_ai_order_calculation_progress', array() );
+	$samples = is_array( $samples ) ? $samples : array();
+
+	if ( 0 === $remaining ) {
+		if ( $samples ) {
+			delete_option( 'wpd_ai_order_calculation_progress' );
+		}
+	} else {
+		$last = end( $samples );
+		// More left than last time: costs changed and the calculations were cleared. Start again.
+		if ( $last && $remaining > (int) $last[1] ) {
+			$samples = array();
+			$last    = false;
+		}
+		if ( ! $last || $now - (int) $last[0] >= 10 ) {
+			$samples[] = array( $now, $remaining );
+			// Keep the last 10 minutes.
+			$samples = array_values( array_filter( $samples, function ( $sample ) use ( $now ) {
+				return $now - (int) $sample[0] <= 10 * MINUTE_IN_SECONDS;
+			} ) );
+			update_option( 'wpd_ai_order_calculation_progress', $samples, false );
+		}
+	}
+
+	$eta = null;
+	if ( $remaining > 0 && count( $samples ) >= 2 ) {
+		$first   = reset( $samples );
+		$elapsed = $now - (int) $first[0];
+		$done    = (int) $first[1] - $remaining;
+		if ( $elapsed >= 15 && $done > 0 ) {
+			$eta = (int) ceil( $remaining / ( $done / $elapsed ) );
+		}
+	}
+
+	return array(
+		'total'       => $total,
+		'calculated'  => $total - $remaining,
+		'remaining'   => $remaining,
+		'percent'     => $total > 0 ? round( ( $total - $remaining ) / $total * 100, 1 ) : 100.0,
+		'eta_seconds' => $eta,
+	);
+
+}
+
+/**
+ * The calculation banner's progress, when the report just built left orders out and the viewer can run
+ * calculations. Also takes the "orders left out" message out of the errors, since the banner says it.
+ *
+ * @since 6.0.0
+ * @param string[] $errors Errors from the report build.
+ * @return array{errors: string[], calculating: array|null}
+ */
+function wpdai_report_calculation_status( array $errors ) {
+	$deferred = wpdai_deferred_orders();
+	if ( $deferred['count'] <= 0 || ! wpdai_is_interactive_report_request() || ! function_exists( 'wpdai_is_user_authorized_to_use_alpha_insights' ) || ! wpdai_is_user_authorized_to_use_alpha_insights() ) {
+		return array( 'errors' => $errors, 'calculating' => null );
+	}
+	$progress            = wpdai_get_order_calculation_progress();
+	$progress['skipped'] = $deferred['count'];
+	return array(
+		'errors'      => array_values( array_diff( $errors, $deferred['messages'] ) ),
+		'calculating' => $progress['remaining'] > 0 ? $progress : null,
+	);
+}
+
+/**
+ * AJAX: calculate a batch of orders while a report or the Dashboard is open, then return the progress.
+ *
+ * Shares the background collector's lock, so the two never work at the same time. Each call works for a few
+ * seconds (filter wpd_ai_order_calculation_ajax_time_budget, default 8), newest orders first.
+ *
+ * @since 6.0.0
+ * @return void
+ */
+function wpdai_ajax_calculate_orders() {
+
+	if ( ! wpdai_verify_ajax_request() ) {
+		return;
+	}
+
+	// peek: report progress only, for a page that is about to load figures. Calculates nothing.
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked by wpdai_verify_ajax_request().
+	$peek     = ! empty( $_POST['peek'] );
+	$worked   = 0;
+	$lock_key = 'wpd_ai_order_cache_collector_lock';
+
+	if ( $peek && 0 === wpdai_get_order_calculation_backlog() ) {
+		wp_send_json_success( array( 'total' => 0, 'calculated' => 0, 'remaining' => 0, 'percent' => 100, 'eta_seconds' => 0, 'worked' => 0 ) );
+	}
+
+	if ( ! $peek && ! get_transient( $lock_key ) ) {
+		set_transient( $lock_key, time(), MINUTE_IN_SECONDS );
+		$budget = (float) apply_filters( 'wpd_ai_order_calculation_ajax_time_budget', 8 );
+		$result = wpdai_build_order_calculation_cache_batch(
+			array(
+				'time_budget' => $budget > 0 ? $budget : 8,
+				'max_per_run' => 2500,
+				'force'       => true,
+				'followup'    => false,
+			)
+		);
+		delete_transient( $lock_key );
+		$worked = is_int( $result ) ? $result : 0;
+	}
+
+	$progress           = wpdai_get_order_calculation_progress();
+	$progress['worked'] = $worked;
+
+	if ( 0 === $progress['remaining'] ) {
+		update_option( 'wpd_ai_all_orders_cached', 1 );
+	}
+
+	wp_send_json_success( $progress );
+
+}
+add_action( 'wp_ajax_wpd_ai_calculate_orders', 'wpdai_ajax_calculate_orders' );

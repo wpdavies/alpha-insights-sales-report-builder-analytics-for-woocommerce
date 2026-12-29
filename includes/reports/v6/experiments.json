@@ -1,0 +1,298 @@
+{
+    "template_id": "experiments",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "Removed the exposures doughnut: the results table has the same split."
+            ]
+        }
+    ],
+    "schema": 2,
+    "dashboard_id": "experiments",
+    "name": "A/B Tests",
+    "description": "Your A/B test results: exposures, conversions, lift and funnel rates per variant.",
+    "filters": {
+        "date_preset": "last_30_days",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": "previous_period",
+        "data_filters": []
+    },
+    "menu_order": "55",
+    "report_category": "marketing",
+    "appear_in_menu": true,
+    "realtime_data": false,
+    "widgets": [
+        {
+            "id": "widget_exp_exposed",
+            "display": "number",
+            "title": "Exposures",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "experiments.exposed",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "experiments.sessions",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "icon": "activity",
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_exp_conversions",
+            "display": "number",
+            "title": "Conversions",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "experiments.conversions",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "experiments.add_to_carts",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "icon": "shopping_cart",
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_exp_cr",
+            "display": "number",
+            "title": "Conversion rate",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "experiments.conversion_rate",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "experiments.add_to_cart_rate",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "icon": "percent",
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_exp_atc",
+            "display": "number",
+            "title": "Add to carts",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "experiments.add_to_carts",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "experiments.initiate_checkouts",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "icon": "shopping_cart",
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_exp_table",
+            "display": "table",
+            "title": "Results by variant",
+            "data": {
+                "metrics": [],
+                "list": "experiments.variants",
+                "columns": [
+                    "experiment_name",
+                    "variant_name",
+                    "exposures",
+                    "conversions",
+                    "conversion_rate",
+                    "lift",
+                    "add_to_carts",
+                    "initiate_checkouts",
+                    "transactions",
+                    "average_session_duration",
+                    "revenue",
+                    "revenue_per_exposure",
+                    "aov",
+                    "significant"
+                ]
+            },
+            "options": {
+                "page_size": 50,
+                "searchable": true,
+                "sortable": true,
+                "max_height": 360
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 2,
+                    "w": 12,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "widget_exp_hits_by_experiment",
+            "display": "line",
+            "title": "Hits by experiment",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "experiments.exposures_by_experiment_by_date",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 8,
+                    "w": 6,
+                    "h": 7
+                }
+            }
+        },
+        {
+            "id": "widget_exp_chart",
+            "display": "line",
+            "title": "Exposures and conversions",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "experiments.exposures_by_date",
+                        "shape": "over_time",
+                        "label": "Exposures"
+                    },
+                    {
+                        "metric": "experiments.conversions",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 8,
+                    "w": 6,
+                    "h": 7
+                }
+            }
+        },
+        {
+            "id": "widget_exp_cr_by_variant",
+            "display": "line",
+            "title": "Conversion rate by variant",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "experiments.conversion_rate_by_variant_by_date",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 15,
+                    "w": 6,
+                    "h": 7
+                }
+            }
+        },
+        {
+            "id": "widget_exp_lift_chart",
+            "display": "line",
+            "title": "Daily lift vs control",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "experiments.lift_by_variant_by_date",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 15,
+                    "w": 6,
+                    "h": 7
+                }
+            }
+        }
+    ]
+}

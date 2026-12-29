@@ -1,8 +1,13 @@
+<!--
+title: Cache-Safe Event Tracking
+seo_title: Cache-Safe WooCommerce Tracking With Page Caching | Alpha Insights
+description: How Alpha Insights tracks accurately on fully cached WooCommerce pages, with browser storage and Checkout Only cookie mode.
+-->
 <h2>Cache-Safe Event Tracking</h2>
 
 <p>Cache-safe analytics is the only frontend event-tracking loader in Alpha Insights. It stores session identity in the browser (<code>localStorage</code>) and does not send PHP <code>Set-Cookie</code> headers for analytics on cached pages. That keeps full-page HTML cache compatible with session tracking.</p>
 
-<p>Configure storage and attribution under <strong>Alpha Insights → Settings → General Settings → Alpha Analytics &amp; Event Tracking</strong>.</p>
+<p>Configure storage and attribution under <strong>Alpha Insights → Settings → Tracking</strong>.</p>
 
 <h3>How it works</h3>
 <p>Two scripts load on the storefront when WooCommerce event tracking is enabled:</p>

@@ -1,0 +1,233 @@
+{
+	"entity": "marketing",
+	"label": "Marketing (all ad platforms)",
+	"group": "marketing",
+	"pro": true,
+	"metrics": {
+		"total_ad_spend": {
+			"label": "Total Ad Spend",
+			"description": "Ad spend across every connected ad platform (Meta and Google Ads) in the period.",
+			"format": "currency",
+			"good": "down",
+			"synonyms": [
+				"ad spend",
+				"marketing spend",
+				"media spend"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "marketing.totals.total_ad_spend",
+				"over_time": "marketing.data_by_date.ad_spend_by_date"
+			}
+		},
+		"marketing_efficiency_ratio": {
+			"label": "Marketing Efficiency Ratio (MER)",
+			"description": "Net sales (excl. tax) for the whole store divided by total ad spend: how many dollars of sales each ad dollar sits against, whatever channel the sale came from.",
+			"format": "decimal",
+			"good": "up",
+			"synonyms": [
+				"mer",
+				"blended roas",
+				"total roas"
+			],
+			"popular": true,
+			"pro": true,
+			"shapes": {
+				"total": "marketing.totals.marketing_efficiency_ratio",
+				"over_time": "marketing.data_by_date.marketing_efficiency_ratio_by_date"
+			}
+		},
+		"ad_spend_percent_of_revenue": {
+			"label": "Ad Spend % of Net Sales",
+			"description": "Total ad spend as a share of net sales (excl. tax).",
+			"format": "percentage",
+			"good": "down",
+			"synonyms": [
+				"ad spend ratio",
+				"marketing cost ratio"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "marketing.totals.ad_spend_percent_of_revenue"
+			}
+		},
+		"blended_cost_per_new_customer": {
+			"label": "Blended Cost per New Customer",
+			"description": "Total ad spend divided by every new customer in the period, from any channel (blended CAC).",
+			"format": "currency",
+			"good": "down",
+			"synonyms": [
+				"blended cac",
+				"cac",
+				"customer acquisition cost"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "marketing.totals.blended_cost_per_new_customer"
+			}
+		},
+		"profit_after_ad_spend": {
+			"label": "Gross Profit After Ad Spend",
+			"description": "Store gross profit less total ad spend.",
+			"format": "currency",
+			"good": "up",
+			"synonyms": [
+				"contribution",
+				"profit after marketing"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "marketing.totals.profit_after_ad_spend",
+				"over_time": "marketing.data_by_date.profit_after_ad_spend_by_date"
+			}
+		},
+		"profit_after_ad_spend_margin": {
+			"label": "Margin After Ad Spend",
+			"description": "Gross profit after ad spend as a share of net sales.",
+			"format": "percentage",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "marketing.totals.profit_after_ad_spend_margin"
+			}
+		},
+		"paid_order_count": {
+			"label": "Orders From Ads",
+			"description": "Orders the ad platforms’ campaigns brought in (tracked by Alpha Insights).",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "marketing.totals.paid_order_count"
+			}
+		},
+		"paid_revenue": {
+			"label": "Revenue From Ads",
+			"description": "Revenue of the orders the campaigns brought in.",
+			"format": "currency",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "marketing.totals.paid_revenue"
+			}
+		},
+		"paid_profit": {
+			"label": "Profit From Ad Orders",
+			"description": "Gross profit of the orders the campaigns brought in, before ad spend.",
+			"format": "currency",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "marketing.totals.paid_profit"
+			}
+		},
+		"paid_new_customer_count": {
+			"label": "New Customers From Ads",
+			"description": "New customers whose first order came from a campaign.",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "marketing.totals.paid_new_customer_count"
+			}
+		},
+		"paid_return_on_ad_spend": {
+			"label": "ROAS From Tracked Orders",
+			"description": "Revenue of the orders the campaigns brought in, divided by ad spend.",
+			"format": "decimal",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "marketing.totals.paid_return_on_ad_spend"
+			}
+		},
+		"paid_revenue_percent": {
+			"label": "Share of Sales From Ads",
+			"description": "Revenue from ad orders as a share of net sales.",
+			"format": "percentage",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "marketing.totals.paid_revenue_percent"
+			}
+		},
+		"new_customer_count": {
+			"label": "New Customers (all channels)",
+			"description": "First-time customers in the period, from any channel.",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "marketing.totals.new_customer_count"
+			}
+		},
+		"ad_platforms_with_spend": {
+			"label": "Ad Platforms With Spend",
+			"description": "Connected ad platforms that spent in the period.",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "marketing.totals.ad_platforms_with_spend"
+			}
+		}
+	},
+	"dimensions": {
+		"ad_platform_data": {
+			"id": "ad_platform",
+			"label": "Ad platform",
+			"description": "Spend, orders, revenue and acquisition cost per ad platform.",
+			"source": "marketing.categorized_data.ad_platform_data",
+			"fields": {
+				"ad_spend": {
+					"label": "Ad Spend",
+					"format": "currency",
+					"metric": "marketing.total_ad_spend"
+				},
+				"percent_of_ad_spend": {
+					"label": "Share of Spend",
+					"format": "percentage"
+				},
+				"order_count": {
+					"label": "Orders",
+					"format": "integer",
+					"metric": "marketing.paid_order_count"
+				},
+				"revenue": {
+					"label": "Revenue",
+					"format": "currency",
+					"metric": "marketing.paid_revenue"
+				},
+				"profit": {
+					"label": "Profit Before Ad Spend",
+					"format": "currency",
+					"metric": "marketing.paid_profit"
+				},
+				"profit_after_ad_spend": {
+					"label": "Profit After Ad Spend",
+					"format": "currency"
+				},
+				"return_on_ad_spend": {
+					"label": "ROAS",
+					"format": "decimal",
+					"metric": "marketing.paid_return_on_ad_spend"
+				},
+				"new_customer_count": {
+					"label": "New Customers",
+					"format": "integer",
+					"metric": "marketing.paid_new_customer_count"
+				},
+				"cost_per_new_customer": {
+					"label": "Cost per New Customer",
+					"format": "currency"
+				},
+				"cost_per_order": {
+					"label": "Cost per Order",
+					"format": "currency"
+				}
+			}
+		}
+	},
+	"lists": {},
+	"filters": {}
+}

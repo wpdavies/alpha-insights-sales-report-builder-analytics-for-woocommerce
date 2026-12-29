@@ -1,0 +1,365 @@
+{
+	"entity": "expenses",
+	"label": "Expenses",
+	"group": "sales",
+	"pro": true,
+	"metrics": {
+		"total_amount_paid": {
+			"label": "Total Expenses Paid",
+			"description": "Total amount of expenses that have been paid",
+			"format": "currency",
+			"good": "down",
+			"synonyms": [
+				"overheads",
+				"opex",
+				"operating expenses"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "expenses.totals.total_amount_paid",
+				"over_time": "expenses.data_by_date.amount_paid_by_date"
+			}
+		},
+		"total_amount_unpaid": {
+			"label": "Total Unpaid Expenses",
+			"description": "Total amount of expenses that are still unpaid",
+			"format": "currency",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"total": "expenses.totals.total_amount_unpaid",
+				"over_time": "expenses.data_by_date.amount_unpaid_by_date"
+			}
+		},
+		"total_amount": {
+			"label": "Total Expenses (Paid + Unpaid)",
+			"description": "Total amount of all expenses (paid + unpaid)",
+			"format": "currency",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"total": "expenses.totals.total_amount"
+			}
+		},
+		"total_expense_count": {
+			"label": "Total Expense Count",
+			"description": "Total number of expenses recorded",
+			"format": "integer",
+			"good": "neutral",
+			"pro": true,
+			"shapes": {
+				"total": "expenses.totals.total_expense_count"
+			}
+		},
+		"total_unpaid_expense_count": {
+			"label": "Unpaid Expense Count",
+			"description": "Number of expenses that are still unpaid",
+			"format": "integer",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"total": "expenses.totals.total_unpaid_expense_count"
+			}
+		},
+		"total_paid_expense_count": {
+			"label": "Paid Expense Count",
+			"description": "Number of expenses that have been paid",
+			"format": "integer",
+			"good": "neutral",
+			"pro": true,
+			"shapes": {
+				"total": "expenses.totals.total_paid_expense_count"
+			}
+		},
+		"total_standard_expense_count": {
+			"label": "Non-Recurring Expense Count",
+			"description": "Number of one-time/standard expenses",
+			"format": "integer",
+			"good": "neutral",
+			"pro": true,
+			"shapes": {
+				"total": "expenses.totals.total_standard_expense_count"
+			}
+		},
+		"total_recurring_expense_count": {
+			"label": "Recurring Expense Count",
+			"description": "Total number of recurring expense instances",
+			"format": "integer",
+			"good": "neutral",
+			"pro": true,
+			"shapes": {
+				"total": "expenses.totals.total_recurring_expense_count"
+			}
+		},
+		"total_unique_recurring_expense_count": {
+			"label": "Unique Recurring Expense Count",
+			"description": "Number of unique recurring expense types",
+			"format": "integer",
+			"good": "neutral",
+			"pro": true,
+			"shapes": {
+				"total": "expenses.totals.total_unique_recurring_expense_count"
+			}
+		},
+		"average_expenses_per_day": {
+			"label": "Average Expenses Amount Per Day",
+			"description": "Average daily expense amount",
+			"format": "currency",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"total": "expenses.totals.average_expenses_per_day"
+			}
+		},
+		"daily_average_expense_count": {
+			"label": "Daily Average Expense Count",
+			"description": "Average number of expenses per day",
+			"format": "decimal",
+			"good": "neutral",
+			"pro": true,
+			"shapes": {
+				"total": "expenses.totals.daily_average_expense_count"
+			}
+		},
+		"daily_average_expense_amount": {
+			"label": "Daily Average Expense Amount",
+			"description": "Average daily expense amount (alternative calculation)",
+			"format": "currency",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"total": "expenses.totals.daily_average_expense_amount"
+			}
+		}
+	},
+	"dimensions": {
+		"supplier_expense_data": {
+			"id": "expense_supplier",
+			"label": "Expense supplier",
+			"description": "Expense breakdown by supplier",
+			"source": "expenses.categorized_data.supplier_expense_data",
+			"fields": {
+				"total_amount": {
+					"label": "Total Amount",
+					"format": "currency",
+					"metric": "expenses.total_amount"
+				},
+				"total_amount_paid": {
+					"label": "Total Amount Paid",
+					"format": "currency",
+					"metric": "expenses.total_amount_paid"
+				},
+				"total_amount_unpaid": {
+					"label": "Total Amount Unpaid",
+					"format": "currency",
+					"metric": "expenses.total_amount_unpaid"
+				},
+				"total_expense_count": {
+					"label": "Total Expense Count",
+					"format": "integer",
+					"metric": "expenses.total_expense_count"
+				},
+				"percent_of_total_expenses": {
+					"label": "Percent Of Total Expenses",
+					"format": "percentage"
+				}
+			},
+			"pro": true
+		},
+		"parent_expense_type_categories": {
+			"id": "expense_category",
+			"label": "Expense category",
+			"description": "Expense breakdown by parent category",
+			"source": "expenses.categorized_data.parent_expense_type_categories",
+			"fields": {
+				"total_amount": {
+					"label": "Total Amount",
+					"format": "currency",
+					"metric": "expenses.total_amount"
+				},
+				"total_amount_paid": {
+					"label": "Total Amount Paid",
+					"format": "currency",
+					"metric": "expenses.total_amount_paid"
+				},
+				"total_amount_unpaid": {
+					"label": "Total Amount Unpaid",
+					"format": "currency",
+					"metric": "expenses.total_amount_unpaid"
+				},
+				"total_expense_count": {
+					"label": "Total Expense Count",
+					"format": "integer",
+					"metric": "expenses.total_expense_count"
+				},
+				"percent_of_total_expenses": {
+					"label": "Percent Of Total Expenses",
+					"format": "percentage"
+				}
+			},
+			"pro": true
+		},
+		"child_expense_type_categories": {
+			"id": "expense_subcategory",
+			"label": "Expense subcategory",
+			"description": "Expense breakdown by child category",
+			"source": "expenses.categorized_data.child_expense_type_categories",
+			"fields": {
+				"total_amount": {
+					"label": "Total Amount",
+					"format": "currency",
+					"metric": "expenses.total_amount"
+				},
+				"total_amount_paid": {
+					"label": "Total Amount Paid",
+					"format": "currency",
+					"metric": "expenses.total_amount_paid"
+				},
+				"total_amount_unpaid": {
+					"label": "Total Amount Unpaid",
+					"format": "currency",
+					"metric": "expenses.total_amount_unpaid"
+				},
+				"total_expense_count": {
+					"label": "Total Expense Count",
+					"format": "integer",
+					"metric": "expenses.total_expense_count"
+				},
+				"percent_of_total_expenses": {
+					"label": "Percent Of Total Expenses",
+					"format": "percentage"
+				}
+			},
+			"pro": true
+		}
+	},
+	"lists": {
+		"expenses": {
+			"label": "Expenses",
+			"source": "expenses.data_table.expenses",
+			"columns": {
+				"post_id": {
+					"label": "Expense ID",
+					"description": "Unique expense post ID",
+					"format": "text"
+				},
+				"title": {
+					"label": "Expense Title",
+					"description": "Title/description of the expense",
+					"format": "text"
+				},
+				"date_created": {
+					"label": "Date Created",
+					"description": "Date when expense was created",
+					"format": "date"
+				},
+				"date_paid": {
+					"label": "Date Paid",
+					"description": "Date when expense was paid (site local date)",
+					"format": "date"
+				},
+				"date_paid_local": {
+					"label": "Date Paid (Local)",
+					"description": "Date when expense was paid in the site timezone",
+					"format": "datetime"
+				},
+				"date_paid_unix": {
+					"label": "Date Paid (Unix)",
+					"description": "Date paid as Unix timestamp",
+					"format": "datetime"
+				},
+				"reference": {
+					"label": "Reference",
+					"description": "Expense reference source",
+					"format": "text"
+				},
+				"reference_number": {
+					"label": "Reference Number",
+					"description": "Reference number for the expense",
+					"format": "text"
+				},
+				"amount_paid": {
+					"label": "Amount Paid",
+					"description": "Amount paid in original currency",
+					"format": "currency"
+				},
+				"amount_paid_currency": {
+					"label": "Original Currency",
+					"description": "Currency of the original payment",
+					"format": "badge"
+				},
+				"amount_paid_converted": {
+					"label": "Converted Amount",
+					"description": "Amount converted to base currency",
+					"format": "currency"
+				},
+				"converted_to_currency": {
+					"label": "Converted Currency",
+					"description": "Currency the amount was converted to",
+					"format": "badge"
+				},
+				"expense_type": {
+					"label": "Expense Type",
+					"description": "Type/category of expense",
+					"format": "badge"
+				},
+				"expense_type_string": {
+					"label": "Expense Type String",
+					"description": "String representation of expense type",
+					"format": "text"
+				},
+				"recurring_expense": {
+					"label": "Recurring Expense",
+					"description": "Whether this is a recurring expense",
+					"format": "boolean"
+				},
+				"is_paid": {
+					"label": "Is Paid",
+					"description": "Whether this is a recurring expense",
+					"format": "boolean"
+				}
+			}
+		}
+	},
+	"filters": {
+		"expense_category": {
+			"label": "Expense Category",
+			"description": "Filter by expense category",
+			"type": "multi_select",
+			"data_source": "localized",
+			"localized_key": "expenses.expense_categories"
+		},
+		"paid_unpaid": {
+			"label": "Paid / Unpaid",
+			"description": "Filter by paid / unpaid",
+			"type": "multi_select",
+			"data_source": "static",
+			"options": [
+				{
+					"value": "paid",
+					"label": "Paid"
+				},
+				{
+					"value": "unpaid",
+					"label": "Unpaid"
+				}
+			]
+		},
+		"recurring_one_time": {
+			"label": "Recurring / One-Time",
+			"description": "Filter by recurring / one-time",
+			"type": "multi_select",
+			"data_source": "static",
+			"options": [
+				{
+					"value": "recurring",
+					"label": "Recurring"
+				},
+				{
+					"value": "one_time",
+					"label": "One-Time"
+				}
+			]
+		}
+	}
+}

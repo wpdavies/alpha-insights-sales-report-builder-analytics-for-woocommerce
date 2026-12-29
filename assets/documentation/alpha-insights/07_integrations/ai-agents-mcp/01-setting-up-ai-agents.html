@@ -1,49 +1,60 @@
-<h2>Setting Up AI Agents (MCP)</h2>
-<p>Alpha Insights can share your store data with AI assistants such as Claude, Cursor and VS Code. Once connected, you can ask questions in plain English, like "What was my net profit last month?" or "Which products lost money this quarter?", and the assistant answers with the same figures as your Alpha Insights reports.</p>
-<p>The connection uses the <strong>Model Context Protocol (MCP)</strong>, an open standard that AI assistants use to read data from other systems. Access is <strong>read-only</strong>: an assistant can read your reports, but it cannot change orders, costs, settings or anything else in your store.</p>
+<!--
+title: Connect an AI App to WooCommerce (MCP Setup)
+seo_title: WooCommerce MCP Setup: Connect Claude, Cursor & VS Code
+description: Step-by-step WooCommerce MCP setup with Alpha Insights. Turn on AI access, create a secure connection and add your store to Claude Code, Claude Desktop, Cursor or VS Code.
+-->
+<h2>Connect an AI App to WooCommerce (MCP Setup)</h2>
+<p>This guide connects an AI app, such as Claude Code, Claude Desktop, Cursor or VS Code, to your WooCommerce store through the Alpha Insights MCP server. Once connected, you can ask questions in plain English, like "What was my net profit last month?" or "Which products lost money this quarter?", and the app answers with the same figures as your Alpha Insights reports.</p>
+<p>New to MCP? Read <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/woocommerce-mcp-server/">WooCommerce MCP Server Explained</a> first. It takes two minutes.</p>
 
 <h3>What You Need</h3>
 <ul>
 <li><strong>WordPress 6.9 or later.</strong> Alpha Insights uses the WordPress Abilities API, which was added in 6.9.</li>
-<li><strong>The MCP Adapter plugin.</strong> This free plugin from WordPress.org serves your site's abilities to AI assistants. WooCommerce uses it too, so you may already have it. The AI Agents screen links straight to it.</li>
-<li><strong>HTTPS.</strong> Your site must use HTTPS: assistants sign in with a password that is sent with every request, and WordPress turns Application Passwords off on sites without HTTPS.</li>
-<li><strong>An AI client that supports MCP</strong>, such as Claude Code, Claude Desktop, Cursor or VS Code.</li>
+<li><strong>The MCP Adapter plugin.</strong> This free plugin from WordPress.org serves your site's abilities to AI apps. WooCommerce uses it too, so you may already have it. The AI settings screen links straight to it.</li>
+<li><strong>HTTPS.</strong> Apps sign in with a password that is sent with every request, and WordPress turns Application Passwords off on sites without HTTPS. Local development sites are fine.</li>
+<li><strong>An AI app that supports MCP</strong>, such as Claude Code, Claude Desktop, Cursor or VS Code.</li>
 </ul>
-<p>AI agent access is included in both the free and Pro versions. Pro adds expenses, Facebook and Google Ads campaigns, subscriptions and realtime activity to what assistants can read.</p>
+<p>Connecting an AI app is included in both the free and Pro versions of <a href="https://wpdavies.dev/plugins/alpha-insights/">Alpha Insights</a>. Pro adds expenses, Meta and Google Ads, marketing, retention, inventory, subscriptions and realtime activity to what apps can read, and lets apps draft reports for you.</p>
 
-<h3>Step 1: Turn On AI Agent Access</h3>
+<h3>Step 1: Choose Who Can Use AI</h3>
 <ol>
-<li>Go to <strong>Alpha Insights → Settings → Integrations</strong>.</li>
-<li>Click <strong>AI Agents (MCP)</strong>.</li>
-<li>Check the <strong>Requirements</strong> list at the top. Every item needs a green tick. If the MCP Adapter is missing, use the <strong>Install the MCP Adapter</strong> or <strong>Activate it</strong> link.</li>
-<li>Tick <strong>Allow AI agents to read Alpha Insights data</strong>.</li>
-<li>Under <strong>Allowed users</strong>, tick each user who may connect an assistant. Only users who can manage WooCommerce are listed. You don't need to tick yourself: connecting in Step 2 adds you.</li>
-<li>Leave the <strong>Rate limit</strong> at 60 requests per minute unless you have a reason to change it.</li>
+<li>Go to <strong>Alpha Insights → Settings → AI</strong>.</li>
+<li>In the <strong>General</strong> card, under <strong>Who can use AI</strong>, add each person who may ask AI questions or connect an AI app. Only users with the <code>manage_woocommerce</code> capability can be added (administrators and shop managers have it). You don't need to add yourself: creating a connection in Step 3 adds you.</li>
+<li>Leave <strong>Share customer names and contact details with AI</strong> off unless you need it. Sales, products and order numbers are always shared; names, emails and addresses are removed while this is off.</li>
+<li>Leave the <strong>Request limit</strong> at 60 requests per minute unless you have a reason to change it.</li>
 <li>Click <strong>Save Changes</strong>.</li>
 </ol>
-<p>Access is off until you turn it on, and nobody is allowed until you tick them. An assistant gets the access of the user it signs in as, and it can see everything Alpha Insights reports, including profit and customer details. Only allow people you trust with that data.</p>
+<p>AI can see your profit, so only add people you trust with that data. The people in <strong>Who can use AI</strong> are the same for every AI feature in Alpha Insights, including <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/ask-ai-in-reports/">Ask AI in your reports</a>.</p>
 
-<h3>Step 2: Connect Your AI Client</h3>
+<h3>Step 2: Turn On AI App Access</h3>
 <ol>
-<li>On the same screen, under <strong>Step 1: Connect an AI client</strong>, give the connection a name, such as "Claude Code" or "Laptop".</li>
-<li>Choose the <strong>Server</strong> (see below).</li>
-<li>Click <strong>Connect an AI client</strong>.</li>
+<li>Scroll to the <strong>Connect an AI app (MCP)</strong> card.</li>
+<li>Check <strong>Requirements</strong>. Only checks that need attention are shown. If the MCP Adapter is missing, use the <strong>Install the MCP Adapter</strong> or <strong>Activate it</strong> link.</li>
+<li>Tick <strong>Allow AI apps to read Alpha Insights data</strong> and click <strong>Save Changes</strong>. While this is off, every AI app is refused.</li>
 </ol>
-<p>Alpha Insights creates a sign-in for your user (a WordPress Application Password) and fills it into the setup for each AI client below the button. Copy the one for your client, as described in the next steps. The sign-in is shown only once: if you lose it, click <strong>Connect an AI client</strong> again to create another.</p>
-<p>If you weren't on the <strong>Allowed users</strong> list yet, connecting adds you. Create one connection for each client or computer, so you can revoke each on its own. The AI client gets your user's access, so connect as a user you're happy for it to act as.</p>
-<p>Choose which server to connect to:</p>
-<ul>
-<li><strong>Alpha Insights only</strong> (<code>/wp-json/alpha-insights/mcp</code>): lists the Alpha Insights tools directly, with instructions that help the assistant use them well. Recommended.</li>
-<li><strong>Default server</strong> (<code>/wp-json/mcp/mcp-adapter-default-server</code>): the MCP Adapter's shared server, which also includes WooCommerce's own tools and those of other plugins. Use this if you want one connection for both WooCommerce and Alpha Insights.</li>
-</ul>
 
-<h3>Step 3: Add It to Your AI Client</h3>
+<h3>Step 3: Create a Connection</h3>
+<ol>
+<li>Under <strong>1. Create a connection</strong>, give the connection a name, such as "Claude Code" or "Work laptop".</li>
+<li>Choose the server:
+<ul>
+<li><strong>Alpha Insights only</strong> (<code>/wp-json/alpha-insights/mcp</code>): just the Alpha Insights tools, with instructions that help the AI use them well. Recommended.</li>
+<li><strong>Alpha Insights and WooCommerce</strong> (<code>/wp-json/mcp/mcp-adapter-default-server</code>): the MCP Adapter's shared server, which also has WooCommerce's own store-management tools and those of other plugins. Use this for one connection to both.</li>
+</ul>
+</li>
+<li>Click <strong>Create connection</strong>.</li>
+</ol>
+<p>Alpha Insights creates a WordPress Application Password for your user and fills it into the setup for each AI app. <strong>The password is shown only once.</strong> If you lose it, create another connection. Make one connection for each app or computer, so you can sign each out on its own. The app gets your user's access.</p>
+
+<h3>Step 4: Add It to Your AI App</h3>
+<p>Under <strong>2. Add it to your app</strong>, pick the tab for your app and click <strong>Copy</strong>.</p>
+
 <h4>Claude Code</h4>
-<p>Click <strong>Copy</strong> next to <strong>Claude Code</strong> and run the command in your terminal. It looks like this, with your sign-in already filled in:</p>
+<p>Run the copied command in your terminal. It looks like this, with your details filled in:</p>
 <pre><code>claude mcp add --transport http alpha-insights https://your-store.com/wp-json/alpha-insights/mcp --header "Authorization: Basic YOUR_ENCODED_CREDENTIALS"</code></pre>
 
 <h4>Claude Desktop, Cursor and other clients</h4>
-<p>Add the JSON shown on the AI Agents screen to your client's MCP configuration file, for example <code>claude_desktop_config.json</code> for Claude Desktop or <code>.cursor/mcp.json</code> for Cursor. It uses the WordPress MCP proxy, which needs <a href="https://nodejs.org/">Node.js</a> installed on your computer:</p>
+<p>Add the copied JSON to the app's MCP configuration file, for example <code>claude_desktop_config.json</code> for Claude Desktop or <code>.cursor/mcp.json</code> for Cursor. It runs the WordPress MCP proxy, which needs <a href="https://nodejs.org/">Node.js</a> on your computer:</p>
 <pre><code>{
     "mcpServers": {
         "alpha-insights": {
@@ -57,34 +68,35 @@
         }
     }
 }</code></pre>
-<p>Restart the client after saving the file.</p>
+<p>Restart the app after saving the file.</p>
 
 <h4>VS Code</h4>
-<p>Add the JSON shown on the AI Agents screen to <code>.vscode/mcp.json</code> in your project.</p>
+<p>Add the copied JSON to <code>.vscode/mcp.json</code> in your project.</p>
 
 <h4>Already have an Application Password?</h4>
-<p>Open <strong>Use an existing Application Password instead</strong> under the Connect button and paste it in. The setups below fill in with it. It stays in your browser tab and is never saved.</p>
+<p>Open <strong>Use an existing Application Password instead</strong> and paste it in. The setups fill in with it. It stays in your browser tab and is never saved.</p>
 
 <h4>Web-based assistants</h4>
-<p>Web connectors in ChatGPT and claude.ai sign in with OAuth, which this connection does not use. To use Alpha Insights with Claude, use Claude Desktop or Claude Code.</p>
+<p>Web connectors in claude.ai and ChatGPT sign in with OAuth, which this connection does not use. Use a desktop or command-line app, such as Claude Desktop or Claude Code. If you'd rather not install anything, use <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/ask-ai-in-reports/">Ask AI</a> inside your reports instead (Pro).</p>
 
-<h3>Step 4: Test the Connection</h3>
+<h3>Step 5: Test It</h3>
 <ol>
-<li>Click <strong>Test connection</strong> on the AI Agents screen. It checks that you are allowed, runs the Alpha Insights tools on your server, and confirms both MCP servers are online and Application Passwords are available.</li>
-<li>In your AI client, ask something like: <em>"Using Alpha Insights, what was my net profit last month, and how does it compare with the month before?"</em></li>
+<li>Under <strong>3. Test it</strong>, click <strong>Test connection</strong>. It checks that you are allowed, runs the Alpha Insights tools on your server and confirms the MCP servers are online.</li>
+<li>In your AI app, ask: <em>"Using Alpha Insights, what was my net profit last month, and how does it compare with the month before?"</em></li>
 </ol>
-<p>Every request an assistant makes appears under <strong>Recent agent requests</strong> on the AI Agents screen, with the user, the tool, the date range and how long it took.</p>
+<p>Every request an app makes appears under <strong>Recent app requests</strong>, with the user, the tool, the date range and how long it took.</p>
 
-<h3>Turning Access Off</h3>
+<h3>Signing an App Out</h3>
 <ul>
-<li>To stop one assistant, click <strong>Revoke</strong> next to it under <strong>Your connections</strong> on the AI Agents screen. You can also revoke Application Passwords in the user's WordPress profile.</li>
-<li>To stop one user, untick them under <strong>Allowed users</strong> and save.</li>
-<li>To stop everyone, untick <strong>Allow AI agents to read Alpha Insights data</strong> and save. Every request is then refused.</li>
+<li><strong>One app:</strong> click <strong>Revoke</strong> next to it under <strong>Your connections</strong>. It is signed out straight away. You can also revoke Application Passwords in the user's WordPress profile.</li>
+<li><strong>One person:</strong> remove them from <strong>Who can use AI</strong> and save.</li>
+<li><strong>Everyone:</strong> untick <strong>Allow AI apps to read Alpha Insights data</strong> and save.</li>
 </ul>
 
 <h3>Next Steps</h3>
 <ul>
-<li><a href="/documentation/alpha-insights/integrations/ai-agents-mcp/02-what-ai-agents-can-read.html">What AI Agents Can Read</a>: the data and tools available, and example questions.</li>
-<li><a href="/documentation/alpha-insights/integrations/ai-agents-mcp/03-ai-agents-troubleshooting.html">AI Agents Troubleshooting</a>: fixes for common connection problems.</li>
-<li><a href="/documentation/alpha-insights/developers/ai-agents-api/01-abilities-rest-and-mcp-reference.html">Abilities, REST and MCP Reference</a>: tool inputs and outputs for developers.</li>
+<li><a href="/documentation/alpha-insights/integrations/ai-agents-mcp/what-ai-agents-can-read/">What AI Can See and Do</a>: the data and tools, with example questions.</li>
+<li><a href="/documentation/alpha-insights/integrations/ai-agents-mcp/ai-report-drafts/">Let AI Build Your Reports</a> (Pro): ask your AI app to create or change a report.</li>
+<li><a href="/documentation/alpha-insights/integrations/ai-agents-mcp/ai-agents-troubleshooting/">WooCommerce MCP Troubleshooting</a>: fixes for common connection problems.</li>
+<li><a href="/documentation/alpha-insights/developers/ai-agents-api/abilities-rest-and-mcp-reference/">Abilities, REST and MCP Reference</a>: tool inputs and outputs for developers.</li>
 </ul>

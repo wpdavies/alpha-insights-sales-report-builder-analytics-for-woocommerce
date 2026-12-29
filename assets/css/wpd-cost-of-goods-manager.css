@@ -22,7 +22,7 @@
 
 .wpd-cogs-container .wpd-cogs-title {
     font-size: 24px;
-    font-weight: 600;
+    font-weight: 500;
     color: #1f2937;
     margin: 0 0 8px 0;
 }
@@ -67,7 +67,7 @@
 
 .wpd-cogs-stat-value {
     font-size: 24px;
-    font-weight: 600;
+    font-weight: 500;
     color: #1f2937;
 }
 
@@ -111,7 +111,7 @@
 #wpd-cogs-search:focus,
 #wpd-cogs-per-page:focus {
     outline: none;
-    border-color: #03abee;
+    border-color: var(--alpha-primary, #138fdd);
     box-shadow: 0 0 0 3px rgba(3, 171, 238, 0.1);
 }
 
@@ -122,7 +122,7 @@
     left: 0;
     right: 0;
     background: #e0f2fe; /* Light blue to match changed rows */
-    border-top: 3px solid #03abee; /* Blue to match theme */
+    border-top: 3px solid var(--alpha-primary, #138fdd); /* Blue to match theme */
     padding: 12px 24px;
     font-size: 13px;
     color: #0c4a6e; /* Darker blue for text */
@@ -133,7 +133,7 @@
 }
 
 #wpd-cogs-unsaved-banner .dashicons {
-    color: #03abee; /* Blue to match theme */
+    color: var(--alpha-primary, #138fdd); /* Blue to match theme */
     margin-right: 4px;
 }
 
@@ -260,7 +260,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
     padding: 12px 16px;
     text-align: left;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     color: #374151;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -288,13 +288,13 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 .wpd-cogs-sortable.asc::after {
     content: '↑';
     opacity: 1;
-    color: #03abee;
+    color: var(--alpha-primary, #138fdd);
 }
 
 .wpd-cogs-sortable.desc::after {
     content: '↓';
     opacity: 1;
-    color: #03abee;
+    color: var(--alpha-primary, #138fdd);
 }
 
 .wpd-cogs-table tbody tr {
@@ -309,7 +309,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 /* Highlight entire row when it has unsaved changes */
 .wpd-cogs-table tbody tr.wpd-cogs-row-changed {
     background: #e0f2fe; /* Light blue background */
-    border-left: 3px solid #03abee; /* Blue left border accent */
+    border-left: 3px solid var(--alpha-primary, #138fdd); /* Blue left border accent */
 }
 
 .wpd-cogs-table tbody tr.wpd-cogs-row-changed:hover {
@@ -477,7 +477,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
     border: none !important;
     box-shadow: none !important;
     font-size: 14px;
-    font-weight: 600; /* Make actual values bold */
+    font-weight: 500; /* Make actual values bold */
     transition: all 0.2s ease;
     background: transparent !important;
     outline: none !important;
@@ -496,31 +496,31 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 }
 
 .wpd-cogs-cost-input-wrapper:focus-within {
-    border-color: #03abee;
+    border-color: var(--alpha-primary, #138fdd);
     box-shadow: 0 0 0 3px rgba(3, 171, 238, 0.1);
 }
 
 .wpd-cogs-cost-input-wrapper:has(.wpd-cogs-cost-input.wpd-cogs-changed) {
-    border-color: #03abee;
+    border-color: var(--alpha-primary, #138fdd);
     border-width: 2px;
 }
 
 .wpd-cogs-cost-input-wrapper:has(.wpd-cogs-cost-input.wpd-cogs-saved) {
-    border-color: #10b981;
+    border-color: #15803d;
     background: #ecfdf5;
 }
 
 .wpd-cogs-cost-input-wrapper:has(.wpd-cogs-cost-input.wpd-cogs-error) {
-    border-color: #ef4444;
+    border-color: #b91c1c;
     background: #fef2f2;
 }
 
 .wpd-cogs-save-indicator {
     position: absolute;
     right: 8px;
-    color: #10b981;
+    color: #15803d;
     font-size: 16px;
-    font-weight: bold;
+    font-weight: 500;
 }
 
 /* Margin & Profit */
@@ -547,7 +547,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 }
 
 .wpd-cogs-stock-qty {
-    font-weight: 600;
+    font-weight: 500;
     color: #1f2937;
     display: block;
     margin-bottom: 4px;
@@ -590,7 +590,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 
 .wpd-cogs-edit-btn:hover {
     background: #f3f4f6;
-    color: #03abee;
+    color: var(--alpha-primary, #138fdd);
 }
 
 /* Pagination */
@@ -627,13 +627,13 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 
 .wpd-cogs-page-btn:hover {
     background: #f9fafb;
-    border-color: #03abee;
+    border-color: var(--alpha-primary, #138fdd);
 }
 
 .wpd-cogs-page-btn.active {
-    background: #03abee;
+    background: var(--alpha-primary, #138fdd);
     color: #fff;
-    border-color: #03abee;
+    border-color: var(--alpha-primary, #138fdd);
 }
 
 .wpd-cogs-page-btn:disabled {
@@ -689,7 +689,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 
 .wpd-cogs-progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #03abee, #0390c7);
+    background: linear-gradient(90deg, var(--alpha-primary, #138fdd), #0390c7);
     transition: width 0.3s ease;
 }
 
@@ -772,7 +772,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
     margin-bottom: 16px;
     color: #1f2937;
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .wpd-cogs-help-panel h4 {
@@ -780,7 +780,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
     margin-bottom: 12px;
     color: #374151;
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .wpd-cogs-help-panel p {
@@ -828,7 +828,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
     background: #138fdd;
     color: white;
     border-radius: 50%;
-    font-weight: 700;
+    font-weight: 500;
     font-size: 18px;
     flex-shrink: 0;
 }
@@ -841,7 +841,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
     margin-top: 0;
     margin-bottom: 8px;
     color: #1f2937;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .wpd-cogs-help-level-content p {
@@ -1004,7 +1004,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 .wpd-cogs-modal-header h2 {
     margin: 0;
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 500;
     color: #1f2937;
 }
 
@@ -1056,7 +1056,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 .wpd-cogs-import-step h3 {
     margin: 0 0 12px 0;
     font-size: 18px;
-    font-weight: 600;
+    font-weight: 500;
     color: #1f2937;
 }
 
@@ -1083,7 +1083,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
     color: white;
     border-radius: 50%;
     font-size: 18px;
-    font-weight: bold;
+    font-weight: 500;
 }
 
 .wpd-cogs-import-step p {
@@ -1120,7 +1120,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 
 .wpd-cogs-preview-table th {
     background: #f9fafb;
-    font-weight: 600;
+    font-weight: 500;
     color: #374151;
 }
 
@@ -1183,7 +1183,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 
 .wpd-cogs-import-progress .wpd-cogs-progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #03abee, #0390c7);
+    background: linear-gradient(90deg, var(--alpha-primary, #138fdd), #0390c7);
     transition: width 0.3s ease;
 }
 
@@ -1237,7 +1237,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 .wpd-cogs-result-number {
     display: block;
     font-size: 28px;
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1;
     color: #1f2937;
 }
@@ -1253,7 +1253,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 .wpd-cogs-result-label {
     display: block;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     color: #6b7280;
@@ -1275,7 +1275,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
     margin: 0 0 16px 0;
     color: #1f2937;
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 500;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1321,7 +1321,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
     margin: 0 0 16px 0;
     color: #1f2937;
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .wpd-cogs-log-list {
@@ -1349,7 +1349,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 }
 
 .wpd-cogs-log-item.success {
-    border-left-color: #10b981;
+    border-left-color: #15803d;
 }
 
 .wpd-cogs-log-item.skipped {
@@ -1357,7 +1357,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 }
 
 .wpd-cogs-log-item.wpd-error {
-    border-left-color: #ef4444;
+    border-left-color: #b91c1c;
 }
 
 .wpd-cogs-log-icon {
@@ -1369,7 +1369,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
     border-radius: 50%;
     flex-shrink: 0;
     font-size: 14px;
-    font-weight: bold;
+    font-weight: 500;
     margin-top: 2px;
 }
 
@@ -1403,14 +1403,14 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 
 .wpd-cogs-log-row {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     color: #6b7280;
     white-space: nowrap;
 }
 
 .wpd-cogs-log-identifier {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     color: #138fdd;
     font-family: monospace;
     background: #eff6ff;
@@ -1448,7 +1448,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 .wpd-cogs-bulk-preview h4 {
     margin: 0 0 12px 0;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     color: #0c4a6e;
 }
 
@@ -1468,7 +1468,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 
 .wpd-cogs-migrate-selector label {
     display: block;
-    font-weight: 600;
+    font-weight: 500;
     margin-bottom: 8px;
     color: #1e293b;
 }
@@ -1490,7 +1490,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 }
 
 .wpd-cogs-migrate-info-title {
-    font-weight: 600;
+    font-weight: 500;
     color: #0c4a6e;
     margin-bottom: 8px;
 }
@@ -1510,7 +1510,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 }
 
 .wpd-cogs-migrate-warning-title {
-    font-weight: 600;
+    font-weight: 500;
     color: #92400e;
     margin-bottom: 8px;
 }
@@ -1535,7 +1535,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 
 .wpd-cogs-migrate-samples th {
     background: #f1f5f9;
-    font-weight: 600;
+    font-weight: 500;
     color: #475569;
 }
 
@@ -1577,7 +1577,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
     align-items: center;
     justify-content: center;
     color: white;
-    font-weight: 600;
+    font-weight: 500;
     font-size: 12px;
 }
 
@@ -1596,7 +1596,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 }
 
 .wpd-cogs-migrate-results-title {
-    font-weight: 600;
+    font-weight: 500;
     color: #166534;
     margin-bottom: 10px;
 }
@@ -1618,7 +1618,7 @@ body:has(#wpd-cogs-unsaved-banner:visible) #wpd-cogs-floating-buttons,
 }
 
 .wpd-cogs-migrate-errors-title {
-    font-weight: 600;
+    font-weight: 500;
     color: #991b1b;
     margin-bottom: 10px;
 }

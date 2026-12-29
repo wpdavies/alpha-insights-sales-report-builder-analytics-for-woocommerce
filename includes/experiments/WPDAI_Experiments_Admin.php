@@ -215,6 +215,15 @@ class WPDAI_Experiments_Admin {
 			self::render_edit();
 			return;
 		}
+
+		// Results report, shown inside A/B Tests rather than under Reports
+		$subpage = isset( $_GET['subpage'] ) ? sanitize_key( wp_unslash( $_GET['subpage'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( 'results' === $subpage ) {
+			$report = new WPDAI_Report_Builder( 'experiments' );
+			$report->output_report();
+			return;
+		}
+
 		self::render_list();
 	}
 
@@ -616,21 +625,6 @@ class WPDAI_Experiments_Admin {
 		<?php endif; ?>
 		<div class="wpd-meta"><?php echo esc_html( $ci_label ); ?></div>
 		<?php
-	}
-
-	/**
-	 * Format the comparison rate for a conversion objective.
-	 *
-	 * @param float  $rate      Rate (ratio or currency amount).
-	 * @param string $objective Objective key.
-	 * @return string
-	 */
-	protected static function format_objective_rate( $rate, $objective ) {
-		$objective = sanitize_key( (string) $objective );
-		if ( in_array( $objective, array( 'aov', 'purchase_value', 'revenue_per_exposure' ), true ) ) {
-			return self::format_money( $rate );
-		}
-		return number_format_i18n( (float) $rate * 100, 1 ) . '%';
 	}
 
 	/**
@@ -1770,7 +1764,7 @@ class WPDAI_Experiments_Admin {
 	 * @return string
 	 */
 	protected static function results_url() {
-		return admin_url( 'admin.php?page=' . WPDAI_Admin_Menu::$website_traffic_slug . '&subpage=experiments' );
+		return admin_url( 'admin.php?page=' . WPDAI_Admin_Menu::$experiments_slug . '&subpage=results' );
 	}
 
 	/**

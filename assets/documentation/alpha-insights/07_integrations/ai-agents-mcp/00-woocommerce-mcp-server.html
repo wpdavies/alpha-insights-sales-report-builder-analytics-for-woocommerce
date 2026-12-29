@@ -1,0 +1,61 @@
+<!--
+title: WooCommerce MCP Server Explained
+seo_title: WooCommerce MCP Server: Connect AI to Your Store's Profit Data
+description: What a WooCommerce MCP server is, how it differs from WooCommerce's own MCP tools, and how Alpha Insights gives Claude, Cursor and VS Code read access to your profit, costs and sales.
+-->
+<h2>WooCommerce MCP Server Explained</h2>
+<p>The <strong>Model Context Protocol (MCP)</strong> is an open standard that lets AI apps such as Claude, Cursor and VS Code use tools and data from other systems. A <strong>WooCommerce MCP server</strong> is an endpoint on your WordPress site that offers your store's data to those apps, so you can ask questions like "Which products lost money last month?" and get answers from your real figures, not guesses.</p>
+<p><a href="https://wpdavies.dev/plugins/alpha-insights/">Alpha Insights</a> includes a WooCommerce MCP server for profit analytics. It is included in the free and Pro versions, it is off until you turn it on, and an AI app can only read your data. It can never change orders, products or settings.</p>
+
+<h3>How MCP Works on a WooCommerce Store</h3>
+<p>Three pieces work together:</p>
+<ol>
+<li><strong>The WordPress Abilities API</strong> (WordPress 6.9 and later). Plugins register "abilities": named, permission-checked actions such as "query sales for a date range". Alpha Insights registers its reporting tools as abilities.</li>
+<li><strong>The MCP Adapter plugin</strong>. This free plugin from WordPress.org turns abilities into MCP tools and serves them at an MCP endpoint on your site. WooCommerce uses the same adapter for its own tools.</li>
+<li><strong>Your AI app</strong>. Claude Code, Claude Desktop, Cursor, VS Code or another MCP client connects to the endpoint with a WordPress Application Password and calls the tools when you ask a question.</li>
+</ol>
+<p>Because everything runs on your own WordPress site, there is no third-party data warehouse. The AI app asks your site for figures, and your site answers with the same calculations your Alpha Insights reports use.</p>
+
+<h3>WooCommerce's MCP Tools vs Alpha Insights</h3>
+<p>WooCommerce's own MCP tools are for <em>managing</em> a store: listing products, reading and updating orders and similar tasks. They don't know what your products cost, what you spent on ads, or what you actually made.</p>
+<p>Alpha Insights adds the <em>analytics</em> side:</p>
+<table>
+<thead>
+<tr><th>Question</th><th>WooCommerce tools</th><th>Alpha Insights MCP</th></tr>
+</thead>
+<tbody>
+<tr><td>What did order #1234 contain?</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>What was my net profit last month, after product costs, shipping, fees and expenses?</td><td>No</td><td>Yes</td></tr>
+<tr><td>Which products have the lowest margin?</td><td>No</td><td>Yes</td></tr>
+<tr><td>What is my real ROAS on Meta and Google Ads, using profit?</td><td>No</td><td>Yes (Pro)</td></tr>
+<tr><td>Which traffic sources convert best?</td><td>No</td><td>Yes</td></tr>
+<tr><td>Build me a report of refunds by product.</td><td>No</td><td>Yes, as a draft (Pro)</td></tr>
+</tbody>
+</table>
+<p>You can use both. When you create a connection in Alpha Insights, choose <strong>Alpha Insights and WooCommerce</strong> to get one connection with both sets of tools, or <strong>Alpha Insights only</strong> for a focused set of analytics tools with instructions that help the AI use them well.</p>
+
+<h3>What an AI App Can Do With Alpha Insights</h3>
+<ul>
+<li><strong>Read your figures:</strong> sales, orders, products, customers, refunds, taxes, coupons, profit and loss, website traffic and A/B tests. Pro adds expenses, Meta and Google Ads campaigns, marketing efficiency, customer retention, inventory, subscriptions and realtime activity.</li>
+<li><strong>Run your saved reports</strong> and summarise what changed.</li>
+<li><strong>Draft new reports and widgets</strong> (Pro). The AI saves its work as a draft; nothing changes in a live report until you check it and press Publish. See <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/ai-report-drafts/">Let AI Build Your Reports</a>.</li>
+</ul>
+<p>The full list is in <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/what-ai-agents-can-read/">What AI Can See and Do</a>.</p>
+
+<h3>Security Built In</h3>
+<ul>
+<li><strong>Off by default.</strong> You turn access on, and only people you add under <strong>Who can use AI</strong> can connect.</li>
+<li><strong>Your WordPress sign-in.</strong> Each app signs in with its own Application Password that you can revoke at any time.</li>
+<li><strong>Customer details stay private by default.</strong> Names, emails and addresses are removed from what AI sees unless you choose to share them.</li>
+<li><strong>Rate limited and logged.</strong> Every request is recorded, and each person gets a per-minute request limit.</li>
+</ul>
+
+<h3>MCP or Ask AI?</h3>
+<p>You don't need an AI app to use AI with Alpha Insights. <strong>Ask AI</strong> (Pro) is a chat panel inside every report: add your own Anthropic or OpenAI API key and ask about the report you are looking at. Use MCP when you want your data in the AI tools you already work in. Use Ask AI when you want answers next to the report. See <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/ask-ai-in-reports/">Ask AI in Your Reports</a>.</p>
+
+<h3>Get Started</h3>
+<ol>
+<li><a href="/documentation/alpha-insights/getting-started/installing-alpha-insights/">Install Alpha Insights</a> (free or Pro).</li>
+<li><a href="/documentation/alpha-insights/integrations/ai-agents-mcp/setting-up-ai-agents/">Connect an AI app to WooCommerce</a>: about five minutes.</li>
+<li>Ask: <em>"Using Alpha Insights, what was my net profit last month, and what changed from the month before?"</em></li>
+</ol>

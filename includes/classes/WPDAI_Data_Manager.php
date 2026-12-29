@@ -69,37 +69,6 @@ class WPDAI_Data_Manager {
     }
 
     /**
-     * Check if HPOS orders meta table exists (cached)
-     *
-     * @return bool|string False if not exists, table name if exists
-     */
-    private function get_hpos_orders_meta_table() {
-        if ( null !== self::$hpos_table_exists ) {
-            return self::$hpos_table_exists;
-        }
-
-        if ( ! function_exists( 'wpdai_is_hpos_enabled' ) || ! wpdai_is_hpos_enabled() ) {
-            self::$hpos_table_exists = false;
-            return false;
-        }
-
-        global $wpdb;
-        $orders_meta_table = $wpdb->prefix . 'wc_orders_meta';
-        $table_exists = $wpdb->get_var( $wpdb->prepare( 
-            "SHOW TABLES LIKE %s", 
-            $orders_meta_table 
-        ) );
-        
-        if ( $table_exists === $orders_meta_table ) {
-            self::$hpos_table_exists = $orders_meta_table;
-            return $orders_meta_table;
-        }
-        
-        self::$hpos_table_exists = false;
-        return false;
-    }
-    
-    /**
      * Get all transient keys set by Alpha Insights
      *
      * @return array
@@ -209,6 +178,9 @@ class WPDAI_Data_Manager {
             'wpd_ai_refunded_order_costs',
             'wpd_ai_admin_style_override',
             'wpd_ai_prevent_wp_notices',
+            'wpd_ai_modules',
+            'wpd_ai_scheduled_report_emails',
+            'wpd_ai_scheduled_report_emails_sent',
             'wpd_ai_use_legacy_order_admin_metaboxes',
             'wpd_ai_user_interface_display_settings',
             
@@ -247,6 +219,8 @@ class WPDAI_Data_Manager {
         // Dynamic values start with..
         $dynamic_value_keys_start_with = array(
             'wpd_dashboard_config_',
+            'wpd_ai_report_v5_', // 5.x copies of reports converted to schema 2 (6.0).
+            'wpd_ai_ad_', // Ad data tables: schema version, copy progress, read switch (6.0).
         );
 
         // Fetch dynamic options from database
@@ -1495,54 +1469,6 @@ class WPDAI_Data_Manager {
     }
 
     /**
-     * Get count of post meta entries
-     *
-     * @return int
-     */
-    private function get_post_meta_count() {
-        $meta_keys = $this->get_all_post_meta_keys();
-        if ( empty( $meta_keys ) ) {
-            return 0;
-        }
-        
-        global $wpdb;
-        $count = 0;
-        
-        // Optimize: Use single query with WHERE IN instead of looping
-        $placeholders = implode( ',', array_fill( 0, count( $meta_keys ), '%s' ) );
-        // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Placeholders are dynamically built but properly prepared.
-        $query = $wpdb->prepare(
-            "SELECT COUNT(*) FROM $wpdb->postmeta WHERE meta_key IN ($placeholders)",
-            $meta_keys
-        );
-        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query is prepared above.
-        $count += (int) $wpdb->get_var( $query );
-        
-        // Count from HPOS orders meta table if enabled
-        if ( function_exists( 'wpdai_is_hpos_enabled' ) && wpdai_is_hpos_enabled() ) {
-            $orders_meta_table = $wpdb->prefix . 'wc_orders_meta';
-            $table_exists = $wpdb->get_var( $wpdb->prepare( 
-                "SHOW TABLES LIKE %s", 
-                $orders_meta_table 
-            ) );
-            
-            if ( $table_exists === $orders_meta_table ) {
-                // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name and placeholders are from trusted source.
-                $query = $wpdb->prepare(
-                    "SELECT COUNT(*) FROM $orders_meta_table WHERE meta_key IN ($placeholders)",
-                    $meta_keys
-                );
-                // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query is prepared above.
-                $count += (int) $wpdb->get_var( $query );
-            }
-        }
-        
-        return $count;
-    }
-
-    /**
      * Get count of expenses
      *
      * @return int
@@ -2496,6 +2422,7 @@ class WPDAI_Data_Manager {
             // Also check if key matches dynamic prefix patterns (for keys that might not be in DB yet)
             $dynamic_prefixes = array(
                 'wpd_dashboard_config_',
+                'wpd_ai_report_v5_',
             );
             
             foreach ( $dynamic_prefixes as $prefix ) {

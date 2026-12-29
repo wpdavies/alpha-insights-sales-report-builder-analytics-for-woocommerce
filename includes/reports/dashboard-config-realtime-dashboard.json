@@ -2,7 +2,7 @@
   "dashboard_id": "realtime-dashboard",
   "name": "Realtime Dashboard",
   "menu_order": "10",
-  "report_category": "website_traffic",
+  "report_category": "website",
   "version_number": "1.0",
   "appear_in_menu": true,
   "filters": {

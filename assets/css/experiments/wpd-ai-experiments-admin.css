@@ -22,7 +22,7 @@
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
-	font-weight: 600;
+	font-weight: 500;
 }
 
 .wpd-exp-variant-meta label.wpd-exp-variant-control {
@@ -73,7 +73,7 @@
 	border-color: #dcdcde;
 	border-bottom-color: #fff;
 	color: #1d2327;
-	font-weight: 600;
+	font-weight: 500;
 }
 
 .wpd-exp-code-tab.has-code::after {
@@ -140,15 +140,25 @@
 .wp-core-ui .wpd-exp-row-actions .button.button-small:focus-visible,
 .wp-core-ui .wpd-exp-row-actions .button.button-small:active {
 	box-sizing: border-box;
-	height: 24px !important;
-	min-height: 24px !important;
-	max-height: 24px;
-	padding: 0 8px !important;
-	line-height: 22px !important;
-	font-size: 11px;
-	border-radius: var(--alpha-border-radius-sm, 4px);
+	height: 30px !important;
+	min-height: 30px !important;
+	max-height: 30px;
+	padding: 0 12px !important;
+	line-height: 28px !important;
+	font-size: 12px;
+	font-weight: 500;
+	background: #fff;
+	color: #374151;
+	border: 1px solid #d1d5db;
+	border-radius: 8px;
 	box-shadow: none;
 	transform: none;
+}
+
+.wp-core-ui .wpd-exp-row-actions .button.button-small:hover {
+	background: #f9fafb;
+	color: #111827;
+	border-color: #9ca3af;
 }
 
 .wp-core-ui .wpd-exp-row-actions .button.button-small:focus,
@@ -239,7 +249,7 @@ table.wpd-exp-list-table.wpd-table {
 
 .wpd-exp-list-identity strong {
 	font-size: 15px;
-	font-weight: 600;
+	font-weight: 500;
 }
 
 .wpd-exp-list-meta {
@@ -261,7 +271,7 @@ table.wpd-exp-list-table.wpd-table {
 	margin: 0;
 	color: var(--alpha-gray, #6c757d);
 	font-size: 12px;
-	font-weight: 600;
+	font-weight: 500;
 	letter-spacing: 0.02em;
 	text-transform: uppercase;
 }
@@ -308,14 +318,14 @@ table.wpd-exp-list-table.wpd-table {
 	background: var(--alpha-light-gray, #f8f9fa);
 	color: var(--alpha-gray, #6c757d);
 	font-size: 11px;
-	font-weight: 600;
+	font-weight: 500;
 	letter-spacing: 0.02em;
 	line-height: 1.4;
 	text-transform: uppercase;
 }
 
 .wpd-exp-status--running {
-	background: #edfaef;
+	background: #f0fdf4;
 	color: var(--alpha-success, #28a745);
 }
 
@@ -347,7 +357,7 @@ table.wpd-exp-list-table.wpd-table {
 	padding: 1px 6px;
 	border-radius: 3px;
 	font-size: 10px;
-	font-weight: 700;
+	font-weight: 500;
 	letter-spacing: 0.03em;
 	line-height: 1.5;
 }
@@ -403,7 +413,7 @@ table.wpd-exp-list-table.wpd-table {
 .wpd-exp-progress-title {
 	color: var(--alpha-dark-gray, #2c3e50);
 	font-size: 12px;
-	font-weight: 600;
+	font-weight: 500;
 	letter-spacing: 0.03em;
 	text-transform: uppercase;
 }
@@ -500,7 +510,7 @@ table.wpd-exp-list-table.wpd-table {
 	display: block;
 	margin-bottom: 4px;
 	font-size: 11px;
-	font-weight: 600;
+	font-weight: 500;
 }
 
 .wpd-exp-progress-tooltip-row {
@@ -512,7 +522,7 @@ table.wpd-exp-list-table.wpd-table {
 .wpd-exp-list-table thead tr.wpd-exp-list-cols th {
 	padding: 8px 12px;
 	font-size: 11px;
-	font-weight: 600;
+	font-weight: 500;
 	text-transform: uppercase;
 	letter-spacing: 0.03em;
 	color: var(--alpha-gray, #6c757d);
@@ -562,7 +572,7 @@ table.wpd-exp-list-table.wpd-table {
 .wpd-exp-list-table thead th.is-target-col,
 .wpd-exp-list-table tbody td.is-target-col {
 	color: var(--alpha-dark-gray, #2c3e50);
-	font-weight: 700;
+	font-weight: 500;
 }
 
 .wpd-exp-arm-role {
@@ -581,7 +591,7 @@ table.wpd-exp-list-table.wpd-table {
 	background: var(--alpha-primary, #138fdd);
 	color: #fff;
 	font-size: 10px;
-	font-weight: 600;
+	font-weight: 500;
 	letter-spacing: 0.03em;
 	line-height: 1.5;
 	text-transform: uppercase;
@@ -592,7 +602,7 @@ table.wpd-exp-list-table.wpd-table {
 }
 
 .wpd-exp-lift {
-	font-weight: 600;
+	font-weight: 500;
 }
 
 .wpd-exp-lift.is-up {
@@ -618,7 +628,7 @@ table.wpd-exp-list-table.wpd-table {
 
 .wpd-exp-significance-summary strong {
 	font-size: 12px;
-	font-weight: 700;
+	font-weight: 500;
 	letter-spacing: 0.03em;
 	text-transform: uppercase;
 }
@@ -666,7 +676,7 @@ table.wpd-exp-list-table.wpd-table {
 	background: var(--alpha-light-gray, #f8f9fa);
 	color: var(--alpha-gray, #6c757d);
 	font-size: 10px;
-	font-weight: 600;
+	font-weight: 500;
 	letter-spacing: 0.03em;
 	line-height: 1.5;
 	text-transform: uppercase;

@@ -1,0 +1,275 @@
+{
+    "template_id": "acquisition-sources",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "Renamed from Traffic Channels, and absorbs UTM Campaign Traffic.",
+                "Each breakdown once: the three UTM charts and the sessions list are gone; the UTM table has the same figures."
+            ]
+        }
+    ],
+    "schema": 2,
+    "dashboard_id": "acquisition-sources",
+    "name": "Traffic Sources",
+    "description": "Orders, revenue and profit by channel, campaign, referrer, landing page and query parameter.",
+    "filters": {
+        "date_preset": "last_30_days",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": "previous_period",
+        "data_filters": []
+    },
+    "menu_order": "30",
+    "report_category": "marketing",
+    "appear_in_menu": true,
+    "realtime_data": false,
+    "icon": "target",
+    "color": "accent",
+    "widgets": [
+        {
+            "id": "widget_1759176526023_5ejozlswa",
+            "display": "line",
+            "title": "Sessions By Acquisition Channel",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "analytics.sessions",
+                        "shape": "over_time_by",
+                        "dimension": "acquisition_channel",
+                        "label": "Website Sessions By Acquisition Channel"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 12,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "widget_1758924490655_kg9vza6nr",
+            "display": "doughnut",
+            "title": "Sessions By Source",
+            "data": {
+                "metrics": [],
+                "split_by": "analytics.acquisition_summary",
+                "columns": [
+                    "session_count"
+                ]
+            },
+            "options": {
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 6,
+                    "w": 4,
+                    "h": 7
+                }
+            }
+        },
+        {
+            "id": "widget_1759176597040_v16nmrijz",
+            "display": "table",
+            "title": "Sources",
+            "data": {
+                "metrics": [],
+                "split_by": "analytics.acquisition_summary",
+                "columns": [
+                    "session_count",
+                    "channel_percent",
+                    "user_count",
+                    "transactions",
+                    "total_value",
+                    "conversion_rate"
+                ],
+                "limit": 50,
+                "sort": {
+                    "by": "session_count",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "compact": true,
+                "max_height": 0
+            },
+            "layout": {
+                "desktop": {
+                    "x": 4,
+                    "y": 6,
+                    "w": 8,
+                    "h": 7
+                }
+            }
+        },
+        {
+            "id": "tpl_9a00acbb1af1",
+            "display": "heading",
+            "title": "Referrers & Landing Pages",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 13,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "widget_1758924632931_pp5cmz0lu",
+            "display": "table",
+            "title": "Referrers",
+            "data": {
+                "metrics": [],
+                "split_by": "analytics.referral_url_summary",
+                "columns": [
+                    "session_count",
+                    "user_count",
+                    "views",
+                    "transactions",
+                    "revenue"
+                ],
+                "limit": 50,
+                "sort": {
+                    "by": "session_count",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "compact": true,
+                "max_height": 490
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 14,
+                    "w": 6,
+                    "h": 8
+                }
+            }
+        },
+        {
+            "id": "widget_1758925077936_6ze4bgd3c",
+            "display": "table",
+            "title": "Landing Pages",
+            "data": {
+                "metrics": [],
+                "split_by": "analytics.landing_page_summary",
+                "columns": [
+                    "session_count",
+                    "user_count",
+                    "views",
+                    "transactions",
+                    "revenue"
+                ],
+                "limit": 50,
+                "sort": {
+                    "by": "session_count",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "compact": true,
+                "max_height": 600
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 14,
+                    "w": 6,
+                    "h": 8
+                }
+            }
+        },
+        {
+            "id": "tpl_e85987e71acf",
+            "display": "heading",
+            "title": "UTM Campaigns",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 22,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "widget_1759178482431_45pomscv2",
+            "display": "table",
+            "title": "UTM Campaigns",
+            "data": {
+                "metrics": [],
+                "split_by": "analytics.campaign_summary",
+                "columns": [
+                    "session_count",
+                    "user_count",
+                    "transactions",
+                    "total_value"
+                ],
+                "limit": 50
+            },
+            "options": {
+                "compact": true,
+                "max_height": 490
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 23,
+                    "w": 12,
+                    "h": 8
+                }
+            }
+        },
+        {
+            "id": "tpl_7c3effd60cfd",
+            "display": "note",
+            "title": "Orders and profit",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "text": "Traffic Sources counts visits. For the orders and profit each channel brings, see Attribution.",
+                "links": [
+                    {
+                        "label": "Attribution",
+                        "report": "acquisitions"
+                    }
+                ]
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 31,
+                    "w": 12,
+                    "h": 2
+                }
+            }
+        }
+    ]
+}

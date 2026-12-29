@@ -312,6 +312,24 @@ function wpdai_get_admin_custom_column_settings() {
 }
 
 /**
+ * Roles that can use Alpha Insights on a new store: administrators and shop managers. Profit, costs and
+ * customer data are not for every role that can publish a post (5.x's default). Settings > General changes it.
+ *
+ * @since 6.0.0
+ * @return string[]
+ */
+function wpdai_get_default_authorized_user_roles() {
+
+	$roles = array( 'administrator' );
+	if ( function_exists( 'wp_roles' ) && wp_roles()->is_role( 'shop_manager' ) ) {
+		$roles[] = 'shop_manager';
+	}
+
+	return (array) apply_filters( 'wpd_ai_default_authorized_roles', $roles );
+
+}
+
+/**
  * 
  * 	Get permitted roles to view Alpha Insights
  * 
@@ -327,16 +345,10 @@ function wpdai_get_authorized_user_roles_settings() {
 
 	$authorized_roles = get_option( 'wpd_ai_plugin_visibility' );
 
+	// Unset only before the first admin page load saves the default (wpdai_register_settings()): a saved list
+	// always holds administrator. Stores that saved the 5.x default (every role that can publish posts) keep it.
 	if ( ! is_array( $authorized_roles ) || empty( $authorized_roles ) ) {
-		global $wp_roles;
-
-		$authorized_roles = array();
-
-		foreach ( $wp_roles->roles as $role => $details ) {
-			if ( ! empty( $details['capabilities']['publish_posts'] ) ) {
-				$authorized_roles[] = $role;
-			}
-		}
+		$authorized_roles = wpdai_get_default_authorized_user_roles();
 	}
 
 	if ( ! in_array( 'administrator', $authorized_roles, true ) ) {

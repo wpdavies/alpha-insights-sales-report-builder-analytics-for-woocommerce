@@ -35,6 +35,11 @@ class WPDAI_Data_Warehouse {
      *   - sales_data_scope (string): 'totals' makes the sales source build only order totals and the order
      *     by-date series (what store_profit and the P&L use), skipping customers, products, coupons, taxes,
      *     acquisition and the data tables. Default: everything.
+     *   - analytics_data_scope (string): 'totals' makes the analytics source count only the totals in
+     *     WPDAI_Analytics_Data_Source::TOTALS_SCOPE_METRICS, with one SQL aggregate instead of an event scan.
+     *     Default: everything.
+     *   - analytics_products (string): 'skip' makes the analytics source leave out product rows (no product
+     *     lookups or per-product counts). Default: included.
      *   - comparison_date_selection (string): Preset for comparison period (e.g. previous_period).
      *   - comparison_date_from (string): Comparison start date (Y-m-d).
      *   - comparison_date_to (string): Comparison end date (Y-m-d).
@@ -1382,8 +1387,14 @@ class WPDAI_Data_Warehouse {
         }
 
         if ( null === $store_count ) {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-            $store_count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = '_wpd_ai_product_data_store'" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+            // Only picks a lookup strategy, so an hour-old count is fine; counting takes a while on big stores.
+            $store_count = get_transient( 'wpd_ai_product_data_store_count' );
+            if ( false === $store_count ) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+                $store_count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = '_wpd_ai_product_data_store'" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                set_transient( 'wpd_ai_product_data_store_count', $store_count, HOUR_IN_SECONDS );
+            }
+            $store_count = (int) $store_count;
         }
 
         return $wanted * 40 >= $store_count;
@@ -1717,10 +1728,10 @@ class WPDAI_Data_Warehouse {
 
         ob_start(); ?>
         <div class="wpd-product-display">
-            <div class="wpd-product-image-wrapper"><img src="<?php echo esc_url( $product_data['product_image'] ); ?>" class="wpd-product-thumbnail"></div>
+            <div class="wpd-product-image-wrapper"><img src="<?php echo esc_url( (string) ( $product_data['product_image'] ?? '' ) ); ?>" class="wpd-product-thumbnail"></div>
             <div class="wpd-product-info-wrapper">
-                <a href="<?php echo esc_url( $product_data['product_link'] ); ?>" target="_blank"><?php echo esc_html( $product_data['product_name'] ); ?></a>
-                <span class="wpd-product-sku wpd-subtext"><?php echo esc_html( $product_data['product_sku'] ); ?></span>
+                <a href="<?php echo esc_url( (string) ( $product_data['product_link'] ?? '' ) ); ?>" target="_blank"><?php echo esc_html( (string) ( $product_data['product_name'] ?? '' ) ); ?></a>
+                <span class="wpd-product-sku wpd-subtext"><?php echo esc_html( (string) ( $product_data['product_sku'] ?? '' ) ); ?></span>
                 <?php if ( isset($product_data['variation_attributes']) && ! empty($product_data['variation_attributes']) && is_array($product_data['variation_attributes']) ) : ?>
                     <div class="wpd-product-variation-attributes">
                         <?php foreach ( $product_data['variation_attributes'] as $attribute => $value ) : ?>

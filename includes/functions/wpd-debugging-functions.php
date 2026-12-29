@@ -29,14 +29,15 @@ function wpdai_debug( $data, $title = false, $var_dump = false, $file = false ) 
 	// Any changes from using a file
 	if ( $file ) {
 
-		// Get Data
+		// Get Data (one entry for the one file)
 		$file_data = wpdai_get_debug_log_data( $file );
+		$file_data = ( is_array( $file_data ) && isset( $file_data[0] ) ) ? $file_data[0] : array();
 
 		// Delete log file
-		$additional_elements = '<span class="wpd-delete-log" data-file="' . $file . '">Delete Log</span>';
+		$additional_elements = '<span class="wpd-delete-log" data-file="' . esc_attr( $file ) . '">Delete Log</span>';
 
 		// Download log file
-		if ( isset($file_data['file_url']) ) $additional_elements .= '<span class="wpd-download-log"><a href="' . $file_data['file_url'] . '" target="_blank" download>Download Log</a></span>';
+		if ( isset($file_data['file_url']) ) $additional_elements .= '<span class="wpd-download-log"><a href="' . esc_url( $file_data['file_url'] ) . '" download>Download Log</a></span>';
 
 		// Add file size to title
 		if ( isset($file_data['file_size']) ) $heading .= ' (' . $file_data['file_size'] . ')'; 
@@ -72,7 +73,7 @@ function wpdai_debug( $data, $title = false, $var_dump = false, $file = false ) 
  **/
 function wpdai_debug_log_directory() {
 
-	$directory = WPD_AI_UPLOADS_FOLDER_SYSTEM . 'log/';
+	$directory = WPD_AI_UPLOADS_FOLDER_SYSTEM . wpdai_debug_log_folder_name() . '/';
 	$directory = str_replace( '\\', '/', $directory );
 	
 	return $directory;
@@ -80,19 +81,114 @@ function wpdai_debug_log_directory() {
 }
 
 /**
+ * Random token for this site's private upload folders, made once.
+ *
+ * Logs live in a folder named with it, so their URLs can't be guessed on servers that ignore
+ * the folder's .htaccess (nginx).
+ *
+ * @since 6.0.0
+ * @return string 20 lowercase hex characters.
+ */
+function wpdai_get_private_folder_token() {
+
+	static $token = null;
+
+	if ( null !== $token ) {
+		return $token;
+	}
+
+	$stored = get_option( 'wpd_ai_private_folder_token' );
+
+	if ( is_string( $stored ) && preg_match( '/^[a-f0-9]{20}$/', $stored ) ) {
+		$token = $stored;
+		return $token;
+	}
+
+	$token = bin2hex( random_bytes( 10 ) );
+	update_option( 'wpd_ai_private_folder_token', $token, true );
+
+	return $token;
+
+}
+
+/**
+ * Name of the log folder inside the Alpha Insights uploads folder.
+ *
+ * @since 6.0.0
+ * @return string Folder name, no slashes.
+ */
+function wpdai_debug_log_folder_name() {
+	return 'log-' . wpdai_get_private_folder_token();
+}
+
+/**
  * 
  *	Returns Debug Log URL including trailing slash 
- *	
- * 	@return string Server log URL for public access
+ *
+ *	@deprecated 6.0.0 The log folder is not served to the web any more. Use wpdai_debug_log_download_url().
+ * 	@return string Log folder URL
  * 
  **/
 function wpdai_debug_log_url() {
 
-	$directory = WPD_AI_UPLOADS_FOLDER . 'log/';
+	$directory = WPD_AI_UPLOADS_FOLDER . wpdai_debug_log_folder_name() . '/';
 	$directory = str_replace( '\\', '/', $directory );
 	
 	return $directory;
 }
+
+/**
+ * Admin URL that downloads one log file for a user allowed to use Alpha Insights.
+ *
+ * @since 6.0.0
+ * @param string $file_name Log file name, e.g. wpd_cron_log.txt.
+ * @return string
+ */
+function wpdai_debug_log_download_url( $file_name ) {
+	return wp_nonce_url(
+		add_query_arg(
+			array(
+				'action' => 'wpd_ai_download_log',
+				'log'    => rawurlencode( basename( (string) $file_name ) ),
+			),
+			admin_url( 'admin-post.php' )
+		),
+		'wpd_ai_download_log'
+	);
+}
+
+/**
+ * Send one log file as a download. admin-post handler for wpdai_debug_log_download_url().
+ *
+ * @since 6.0.0
+ * @return void
+ */
+function wpdai_download_debug_log() {
+
+	check_admin_referer( 'wpd_ai_download_log' );
+
+	if ( ! wpdai_is_user_authorized_to_use_alpha_insights() ) {
+		wp_die( esc_html__( 'You do not have permission to perform this action.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ), 403 );
+	}
+
+	$file_name = isset( $_GET['log'] ) ? sanitize_file_name( basename( rawurldecode( wp_unslash( $_GET['log'] ) ) ) ) : '';
+	$log_dir   = realpath( wpdai_debug_log_directory() );
+	$file_path = ( '' !== $file_name ) ? realpath( wpdai_debug_log_directory() . $file_name ) : false;
+
+	if ( ! $log_dir || ! $file_path || '.txt' !== substr( $file_path, -4 ) || 0 !== strpos( $file_path, $log_dir . DIRECTORY_SEPARATOR ) || ! is_file( $file_path ) ) {
+		wp_die( esc_html__( 'Log file not found.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ), 404 );
+	}
+
+	nocache_headers();
+	header( 'Content-Type: text/plain; charset=utf-8' );
+	header( 'Content-Disposition: attachment; filename="' . $file_name . '"' );
+	header( 'Content-Length: ' . filesize( $file_path ) );
+	header( 'X-Content-Type-Options: nosniff' );
+	readfile( $file_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile
+	exit;
+
+}
+add_action( 'admin_post_wpd_ai_download_log', 'wpdai_download_debug_log' );
 
 /**
  * 
@@ -177,7 +273,7 @@ function wpdai_get_debug_log_data( $file = false, $human_readable_size = true ) 
 			$title = wpdai_clean_string( str_replace( 'wpd_', '', str_replace( '.txt', '', $file_name) ) );
 			$file_location = wpdai_debug_log_directory() . $file_name;
 			$file_size = ($human_readable_size) ? wpdai_get_file_size($file_location) : wpdai_get_file_size($file_location, false);
-			$file_url = wpdai_debug_log_url() . $file_name;
+			$file_url = wpdai_debug_log_download_url( $file_name );
 
 			// Array Push
 			$log = array(
@@ -220,8 +316,7 @@ function wpdai_display_log( $log, $title = false ) {
 
 	// Clean naming and try find file
 	$log = str_replace( '.txt', '', $log );
-	$file = WPD_AI_UPLOADS_FOLDER_SYSTEM . 'log/' . $log . '.txt';
-	$file = str_replace( '\\', '/', $file );
+	$file = wpdai_debug_log_directory() . basename( $log ) . '.txt';
 
 	// Get Contents
 	$file_contents = (file_exists($file)) ? file_get_contents( $file ) : 'Log is empty.';
@@ -349,8 +444,10 @@ function wpdai_get_memory_limit( $return_bytes = false ) {
  * 
  * 	Returns max execution time for a the PHP script on this server in seconds
  * 
- **/
+ * * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
+*/
 function wpdai_get_php_max_execution_time() {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	return (int) ini_get( 'max_execution_time' );
 

@@ -1,0 +1,288 @@
+{
+    "template_id": "refunds",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "New: full vs partial refunds, shipping refunded and customers refunded.",
+                "The product refund table became one ranked chart; the refunds table keeps the columns that explain a refund."
+            ]
+        }
+    ],
+    "schema": 2,
+    "report_category": "sales",
+    "appear_in_menu": true,
+    "realtime_data": false,
+    "icon": "refresh",
+    "color": "red",
+    "name": "Refunds",
+    "menu_order": "18",
+    "dashboard_id": "refunds",
+    "filters": {
+        "date_preset": "last_30_days",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": "previous_period",
+        "data_filters": []
+    },
+    "widgets": [
+        {
+            "id": "tpl_5d477096c4a6",
+            "display": "number",
+            "title": "Refunds",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "refunds.total_refund_amount",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "refunds.total_refund_count",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_5174508e0842",
+            "display": "number",
+            "title": "Orders Refunded",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "refunds.total_order_count_with_refund",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_cb75a38568b1",
+            "display": "number",
+            "title": "Refund Rate",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "refunds.refund_rate_percentage",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_83b50ce58478",
+            "display": "number",
+            "title": "Share of Revenue",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "refunds.refund_percent_of_revenue",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_dbb8ce230fe3",
+            "display": "bar",
+            "title": "Refunds",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "refunds.total_refund_amount",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": false
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 2,
+                    "w": 8,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "tpl_286db9e7e0fd",
+            "display": "metric_list",
+            "title": "What Was Refunded",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "refunds.total_order_count_with_full_refund",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "refunds.total_order_count_with_partial_refund",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "refunds.total_qty_refunded",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "refunds.total_refund_shipping",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "refunds.total_customers_with_refund",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 8,
+                    "y": 2,
+                    "w": 4,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "tpl_e09794c41475",
+            "display": "ranked_bars",
+            "title": "Most Refunded Products",
+            "data": {
+                "metrics": [],
+                "split_by": "refunds.product_refund_data",
+                "columns": [
+                    "total_refund_amount"
+                ]
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 8,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "tpl_4217114caae3",
+            "display": "table",
+            "title": "Customers With Refunds",
+            "data": {
+                "metrics": [],
+                "split_by": "refunds.customer_refund_data",
+                "columns": [
+                    "billing_email",
+                    "refund_count",
+                    "refund_value"
+                ],
+                "sort": {
+                    "by": "refund_value",
+                    "direction": "desc"
+                },
+                "limit": 25
+            },
+            "options": {
+                "compact": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 8,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "tpl_e35549890b6c",
+            "display": "table",
+            "title": "Refunds",
+            "data": {
+                "metrics": [],
+                "list": "refunds.refunds",
+                "columns": [
+                    "refund_date_local",
+                    "parent_order_id",
+                    "refund_amount",
+                    "refund_quantity",
+                    "is_full_refund",
+                    "refund_reason"
+                ],
+                "sort": {
+                    "by": "refund_date_local",
+                    "direction": "desc"
+                },
+                "limit": 25
+            },
+            "options": {
+                "compact": true,
+                "searchable": false,
+                "page_size": 25
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 13,
+                    "w": 12,
+                    "h": 8
+                }
+            }
+        }
+    ],
+    "description": "What was refunded, what it cost in profit, and the products and customers behind it."
+}

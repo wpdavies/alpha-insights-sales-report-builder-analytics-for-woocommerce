@@ -18,8 +18,64 @@ defined( 'ABSPATH' ) || exit;
  */
 function wpdai_profit_reports_page_content() {
 
+	// Warn when profit on this report leans on products with no cost price
+	$subpage = isset( $_GET['subpage'] ) ? sanitize_text_field( wp_unslash( $_GET['subpage'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( WPDAI_Setup_Health::is_profit_report( $subpage ) ) {
+		echo '<div class="wpd-report-notices">'; // Not .wrap: the report app hides #wpbody-content > .wrap.
+		WPDAI_Setup_Health::render_missing_costs_banner();
+		echo '</div>';
+	}
+
 	$react_report_loader = new WPDAI_Report_Builder(); // Will default to subpage if no slug passed in
 	$react_report_loader->output_report();
+
+}
+
+/**
+ *
+ *	Dashboard: the Store Health page
+ *
+ */
+function wpdai_dashboard_page() {
+
+	/**
+	 * Filter: wpd_ai_dashboard_report
+	 *
+	 * Return a report slug to show that report on the Dashboard instead of Store Health.
+	 *
+	 * @since 6.0.0
+	 * @param string $dashboard_report Report slug, or empty for Store Health.
+	 */
+	$dashboard_report = apply_filters( 'wpd_ai_dashboard_report', '' );
+	if ( is_string( $dashboard_report ) && '' !== $dashboard_report && get_option( 'wpd_dashboard_config_' . sanitize_key( $dashboard_report ) ) ) {
+		$react_report_loader = new WPDAI_Report_Builder( sanitize_key( $dashboard_report ) );
+		$react_report_loader->output_report();
+		return;
+	}
+
+	WPDAI_Store_Health::render_page();
+
+}
+
+/**
+ *
+ *	Inventory page (Stock Planner and Purchasing). Runs inside the expense manager app.
+ *
+ */
+function wpdai_inventory_page() {
+
+	if ( ! class_exists( 'WPDAI_Expense_Management_Dashboard' ) ) {
+		return;
+	}
+
+	?>
+	<div class="wrap">
+		<?php
+			$expense_management = new WPDAI_Expense_Management_Dashboard();
+			$expense_management->output_expense_management();
+		?>
+	</div>
+	<?php
 
 }
 
@@ -132,12 +188,13 @@ function wpdai_settings_page() {
 
 	(isset($_GET['subpage'])) ? $subpage = sanitize_text_field( $_GET['subpage'] ) : $subpage = null;
 	(isset($_GET['wpd-action'])) ? $wpd_action = sanitize_text_field( $_GET['wpd-action'] ) : $wpd_action = null;
+	$page_heading = ( 'costs' === $subpage ) ? __( 'Costs', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) : __( 'Settings', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' );
 
 	?>
   
 	<div class="wrap">
 		<?php do_action( 'wpd_before_heading' ); ?>
-		<h3>Settings</h3>
+		<h3><?php echo esc_html( $page_heading ); ?></h3>
 		<?php do_action( 'wpd_before_content' ); ?>
 		<div class="wpd-white-block">
 			<form method="post" action="" id="wpd-ai-settings" class="<?php echo esc_attr( $subpage ); ?>-form">

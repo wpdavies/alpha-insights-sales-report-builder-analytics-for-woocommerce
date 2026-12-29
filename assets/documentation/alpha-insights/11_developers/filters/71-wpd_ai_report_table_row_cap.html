@@ -1,0 +1,43 @@
+<!--
+title: wpd_ai_report_table_row_cap
+seo_title: wpd_ai_report_table_row_cap Filter | Alpha Insights Developer Docs
+description: Raise or lower the 1,000-row cap on Alpha Insights report tables with the wpd_ai_report_table_row_cap filter.
+-->
+<h2>Filter: wpd_ai_report_table_row_cap</h2>
+
+<p>Change the most rows a report table fetches.</p>
+
+<h3>Description</h3>
+
+<p>Report tables fetch up to 1,000 rows when they are set to show all rows or more than that, so large session lists don't run out of memory. The table says when rows were cut; CSV export still includes every row. Raise the cap on servers with plenty of memory, or lower it on small ones.</p>
+
+<h4>Location</h4>
+
+<p><strong>File:</strong> <code>includes/classes/reports/WPDAI_Report_Widget_Data.php</code></p>
+<p><strong>Method:</strong> <code>WPDAI_Report_Widget_Data::row_cap()</code></p>
+<p><strong>Since:</strong> 6.0.0</p>
+
+<h3>Parameters</h3>
+
+<table>
+    <tr>
+        <th>Parameter</th>
+        <th>Type</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td>$cap</td>
+        <td>int</td>
+        <td>Most rows. Default 1000 (<code>WPDAI_Report_Widget_Data::TABLE_ROW_CAP</code>).</td>
+    </tr>
+</table>
+
+<h3>Return</h3>
+
+<p><strong>int</strong>: the row cap (minimum 1).</p>
+
+<h3>Example</h3>
+
+<pre><code>add_filter( 'wpd_ai_report_table_row_cap', function() {
+    return 2500;
+} );</code></pre>

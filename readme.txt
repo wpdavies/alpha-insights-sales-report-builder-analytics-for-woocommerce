@@ -1,15 +1,15 @@
 === Alpha Insights - Advanced Analytics, Sales Reporting & COGS for WooCommerce ===
 Contributors: wpdavies
-Tags: woocommerce analytics, woocommerce reporting, woocommerce analytics plugin, woocommerce cost of goods, woocommerce profit
+Tags: woocommerce analytics, woocommerce reporting, woocommerce mcp, woocommerce cost of goods, woocommerce profit
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.5.0
+Stable tag: 3.0.0
 Requires Plugins: woocommerce
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Advanced WooCommerce analytics for profit reporting, traffic insights, COGS, custom sales reports, A/B experiments, and AI agent access.
+WooCommerce analytics for profit, COGS and custom sales reports, with A/B tests and a WooCommerce MCP server so AI apps can read your store data.
 
 == Description ==
 
@@ -17,11 +17,11 @@ Alpha Insights is an advanced WooCommerce analytics plugin built for accurate pr
 
 Go beyond default WooCommerce analytics and basic sales reports with a complete view of your store’s performance. Alpha Insights combines revenue, product costs, payment gateway fees, shipping costs, ad spend, and business expenses in one place — helping you track profit & loss, margins, ROI, customer behavior, product performance, and marketing attribution with confidence.
 
-With our intuitive drag & drop WooCommerce report builder, you can create custom sales reports and fully interactive analytics dashboards in seconds — without spreadsheets, complicated exports, or disconnected tools.
+Start from built-in reports grouped by Sales & Profit, Products, Customers, Marketing and Website (11 in the free version, 24 with Pro), or build your own: pick a metric, choose how to split or compare it, and pick a chart from live previews. Changes stay as a draft until you publish. A Store Health dashboard shows your headline figures and what needs attention first.
 
 Test storefront changes with built-in A/B experiments (Beta). Split visitors between a control and a treatment using CSS or JavaScript, keep each person on the same variant, and measure conversion lift against your Alpha Insights analytics and WooCommerce orders — not just clicks.
 
-Ask AI assistants about your store. Alpha Insights includes a read-only MCP server, so assistants such as Claude, Cursor and VS Code can read your sales, profit, product, customer and traffic data and answer questions like "what was my net profit last month?" with the same figures as your reports. Connect in one click from the settings screen.
+Ask AI about your store. Alpha Insights includes a WooCommerce MCP server, so AI apps such as Claude Desktop, Claude Code, Cursor and VS Code can read your sales, profit, product, customer and traffic data and answer questions like "what was my net profit last month?" with the same figures as your reports. Create a connection in Settings → AI and paste the setup into your app. [Read how the WooCommerce MCP server works](https://wpdavies.dev/documentation/alpha-insights/integrations/ai-agents-mcp/woocommerce-mcp-server/?utm_source=wordpress&utm_medium=readme&utm_campaign=free_version).
 
 Built specifically for serious WooCommerce store owners who want real financial and performance clarity, Alpha Insights replaces manual reporting with a single WooCommerce analytics and profit reporting system focused on true profitability — not just revenue numbers.
 
@@ -41,14 +41,17 @@ Understand your real profitability by combining revenue, cost of goods, payment 
 **WooCommerce Analytics for Traffic & Marketing Performance**  
 Alpha Insights works like a Google Analytics style plugin for WooCommerce, showing traffic sources, landing pages, referral URLs, device types, and campaign performance directly inside your store dashboard.
 
-**Drag & Drop WooCommerce Analytics Dashboards & Custom Sales Reports**  
-Build custom WooCommerce analytics dashboards and sales reports with an intuitive drag & drop builder. Create flexible reports in seconds without spreadsheets, exports, or disconnected analytics tools.
+**Custom WooCommerce Sales Reports & Dashboards**  
+Create unlimited custom reports. Add metrics from a searchable list, split or compare them, and choose from number cards, line, bar and area charts, ranked bars, doughnuts, tables, funnels, waterfalls and a Profit & Loss statement. Drag and resize widgets on the grid, keep changes as a draft until you publish, and export any widget's data to CSV.
+
+**Store Health Dashboard**  
+Five headline figures with trend lines, the items that need attention first (such as products with no cost price or a falling margin) and setup checks with a link to fix each one.
 
 **WooCommerce A/B Experiments (Beta)**  
 Run A/B tests on your storefront and measure which version converts. Apply CSS or JavaScript per variant, assign visitors on the first matching page view, and keep them on the same version until you pause or complete the test. Results show exposures, funnel steps, conversions, conversion rate, and lift versus control — tied to Alpha Insights analytics and orders. The free version includes one running A/B test, 100% of eligible traffic, and a Purchase goal.
 
-**AI Agent Access (MCP)**  
-Let AI assistants such as Claude, Cursor and VS Code read your Alpha Insights data. Read-only tools cover sales, orders, products, customers, coupons, taxes, refunds, Profit & Loss, website traffic and A/B tests, plus saved Report Builder reports, with the same figures as your reports. Click Connect an AI client to create the sign-in and copy ready-made setup for your assistant. Access is off by default, limited to the users you choose, and every request is logged. Works alongside WooCommerce's own AI tools through the free MCP Adapter plugin. Requires WordPress 6.9 or later.
+**WooCommerce MCP Server for AI Apps**  
+Let AI apps such as Claude Desktop, Claude Code, Cursor and VS Code read your Alpha Insights data over MCP (Model Context Protocol). Read-only tools cover sales, orders, products, customers, coupons, taxes, refunds, Profit & Loss, website traffic and A/B tests, plus your saved reports, with the same figures as your reports. Every report has an Ask AI panel with prompts to paste into your app. Access is off by default, limited to the people you choose, rate limited and logged, and customer names and emails stay hidden unless you allow them. Works alongside WooCommerce's own MCP tools through the free MCP Adapter plugin. Requires WordPress 6.9 or later.
 
 **Custom Order Costs**  
 Add commissions, handling fees, transaction costs, or other order-specific expenses.
@@ -77,8 +80,17 @@ Automatically sync ad spend and match WooCommerce orders to campaigns for accura
 **Advanced Filtering & Segmentation**  
 Filter reports by products, customers, traffic sources, campaigns, expenses and more.
 
-**Export to PDF & CSV**  
-Export any WooCommerce report for sharing with your team or accountant.
+**Export, Share & Schedule Reports**  
+Export any report to PDF or CSV, share it with a live link (with an optional password and expiry date), or email it daily, weekly or monthly.
+
+**Ask AI With Your Own API Key**  
+Add your own Anthropic or OpenAI key to chat with any report: AI explains what changed and why, writes an AI Summary widget, and drafts new charts and tables for you to review. AI apps connected over MCP can build and change reports too, always as drafts.
+
+**Formula Metrics**  
+Build your own metrics from up to four others, such as profit per session or ad spend as a share of revenue.
+
+**Marketing, Retention & Inventory Reports**  
+MER, blended CAC and profit after ad spend; repeat purchase rates and customer value by first-order month; and stock planning with purchase orders.
 
 **Third-Party Integrations**
 Automatically sync shipping costs, payment gateway fees, and advertising spend for accurate WooCommerce profit and ROI tracking.
@@ -86,8 +98,8 @@ Automatically sync shipping costs, payment gateway fees, and advertising spend f
 **Realtime WooCommerce Analytics Dashboards**  
 Monitor live visitor activity and performance metrics as they happen.
 
-**AI Agents Read Your Pro Data Too**  
-AI assistants can also read expenses, Google Ads and Meta Ads campaigns, subscriptions and realtime visitor activity.
+**AI Reads Your Pro Data Too**  
+AI apps can also read expenses, Google Ads and Meta Ads campaigns, subscriptions and realtime visitor activity.
 
 **Unlimited Experiments, PHP Variants & Profit Stats**  
 Run more than one test at a time, add PHP snippets, extra variants, holdout traffic, audience filters (traffic source, device, visitor type), custom goals, and scheduled start/end dates. The Pro report adds revenue and statistical significance.
@@ -107,7 +119,7 @@ If you're running paid ads or managing serious revenue, Pro unlocks the true fin
 • A/B testing storefront changes against real WooCommerce conversions  
 • Ad spend and ROI tracking (Pro)
 • Custom WooCommerce analytics dashboards  
-• Answers about their store from AI assistants such as Claude  
+• Answers about their store from AI apps such as Claude, through a WooCommerce MCP server  
 
 ---
 
@@ -148,7 +160,7 @@ You can add product costs individually or set default costs and override them pe
 
 = Can I export my reports? =
 
-Yes. Reports can be exported as PDF or CSV in the Pro version.
+Yes. Any widget's data can be exported to CSV in the free version. Pro adds PDF export, exporting a whole report's data, live share links and scheduled report emails.
 
 = Does this work with High-Performance Order Storage (HPOS)? =
 
@@ -156,15 +168,19 @@ Yes. Alpha Insights is fully compatible with WooCommerce High-Performance Order 
 
 = Can I create custom reports? =
 
-Yes. Pro users can create unlimited reports. Free users can modify the pre-installed reports.
+Yes. Free and Pro users can create unlimited custom reports and change the built-in ones. Pro adds formula metrics, AI-built reports and Pro-only metrics such as expenses and ad spend.
 
 = Can I run A/B tests on my store? =
 
 Yes. Experiments (Beta) splits visitors between a control and a treatment using CSS or JavaScript. Each visitor keeps the same variant, and results are measured against Alpha Insights analytics and WooCommerce orders (exposures, conversions, and lift). The free version allows one running test with a Purchase goal. Pro adds PHP snippets, extra variants, audience targeting, holdout traffic, custom goals, and revenue / significance on the report.
 
-= Can AI assistants like Claude read my store data? =
+= Is there a WooCommerce MCP server for my store data? =
 
-Yes. Install the free MCP Adapter plugin, then go to Alpha Insights → Settings → Integrations → AI Agents (MCP), turn access on and click Connect an AI client. Alpha Insights creates a WordPress Application Password for your user and gives you ready-to-copy setup for Claude Code, Claude Desktop, Cursor and VS Code. Access is read-only, off by default, limited to the users you allow, rate limited and logged, and each connection can be revoked. Requires WordPress 6.9 or later and HTTPS.
+Yes. Alpha Insights adds a read-only WooCommerce MCP server for your sales, profit, costs and traffic. Install the free MCP Adapter plugin, then go to Alpha Insights → Settings → AI, turn on "Allow AI apps to read Alpha Insights data" and create a connection. Alpha Insights creates a WordPress Application Password for your user and gives you ready-to-copy setup for Claude Desktop, Claude Code, Cursor and VS Code. Access is read-only, off by default, limited to the people you allow, rate limited and logged, and each connection can be revoked. Requires WordPress 6.9 or later and HTTPS. See the [WooCommerce MCP setup guide](https://wpdavies.dev/documentation/alpha-insights/integrations/ai-agents-mcp/setting-up-ai-agents/?utm_source=wordpress&utm_medium=readme&utm_campaign=free_version).
+
+= Does it work with ChatGPT? =
+
+Not yet. ChatGPT's connectors sign in with OAuth, and the Alpha Insights connection uses a WordPress Application Password. Use a desktop or command-line MCP app such as Claude Desktop, Claude Code, Cursor or VS Code.
 
 = What WooCommerce metrics can I track? =
 
@@ -176,7 +192,7 @@ All data is stored in your WordPress database. Alpha Insights follows WordPress 
 
 = Can I migrate from another cost of goods plugin? =
 
-Yes. A built-in migration and CSV import/export tool is available in the Cost of Goods Manager.
+Yes. A built-in migration and CSV import/export tool is available under Costs → Cost Of Goods.
 
 = Does Alpha Insights integrate with WooCommerce Cost of Goods? =
 
@@ -184,7 +200,7 @@ Yes. If you use the native WooCommerce Cost of Goods feature, Alpha Insights wil
 
 = How is this different from default WooCommerce reports? =
 
-Default WooCommerce reports focus primarily on revenue. Alpha Insights adds cost of goods tracking, profit & loss reporting, expense management, ad spend attribution, and advanced filtering to show your true store profitability.
+Default WooCommerce reports focus primarily on revenue. Alpha Insights adds cost of goods tracking, profit & loss reporting, website analytics, custom reports and AI access over MCP, with expense management and ad spend attribution in Pro, to show your true store profitability.
 
 ---
 
@@ -200,6 +216,29 @@ Default WooCommerce reports focus primarily on revenue. Alpha Insights adds cost
 ---
 
 == Changelog ==
+
+= 3.0.0 =
+* New - Rebuilt reports: a new viewer with a grid that stacks on phones, loading placeholders, a 15-minute cache with Refresh, and much less code to load
+* New - Edit mode for reports: changes are saved as a draft until you publish, with undo and redo. Add metrics from a searchable panel, split or compare them, and pick a display from live previews. Drag, resize and keyboard moves
+* New - Widgets: number card with an optional target, metric list, line, bar and area charts, ranked bars, doughnut, table with search and pages, Profit & Loss, funnel, waterfall, heading and note. Any widget's data exports to CSV
+* New - Built-in reports grouped as Sales & Profit, Products, Customers, Marketing and Website (11 in the free version, 24 with Pro). Built-in reports you haven't changed update themselves; changed ones show Update available
+* New - Existing reports convert to the new format on update. Each report's previous layout is kept, and Settings → Tools can restore it
+* New - Store Health dashboard: headline figures with trend lines, what needs attention first, and setup checks with a link to fix each one
+* New - Simpler menu: Dashboard, Profit & Loss, Reports, Costs, A/B Tests, Settings and Help
+* New - Settings → Modules: switch features such as A/B Tests on or off. A module that is off is hidden and runs no background jobs
+* New - Settings → AI: one page for connecting AI apps over MCP, who can use AI, and whether AI may see customer names and emails (off by default)
+* New - Ask AI panel on every report, with prompts for that report to paste into an AI app connected over MCP
+* New - A one-time What's new in 3.0 card for stores updating from 2.x
+* New - Filter chips beside the date range, and a Last 12 months date preset
+* New - Charts over time have a Daily / Weekly / Monthly / Quarterly / Yearly dropdown that redraws straight away and is remembered in your browser
+* Tweak - The Profit & Loss statement grows to fit all its lines instead of scrolling inside the widget
+* Fix - The report screens now use the translations for your language from WordPress.org
+* Improved - New stores let administrators and shop managers use Alpha Insights. Existing stores keep their setting
+* Improved - Website reports load two to four times faster, and the order calculation progress banner stays in view while a report loads
+* Fix - Numbers in tables were cut off instead of rounded, and counts and percentages now use the store's separators
+* Fix - Tax by rate adds up to the tax collected: tax on an order with no WooCommerce tax line shows as Tax (no rate recorded)
+* Removed - The Modern WP Admin Skin and notice-hiding settings, and the About Us tab
+* Tweak - Documentation rewritten, with new guides for the WooCommerce MCP server, Ask AI and the new report widgets
 
 = 2.5.0 =
 * Fix - Bundle items priced at $0 (WPC Product Bundles, WooCommerce Product Bundles) no longer count their full price as a discount. Discounts and revenue at RRP now reflect the bundle's own price. New filter wpd_ai_is_bundle_child_line_item for other bundle plugins
@@ -394,6 +433,9 @@ Default WooCommerce reports focus primarily on revenue. Alpha Insights adds cost
 ---
 
 == Upgrade Notice ==
+
+= 3.0.0 =
+A major update: rebuilt reports with a new editor and widgets, a Store Health dashboard, a simpler menu and a new Settings → AI page for the WooCommerce MCP server. Your reports convert automatically and their previous layouts are kept.
 
 = 2.5.0 =
 Fixes timeouts and memory errors on large stores (cache upgrades, cache rebuilds and wide reports), corrects bundle, refund, multi-currency and daily average figures, and makes reports much lighter on memory. Order calculations rebuild in the background after updating.

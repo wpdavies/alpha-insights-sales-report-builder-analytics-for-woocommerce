@@ -1,0 +1,145 @@
+{
+	"entity": "store_profit",
+	"label": "Store Profit",
+	"group": "sales",
+	"pro": false,
+	"metrics": {
+		"total_store_profit": {
+			"label": "Total Store Profit",
+			"description": "Total profit for the store after all costs and expenses",
+			"format": "currency",
+			"good": "up",
+			"synonyms": [
+				"net profit",
+				"bottom line",
+				"profit after expenses"
+			],
+			"popular": true,
+			"pro": true,
+			"shapes": {
+				"total": "store_profit.totals.total_store_profit",
+				"over_time": "store_profit.data_by_date.store_profit_by_date"
+			}
+		},
+		"average_store_margin": {
+			"label": "Average Store Margin",
+			"description": "Average profit margin after all expenses have been deducted",
+			"format": "percentage",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "store_profit.totals.average_store_margin"
+			}
+		},
+		"daily_average_store_profit": {
+			"label": "Daily Average Store Profit",
+			"description": "Average daily profit for the store",
+			"format": "currency",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "store_profit.totals.daily_average_store_profit"
+			}
+		},
+		"expense_percentage_of_order_profit": {
+			"label": "Expense As A Percent of Order Profit",
+			"description": "Percentage of order profit consumed by expenses",
+			"format": "percentage",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"total": "store_profit.totals.expense_percentage_of_order_profit"
+			}
+		}
+	},
+	"dimensions": {
+		"profit_loss_statement_data": {
+			"id": "profit_loss_line",
+			"label": "Profit & Loss statement",
+			"description": "The profit and loss statement for the period: revenue, cost of sales, gross profit, operating expenses and net profit.",
+			"source": "store_profit.categorized_data.profit_loss_statement_data",
+			"statement": true,
+			"fields": {
+				"gross_revenue_including_sales_tax_and_refunds": {
+					"label": "Gross revenue (inc. tax and refunds)",
+					"format": "currency",
+					"metric": "orders.total_order_revenue_inc_tax_and_refunds"
+				},
+				"sales_tax": {
+					"label": "Sales tax",
+					"format": "currency",
+					"metric": "orders.total_order_tax"
+				},
+				"refunds": {
+					"label": "Refunds",
+					"format": "currency",
+					"metric": "refunds.total_refund_amount"
+				},
+				"net_revenue": {
+					"label": "Net revenue",
+					"format": "currency",
+					"metric": "orders.total_order_revenue_ex_tax"
+				},
+				"cost_of_goods_sold": {
+					"label": "Cost of goods sold",
+					"format": "currency",
+					"metric": "orders.total_product_cost_of_goods"
+				},
+				"shipping_expenses": {
+					"label": "Shipping costs",
+					"format": "currency",
+					"metric": "orders.total_freight_cost"
+				},
+				"payment_gateway_costs": {
+					"label": "Payment gateway fees",
+					"format": "currency",
+					"metric": "orders.total_payment_gateway_costs"
+				},
+				"custom_order_cost_data": {
+					"label": "Custom order costs",
+					"format": "array"
+				},
+				"total_cost_of_sales": {
+					"label": "Total cost of sales",
+					"format": "currency",
+					"metric": "orders.total_order_cost"
+				},
+				"refund_cost_adjustments": {
+					"label": "Refund cost adjustments",
+					"format": "currency"
+				},
+				"gross_profit": {
+					"label": "Gross profit",
+					"format": "currency",
+					"metric": "orders.total_order_profit"
+				},
+				"gross_profit_percentage": {
+					"label": "Gross profit margin",
+					"format": "percentage",
+					"metric": "orders.average_order_margin"
+				},
+				"operating_expense_breakdown": {
+					"label": "Operating expenses by category",
+					"format": "array"
+				},
+				"total_operating_expenses": {
+					"label": "Total operating expenses",
+					"format": "currency",
+					"metric": "expenses.total_amount_paid"
+				},
+				"net_profit_before_income_tax": {
+					"label": "Net profit before income tax",
+					"format": "currency",
+					"metric": "store_profit.total_store_profit"
+				},
+				"net_profit_percentage": {
+					"label": "Net profit margin",
+					"format": "percentage",
+					"metric": "store_profit.average_store_margin"
+				}
+			}
+		}
+	},
+	"lists": {},
+	"filters": {}
+}

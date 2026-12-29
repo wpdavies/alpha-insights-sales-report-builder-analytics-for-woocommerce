@@ -1,6 +1,11 @@
+<!--
+title: Creating a Custom Integration
+seo_title: Creating a Custom Integration | Alpha Insights Developer Docs
+description: This guide walks through adding a custom integration that appears in Alpha Insights → Settings → Modules and provides its own settings form and save logic.
+-->
 <h2>Creating a Custom Integration</h2>
 
-<p>This guide walks through adding a custom integration that appears in Alpha Insights → Settings → Integrations and provides its own settings form and save logic.</p>
+<p>This guide walks through adding a custom integration that appears in Alpha Insights → Settings → Modules and provides its own settings form and save logic.</p>
 
 <h3>Step 1: Extend the Base Class</h3>
 
@@ -118,7 +123,7 @@ add_action( 'wpd_ai_register_integrations', function( $manager ) {
     $manager->register_integration( 'my-custom-integration', new My_Custom_Integration() );
 }, 10, 1 );</code></pre>
 
-<p>After this, open <strong>Alpha Insights → Settings → Integrations</strong>. Your integration appears as a card; clicking it shows your settings form, and saving the page runs your <code>save_settings()</code> and updates the option.</p>
+<p>After this, open <strong>Alpha Insights → Settings → Modules</strong>. Your integration appears as a card; clicking it shows your settings form, and saving the page runs your <code>save_settings()</code> and updates the option.</p>
 
 <h3>Optional: Override setup_hooks()</h3>
 

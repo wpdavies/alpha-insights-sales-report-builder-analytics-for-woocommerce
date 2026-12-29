@@ -23,6 +23,93 @@ class WPDAI_Core {
 	 **/
 	private static $is_handling_save = false;
 
+	/**
+	 * Orders saved this request whose profit calculation hasn't been redone yet, by ID.
+	 *
+	 * @var array<int, true>
+	 */
+	private static $pending_recalculations = array();
+
+	/**
+	 * Recalculate an order's costs and profit once, at the end of the request (or sooner, when its
+	 * figures are read first: see flush_order_recalculation()).
+	 *
+	 * @since 6.0.0
+	 * @param int $order_id Order ID.
+	 * @return void
+	 */
+	public static function queue_order_recalculation( $order_id ) {
+		$order_id = (int) $order_id;
+		if ( $order_id <= 0 ) {
+			return;
+		}
+		if ( empty( self::$pending_recalculations ) && ! has_action( 'shutdown', array( __CLASS__, 'run_pending_order_recalculations' ) ) ) {
+			add_action( 'shutdown', array( __CLASS__, 'run_pending_order_recalculations' ), 0 );
+		}
+		self::$pending_recalculations[ $order_id ] = true;
+	}
+
+	/**
+	 * Run an order's queued recalculation now, if it has one.
+	 *
+	 * @since 6.0.0
+	 * @param int $order_id Order ID.
+	 * @return bool True when a recalculation ran.
+	 */
+	public static function flush_order_recalculation( $order_id ) {
+		$order_id = (int) $order_id;
+		if ( ! isset( self::$pending_recalculations[ $order_id ] ) ) {
+			return false;
+		}
+		unset( self::$pending_recalculations[ $order_id ] );
+		self::recalculate_order( $order_id );
+		return true;
+	}
+
+	/**
+	 * Forget a queued recalculation, because the order is being recalculated anyway.
+	 *
+	 * @since 6.0.0
+	 * @param int $order_id Order ID.
+	 * @return void
+	 */
+	public static function forget_order_recalculation( $order_id ) {
+		unset( self::$pending_recalculations[ (int) $order_id ] );
+	}
+
+	/**
+	 * Run every queued recalculation. Hooked to shutdown.
+	 *
+	 * @since 6.0.0
+	 * @return void
+	 */
+	public static function run_pending_order_recalculations() {
+		while ( ! empty( self::$pending_recalculations ) ) {
+			$order_id = (int) array_key_first( self::$pending_recalculations );
+			unset( self::$pending_recalculations[ $order_id ] );
+			self::recalculate_order( $order_id );
+		}
+	}
+
+	/**
+	 * Force-recalculate one order and save the result, ignoring the order saves this causes.
+	 *
+	 * @param int $order_id Order ID.
+	 * @return void
+	 */
+	private static function recalculate_order( $order_id ) {
+		$was_handling           = self::$is_handling_save;
+		self::$is_handling_save = true;
+		try {
+			// MUST force a resave otherwise all data will not be saved
+			wpdai_calculate_cost_profit_by_order( $order_id, true );
+		} catch ( Throwable $e ) {
+			wpdai_write_log( sprintf( 'Order %d recalculation failed: %s', $order_id, $e->getMessage() ), 'order_calculator_error' );
+		} finally {
+			self::$is_handling_save = $was_handling;
+		}
+	}
+
 	public function __construct() {
 
 		/**
@@ -933,8 +1020,9 @@ class WPDAI_Core {
 			// Save meta values
 			$order->save_meta_data();
 	
-			// Calculate totals ... MUST force a resave otherwise all data will not be saved
-			wpdai_calculate_cost_profit_by_order( $order_id, true );
+			// Recalculate once for this request, not on every save: WooCommerce saves an order several
+			// times in one checkout. A read of this order's figures before then calculates it first.
+			self::queue_order_recalculation( $order_id );
 			self::$is_handling_save = false;
 			return true;
 

@@ -1,0 +1,223 @@
+{
+    "template_id": "taxes",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "Renamed from Tax Summary.",
+                "Tax collected over time is the main chart, full width.",
+                "New: tax refunded.",
+                "Shorter titles."
+            ]
+        }
+    ],
+    "schema": 2,
+    "dashboard_id": "taxes",
+    "name": "Taxes",
+    "menu_order": "90",
+    "filters": {
+        "date_preset": "last_30_days",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": "previous_period",
+        "data_filters": []
+    },
+    "report_category": "sales",
+    "appear_in_menu": true,
+    "realtime_data": false,
+    "icon": "receipt",
+    "color": "yellow",
+    "widgets": [
+        {
+            "id": "tpl_f51ea58d34ce",
+            "display": "number",
+            "title": "Tax Collected",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.total_order_tax",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "taxes.orders_with_tax",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_8102be8ea98b",
+            "display": "number",
+            "title": "Tax % of Revenue",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "taxes.tax_as_percentage_of_revenue",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_63a571c13af1",
+            "display": "number",
+            "title": "Taxable Revenue",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "taxes.total_revenue_where_tax_was_collected",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_1638ab51adca",
+            "display": "number",
+            "title": "Tax Refunded",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "refunds.total_refund_tax",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_1758236967796_ndr0peh2r",
+            "display": "line",
+            "title": "Tax Collected",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "taxes.taxes_collected_by_date",
+                        "shape": "over_time",
+                        "label": "Taxes Collected"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 2,
+                    "w": 12,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "widget_1758241171897_pebnw1zda",
+            "display": "table",
+            "title": "Tax Rates",
+            "data": {
+                "metrics": [],
+                "list": "taxes.taxes",
+                "columns": [
+                    "name",
+                    "rate",
+                    "total_amount",
+                    "order_count",
+                    "average_per_order",
+                    "percent_of_total_tax"
+                ],
+                "limit": 50
+            },
+            "options": {
+                "compact": true,
+                "max_height": 490
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 8,
+                    "w": 7,
+                    "h": 7
+                }
+            }
+        },
+        {
+            "id": "widget_1758241774579_u93rkcv57",
+            "display": "line",
+            "title": "Tax Collected by Rate",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "taxes.tax_rates_collected_by_date",
+                        "shape": "over_time",
+                        "label": "Tax Rates Collected"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 7,
+                    "y": 8,
+                    "w": 5,
+                    "h": 7
+                }
+            }
+        }
+    ],
+    "description": "Tax collected and refunded, by rate, against taxable revenue."
+}

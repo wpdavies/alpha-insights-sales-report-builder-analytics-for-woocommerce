@@ -1,0 +1,349 @@
+{
+	"entity": "coupons",
+	"label": "Coupons",
+	"group": "sales",
+	"pro": false,
+	"metrics": {
+		"total_discount_amount": {
+			"label": "Total Discount Amount Applied",
+			"description": "Total amount discounted by coupons",
+			"format": "currency",
+			"good": "neutral",
+			"shapes": {
+				"total": "coupons.totals.total_discount_amount"
+			}
+		},
+		"total_revenue_with_coupons": {
+			"label": "Total Revenue with Coupons",
+			"description": "Total revenue after coupon discounts",
+			"format": "currency",
+			"good": "up",
+			"shapes": {
+				"total": "coupons.totals.total_revenue_with_coupons"
+			}
+		},
+		"total_profit_with_coupons": {
+			"label": "Total Profit with Coupons",
+			"description": "Total profit after coupon discounts",
+			"format": "currency",
+			"good": "up",
+			"shapes": {
+				"total": "coupons.totals.total_profit_with_coupons"
+			}
+		},
+		"average_margin_with_coupons": {
+			"label": "Average Margin with Coupons",
+			"description": "Average profit margin with coupon discounts applied",
+			"format": "percentage",
+			"good": "up",
+			"shapes": {
+				"total": "coupons.totals.average_margin_with_coupons"
+			}
+		},
+		"revenue_percent_with_coupons": {
+			"label": "Percent Of Revenue With Coupons Applied",
+			"description": "Percentage of revenue from orders with coupons as a percentage of total revenue",
+			"format": "percentage",
+			"good": "neutral",
+			"shapes": {
+				"total": "coupons.totals.revenue_percent_with_coupons"
+			}
+		},
+		"order_percent_with_coupons": {
+			"label": "Percent Of Orders With Coupons Applied",
+			"description": "Percentage of orders that used coupons",
+			"format": "percentage",
+			"good": "neutral",
+			"shapes": {
+				"total": "coupons.totals.order_percent_with_coupons"
+			}
+		},
+		"profit_percent_with_coupons": {
+			"label": "Percent Of Profit With Coupons Applied",
+			"description": "Percentage of profit from orders with coupons as a percentage of total profit",
+			"format": "percentage",
+			"good": "neutral",
+			"shapes": {
+				"total": "coupons.totals.profit_percent_with_coupons"
+			}
+		},
+		"orders_with_coupons": {
+			"label": "Orders Count With Coupons Applied",
+			"description": "Number of orders that used coupons",
+			"format": "integer",
+			"good": "neutral",
+			"shapes": {
+				"total": "coupons.totals.orders_with_coupons",
+				"over_time": "coupons.data_by_date.orders_with_coupon_by_date"
+			}
+		},
+		"orders_without_coupons": {
+			"label": "Orders Count Without Coupons Applied",
+			"description": "Number of orders that did not use coupons",
+			"format": "integer",
+			"good": "neutral",
+			"shapes": {
+				"total": "coupons.totals.orders_without_coupons"
+			}
+		},
+		"percent_of_orders_with_coupons": {
+			"label": "Percent Of Orders With Coupons Applied",
+			"description": "Percentage of total orders that used coupons",
+			"format": "percentage",
+			"good": "neutral",
+			"hidden": true,
+			"shapes": {
+				"total": "coupons.totals.percent_of_orders_with_coupons"
+			}
+		},
+		"percent_of_orders_without_coupons": {
+			"label": "Percent Of Orders Without Coupons Applied",
+			"description": "Percentage of total orders that did not use coupons",
+			"format": "percentage",
+			"good": "neutral",
+			"shapes": {
+				"total": "coupons.totals.percent_of_orders_without_coupons"
+			}
+		},
+		"total_coupons_used": {
+			"label": "Total Coupons Applied",
+			"description": "Total number of coupons applied",
+			"format": "integer",
+			"good": "neutral",
+			"shapes": {
+				"total": "coupons.totals.total_coupons_used"
+			}
+		},
+		"total_coupon_quantity_used": {
+			"label": "Total Coupon Quantity Applied",
+			"description": "Total quantity of coupons used",
+			"format": "integer",
+			"good": "neutral",
+			"shapes": {
+				"total": "coupons.totals.total_coupon_quantity_used"
+			}
+		},
+		"unique_coupon_codes_used": {
+			"label": "Unique Coupon Codes Applied",
+			"description": "Number of unique coupon codes applied",
+			"format": "integer",
+			"good": "neutral",
+			"shapes": {
+				"total": "coupons.totals.unique_coupon_codes_used"
+			}
+		},
+		"coupons_per_order": {
+			"label": "Average Coupons Per Order",
+			"description": "Average number of coupons used per order",
+			"format": "decimal",
+			"good": "neutral",
+			"shapes": {
+				"total": "coupons.totals.coupons_per_order"
+			}
+		},
+		"average_coupon_discount_per_discounted_order": {
+			"label": "Average Coupon Discount Per Order",
+			"description": "Average coupon discount amount per discounted order",
+			"format": "currency",
+			"good": "neutral",
+			"shapes": {
+				"total": "coupons.totals.average_coupon_discount_per_discounted_order"
+			}
+		},
+		"average_coupon_discount_percent_per_discounted_order": {
+			"label": "Average Coupon Discount Percent Per Order",
+			"description": "Average coupon discount percentage per discounted order",
+			"format": "percentage",
+			"good": "neutral",
+			"shapes": {
+				"total": "coupons.totals.average_coupon_discount_percent_per_discounted_order"
+			}
+		},
+		"total_order_revenue_before_coupons": {
+			"label": "Total Revenue Before Coupons Applied",
+			"description": "Total revenue before coupon discounts were applied",
+			"format": "currency",
+			"good": "neutral",
+			"shapes": {
+				"total": "coupons.totals.total_order_revenue_before_coupons"
+			}
+		},
+		"total_coupon_discount_amount": {
+			"label": "Total Coupon Discount Amount Applied",
+			"description": "Total amount discounted by all coupons",
+			"format": "currency",
+			"good": "neutral",
+			"shapes": {
+				"total": "coupons.totals.total_coupon_discount_amount",
+				"over_time": "coupons.data_by_date.coupon_discount_amount_by_date"
+			}
+		},
+		"average_coupon_discount_percent": {
+			"label": "Average Coupon Discount Percent",
+			"description": "Average discount percentage across all coupons",
+			"format": "percentage",
+			"good": "neutral",
+			"shapes": {
+				"total": "coupons.totals.average_coupon_discount_percent"
+			}
+		}
+	},
+	"dimensions": {
+		"orders_with_and_without_coupons": {
+			"id": "coupon_used",
+			"label": "With or without a coupon",
+			"description": "Sales data of orders with and without coupons",
+			"source": "coupons.categorized_data.orders_with_and_without_coupons",
+			"fields": {
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "orders.total_order_revenue"
+				},
+				"total_cost": {
+					"label": "Total Cost",
+					"format": "currency",
+					"metric": "orders.total_order_cost"
+				},
+				"total_profit": {
+					"label": "Total Profit",
+					"format": "currency",
+					"metric": "orders.total_order_profit"
+				},
+				"total_order_count": {
+					"label": "Total Order Count",
+					"format": "integer",
+					"metric": "orders.total_order_count"
+				},
+				"margin_percentage": {
+					"label": "Margin %",
+					"format": "percentage",
+					"metric": "orders.average_order_margin"
+				},
+				"average_order_value": {
+					"label": "Average Order Value",
+					"format": "currency",
+					"metric": "orders.average_order_revenue"
+				},
+				"percent_of_revenue": {
+					"label": "Percent Of Revenue",
+					"format": "percentage"
+				}
+			}
+		}
+	},
+	"lists": {
+		"coupons": {
+			"label": "Coupons",
+			"source": "coupons.data_table.coupons",
+			"columns": {
+				"coupon_code": {
+					"label": "Coupon Code",
+					"description": "Unique coupon code",
+					"format": "text"
+				},
+				"coupon_name": {
+					"label": "Coupon Name",
+					"description": "Display name of the coupon",
+					"format": "text"
+				},
+				"discount_amount_ex_tax": {
+					"label": "Discount Amount (Excl. Tax)",
+					"description": "Total discount amount excluding tax",
+					"format": "currency"
+				},
+				"discount_amount_tax_only": {
+					"label": "Sales Tax On Discount",
+					"description": "Tax portion of discount amount",
+					"format": "currency"
+				},
+				"discount_amount": {
+					"label": "Total Discount Amount (Incl. Tax)",
+					"description": "Total discount amount including tax",
+					"format": "currency"
+				},
+				"total_orders_applied": {
+					"label": "Orders Applied",
+					"description": "Total number of orders where coupon was applied",
+					"format": "integer"
+				},
+				"percent_of_orders_applied": {
+					"label": "% of All Orders",
+					"description": "Percentage of all orders where this coupon was applied",
+					"format": "percentage"
+				},
+				"percent_of_orders_where_coupon_used": {
+					"label": "% of Coupon Orders",
+					"description": "Percentage of orders where any coupon was used that used this specific coupon",
+					"format": "percentage"
+				},
+				"total_quantity_applied": {
+					"label": "Quantity Applied",
+					"description": "Total quantity of items with this coupon applied",
+					"format": "integer"
+				},
+				"total_customers_applied": {
+					"label": "Customers Applied",
+					"description": "Total number of unique customers who used this coupon",
+					"format": "integer"
+				},
+				"total_revenue": {
+					"label": "Net Sales (Incl. Tax)",
+					"description": "Total net sales from orders using this coupon including tax",
+					"format": "currency"
+				},
+				"total_cost": {
+					"label": "Total Order Cost",
+					"description": "Total cost of all orders using this coupon",
+					"format": "currency"
+				},
+				"total_profit": {
+					"label": "Gross Profit",
+					"description": "Total gross profit from orders using this coupon",
+					"format": "currency"
+				},
+				"average_margin": {
+					"label": "Average Gross Profit Margin %",
+					"description": "Average gross profit margin percentage for orders using this coupon",
+					"format": "percentage"
+				},
+				"customers_by_email_address": {
+					"label": "Customer Emails",
+					"description": "Array of customer email addresses who used this coupon",
+					"format": "array"
+				},
+				"order_ids": {
+					"label": "Order IDs",
+					"description": "Array of order IDs where this coupon was applied",
+					"format": "array"
+				},
+				"discount_type": {
+					"label": "Discount Type",
+					"description": "Type of discount (percent, fixed_cart, fixed_product)",
+					"format": "badge"
+				},
+				"discount_type_amount": {
+					"label": "Discount Type Amount",
+					"description": "Discount value (percentage or fixed amount)",
+					"format": "decimal"
+				},
+				"description": {
+					"label": "Description",
+					"description": "Coupon description",
+					"format": "text"
+				},
+				"total_usage_count": {
+					"label": "Total Usage Count",
+					"description": "Total number of times this coupon has been used",
+					"format": "integer"
+				},
+				"coupon_id": {
+					"label": "Coupon ID",
+					"description": "Unique coupon ID from metadata",
+					"format": "text"
+				}
+			}
+		}
+	},
+	"filters": {}
+}

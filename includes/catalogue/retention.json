@@ -1,0 +1,209 @@
+{
+	"entity": "retention",
+	"label": "Retention",
+	"group": "customers",
+	"pro": true,
+	"metrics": {
+		"cohort_customer_count": {
+			"label": "New Customers (cohorts)",
+			"description": "Customers whose first paid order is in the period: the customers the retention figures follow.",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "retention.totals.cohort_customer_count"
+			}
+		},
+		"returned_customer_percent": {
+			"label": "Came Back",
+			"description": "Share of those customers who have placed a second order since.",
+			"format": "percentage",
+			"good": "up",
+			"synonyms": [
+				"retention rate",
+				"repeat customer rate"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "retention.totals.returned_customer_percent"
+			}
+		},
+		"returned_customer_count": {
+			"label": "Customers Who Came Back",
+			"description": "Customers from the period who have placed a second order since.",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "retention.totals.returned_customer_count"
+			}
+		},
+		"repeat_rate_30": {
+			"label": "Repeat Within 30 Days",
+			"description": "Share of new customers who ordered again within 30 days of their first order (customers whose first order is at least 30 days ago).",
+			"format": "percentage",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "retention.totals.repeat_rate_30"
+			}
+		},
+		"repeat_rate_90": {
+			"label": "Repeat Within 90 Days",
+			"description": "Share of new customers who ordered again within 90 days of their first order (customers whose first order is at least 90 days ago).",
+			"format": "percentage",
+			"good": "up",
+			"synonyms": [
+				"90 day repeat rate"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "retention.totals.repeat_rate_90"
+			}
+		},
+		"repeat_rate_180": {
+			"label": "Repeat Within 180 Days",
+			"description": "Share of new customers who ordered again within 180 days of their first order.",
+			"format": "percentage",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "retention.totals.repeat_rate_180"
+			}
+		},
+		"repeat_rate_365": {
+			"label": "Repeat Within a Year",
+			"description": "Share of new customers who ordered again within a year of their first order.",
+			"format": "percentage",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "retention.totals.repeat_rate_365"
+			}
+		},
+		"customer_value_90": {
+			"label": "90-Day Customer Value",
+			"description": "Average spend (excl. tax) per new customer in their first 90 days, first order included.",
+			"format": "currency",
+			"good": "up",
+			"synonyms": [
+				"ltv",
+				"lifetime value",
+				"clv"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "retention.totals.customer_value_90"
+			}
+		},
+		"customer_value_365": {
+			"label": "12-Month Customer Value",
+			"description": "Average spend (excl. tax) per new customer in their first year, first order included.",
+			"format": "currency",
+			"good": "up",
+			"synonyms": [
+				"12 month ltv",
+				"annual customer value"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "retention.totals.customer_value_365"
+			}
+		},
+		"average_first_order_value": {
+			"label": "First Order Value",
+			"description": "Average value (excl. tax) of a new customer’s first order.",
+			"format": "currency",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "retention.totals.average_first_order_value"
+			}
+		},
+		"orders_per_customer": {
+			"label": "Orders per Customer (to date)",
+			"description": "Average orders each new customer has placed so far.",
+			"format": "decimal",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "retention.totals.orders_per_customer"
+			}
+		},
+		"median_days_to_second_order": {
+			"label": "Days to Second Order",
+			"description": "Median days between a customer’s first and second order.",
+			"format": "decimal",
+			"good": "down",
+			"synonyms": [
+				"time to repeat"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "retention.totals.median_days_to_second_order"
+			}
+		}
+	},
+	"dimensions": {
+		"cohort_data": {
+			"id": "retention_cohort",
+			"label": "Cohort (first order month)",
+			"description": "New customers grouped by the month of their first order, with how many came back and what they spent.",
+			"source": "retention.categorized_data.cohort_data",
+			"fields": {
+				"new_customer_count": {
+					"label": "New Customers",
+					"format": "integer",
+					"metric": "retention.cohort_customer_count"
+				},
+				"first_order_value": {
+					"label": "First Order Value",
+					"format": "currency",
+					"metric": "retention.average_first_order_value"
+				},
+				"repeat_rate_30": {
+					"label": "Repeat in 30 Days",
+					"format": "percentage",
+					"metric": "retention.repeat_rate_30"
+				},
+				"repeat_rate_90": {
+					"label": "Repeat in 90 Days",
+					"format": "percentage",
+					"metric": "retention.repeat_rate_90"
+				},
+				"repeat_rate_180": {
+					"label": "Repeat in 180 Days",
+					"format": "percentage",
+					"metric": "retention.repeat_rate_180"
+				},
+				"repeat_rate_365": {
+					"label": "Repeat in a Year",
+					"format": "percentage",
+					"metric": "retention.repeat_rate_365"
+				},
+				"returned_percent": {
+					"label": "Came Back (to date)",
+					"format": "percentage",
+					"metric": "retention.returned_customer_percent"
+				},
+				"customer_value_90": {
+					"label": "90-Day Value",
+					"format": "currency",
+					"metric": "retention.customer_value_90"
+				},
+				"customer_value_365": {
+					"label": "12-Month Value",
+					"format": "currency",
+					"metric": "retention.customer_value_365"
+				},
+				"orders_per_customer": {
+					"label": "Orders per Customer",
+					"format": "decimal",
+					"metric": "retention.orders_per_customer"
+				}
+			}
+		}
+	},
+	"lists": {},
+	"filters": {}
+}

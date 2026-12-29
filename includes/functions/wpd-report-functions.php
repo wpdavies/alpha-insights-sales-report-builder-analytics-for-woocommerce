@@ -42,8 +42,10 @@ function wpdai_data_warehouse( $args = array() ) {
  *  @author WPDavies
  *  @link https://wpdavies.dev/
  * 
+ * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
  */
 function wpdai_get_registered_data_sources() {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
     return WPDAI_Custom_Data_Source_Registry::get_entity_names();
 
@@ -507,6 +509,12 @@ function wpdai_get_dates_from_preset( $preset ) {
                 'from' => $from->format( 'Y-m-d' ),
                 'to' => wp_date( 'Y-m-d' )
             );
+        case 'last_12_months':
+            $from = ( new DateTimeImmutable( 'now', wp_timezone() ) )->modify( '-1 year +1 day' );
+            return array(
+                'from' => $from->format( 'Y-m-d' ),
+                'to' => wp_date( 'Y-m-d' )
+            );
         case 'ytd':
             return array(
                 'from' => wp_date( 'Y-01-01' ),
@@ -707,6 +715,194 @@ function wpdai_is_default_report_available( $dashboard_id ) {
 		return wpdai_is_product_supplier_reporting_enabled();
 	}
 
+	// Stock comes from the Stock Planner (Inventory module), ad spend from the ad platform modules.
+	if ( 'inventory' === $dashboard_id ) {
+		return function_exists( 'wpdai_is_module_enabled' ) && wpdai_is_module_enabled( 'inventory' );
+	}
+
+	if ( 'marketing-overview' === $dashboard_id ) {
+		return function_exists( 'wpdai_is_module_enabled' ) && ( wpdai_is_module_enabled( 'meta_ads' ) || wpdai_is_module_enabled( 'google_ads' ) );
+	}
+
 	return true;
 
+}
+
+/**
+ * Report categories. Each one is a group under Reports in the menu.
+ *
+ * @since 6.0.0
+ * @return array<string, string> Category key => label.
+ */
+function wpdai_get_report_categories() {
+	return apply_filters(
+		'wpd_ai_report_categories',
+		array(
+			'sales'     => __( 'Sales & Profit', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+			'products'  => __( 'Products', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+			'customers' => __( 'Customers', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+			'marketing' => __( 'Marketing', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+			'website'   => __( 'Website', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+		)
+	);
+}
+
+/**
+ * The category key reports fall back to.
+ *
+ * @since 6.0.0
+ * @return string
+ */
+function wpdai_get_default_report_category() {
+	return 'sales';
+}
+
+/**
+ * Category of each built-in report, used when a report has no category yet
+ * or still has a pre-6.0 one (sales_reports, website_traffic).
+ *
+ * @since 6.0.0
+ * @return array<string, string>
+ */
+function wpdai_get_builtin_report_category_map() {
+	return apply_filters(
+		'wpd_ai_builtin_report_category_map',
+		array(
+			'orders'                => 'sales',
+			'all-orders'            => 'sales',
+			'refunds'               => 'sales',
+			'taxes'                 => 'sales',
+			'coupons'               => 'sales',
+			'profit-loss-statement' => 'sales',
+			'overview'              => 'sales',
+			'expenses'              => 'sales',
+			'products'              => 'products',
+			'products-sold'         => 'products',
+			'brand-performance'     => 'products',
+			'supplier-performance'  => 'products',
+			'inventory'             => 'products',
+			'customers'             => 'customers',
+			'customer-list'         => 'customers',
+			'subscriptions'         => 'customers',
+			'retention'             => 'customers',
+			'marketing-overview'    => 'marketing',
+			'acquisitions'          => 'marketing',
+			'acquisition-sources'   => 'marketing',
+			'campaigns'             => 'marketing',
+			'facebook'              => 'marketing',
+			'google-ads'            => 'marketing',
+			'experiments'           => 'marketing',
+			'analytics-overview'    => 'website',
+			'realtime-dashboard'    => 'website',
+			'ecommerce-activity'    => 'website',
+			'website-sessions'      => 'website',
+			'form-submissions'      => 'website',
+		)
+	);
+}
+
+/**
+ * Turn any stored category value into a current category key.
+ *
+ * @since 6.0.0
+ * @param string $category     Stored category (may be a pre-6.0 value or empty).
+ * @param string $dashboard_id Report ID, used for built-in reports with an old category.
+ * @return string
+ */
+function wpdai_normalize_report_category( $category, $dashboard_id = '' ) {
+
+	$categories = wpdai_get_report_categories();
+	$category   = is_string( $category ) ? $category : '';
+
+	if ( isset( $categories[ $category ] ) ) {
+		return $category;
+	}
+
+	$builtin = wpdai_get_builtin_report_category_map();
+	if ( $dashboard_id && isset( $builtin[ $dashboard_id ] ) && isset( $categories[ $builtin[ $dashboard_id ] ] ) ) {
+		return $builtin[ $dashboard_id ];
+	}
+
+	if ( 'website_traffic' === $category ) {
+		return 'website';
+	}
+
+	return wpdai_get_default_report_category();
+
+}
+
+/**
+ * Category of a report config.
+ *
+ * @since 6.0.0
+ * @param array $config Report config.
+ * @return string
+ */
+function wpdai_get_report_category( $config ) {
+	return wpdai_normalize_report_category(
+		isset( $config['report_category'] ) ? $config['report_category'] : '',
+		isset( $config['dashboard_id'] ) ? (string) $config['dashboard_id'] : ''
+	);
+}
+
+/**
+ * Reports shown somewhere other than Reports: the Store Dashboard is the
+ * Dashboard page, the Profit & Loss has its own page, the Expense Report sits under Costs and the A/B report under A/B Tests.
+ *
+ * @since 6.0.0
+ * @return string[]
+ */
+function wpdai_get_reports_shown_elsewhere() {
+	return apply_filters( 'wpd_ai_reports_shown_elsewhere', array( 'profit-loss-statement', 'expenses', 'experiments' ) );
+}
+
+/**
+ * Load translations for a React bundle and the screens it loads on demand.
+ *
+ * wp_set_script_translations() covers the bundle file only. WordPress.org builds a JSON file for
+ * every JavaScript file that holds strings, so the screens split into their own files (the report
+ * view and editor) have JSON files of their own that core never loads. This registers each of those
+ * files under a handle that is never enqueued, looks up its translations the same way core does
+ * (language packs first, then the plugin's languages folder), and passes them to wp.i18n before the
+ * bundle runs.
+ *
+ * @param string $handle Registered handle of the bundle.
+ * @param string $bundle Bundle path relative to the plugin root, e.g. assets/js/react-dashboard/dist/react-dashboard.js.
+ * @param string $domain Text domain.
+ */
+function wpdai_set_react_script_translations( $handle, $bundle, $domain ) {
+	$languages = WPD_AI_PATH . 'languages';
+	wp_set_script_translations( $handle, $domain, $languages );
+
+	if ( 'en_US' === determine_locale() ) {
+		return;
+	}
+
+	$dir    = dirname( $bundle );
+	$prefix = basename( $bundle, '.js' ) . '.';
+	$chunks = glob( WPD_AI_PATH . $dir . '/' . $prefix . '*.js' );
+	if ( empty( $chunks ) ) {
+		return;
+	}
+
+	foreach ( $chunks as $chunk ) {
+		$file         = basename( $chunk );
+		$chunk_handle = $handle . '-i18n-' . substr( md5( $file ), 0, 10 );
+		if ( ! wp_script_is( $chunk_handle, 'registered' ) ) {
+			wp_register_script( $chunk_handle, WPD_AI_URL_PATH . $dir . '/' . $file, array(), WPD_AI_VER, true );
+		}
+		$json = load_script_textdomain( $chunk_handle, $domain, $languages );
+		if ( ! $json ) {
+			continue;
+		}
+		wp_add_inline_script(
+			$handle,
+			sprintf(
+				'( function( domain, translations ) { var localeData = translations.locale_data[ domain ] || translations.locale_data.messages; localeData[""].domain = domain; wp.i18n.setLocaleData( localeData, domain ); } )( "%s", %s );',
+				esc_js( $domain ),
+				$json
+			),
+			'before'
+		);
+	}
 }

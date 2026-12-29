@@ -12,7 +12,7 @@
   "created_at": 1761040032,
   "updated_at": 1761040032,
   "menu_order": "20",
-  "report_category": "website_traffic",
+  "report_category": "website",
   "version_number": "1.0",
   "appear_in_menu": true,
   "realtime_data": false,

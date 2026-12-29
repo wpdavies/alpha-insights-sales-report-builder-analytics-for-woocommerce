@@ -132,8 +132,9 @@ class WPDAI_Integrations_Manager {
 		$manager->register_integration_metadata(
 			'facebook-ads',
 			array(
-				'label'       => __( 'Facebook Ads', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
-				'description' => __( 'Connect Facebook Ads for campaign conversion reporting and ad spend tracking', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'label'       => __( 'Meta Ads', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'description' => __( 'Connect Meta Ads for campaign conversion reporting and ad spend tracking', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'hidden'      => true, // Listed under Modules
 				'is_pro'      => true,
 				'logo_url'    => WPD_AI_URL_PATH . 'assets/img/integrations/meta-logo.png',
 				'category'    => __( 'Marketing', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
@@ -144,6 +145,7 @@ class WPDAI_Integrations_Manager {
 			'google-ads',
 			array(
 				'label'       => __( 'Google Ads', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'hidden'      => true, // Listed under Modules
 				'description' => __( 'Connect Google Ads for campaign conversion reporting and ad spend tracking', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 				'is_pro'      => true,
 				'logo_url'    => WPD_AI_URL_PATH . 'assets/img/integrations/google-ads-logo.png',
@@ -169,6 +171,7 @@ class WPDAI_Integrations_Manager {
 				'is_pro'      => false,
 				'logo_url'    => WPD_AI_URL_PATH . 'assets/img/integrations/ai-agents.svg',
 				'category'    => __( 'Data Management', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+				'hidden'      => true, // A core feature: Settings > AI.
 			)
 		);
 		$manager->register_integration_metadata(
@@ -433,6 +436,9 @@ class WPDAI_Integrations_Manager {
 
 		?>
 		<div class="wpd-integrations-manager">
+			<?php if ( ! $is_viewing_integration && function_exists( 'wpdai_output_module_switches' ) ) : ?>
+				<?php wpdai_output_module_switches(); ?>
+			<?php endif; ?>
 			<div class="wpd-wrapper">
 				<div class="wpd-section-heading wpd-inline">
 					<?php esc_html_e( 'Integrations', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?>
@@ -443,7 +449,7 @@ class WPDAI_Integrations_Manager {
 					$docs_url           = is_string( $docs_url ) ? trim( $docs_url ) : '';
 					?>
 					<span class="wpd-integrations-header-actions pull-right">
-						<a href="<?php echo esc_url( $this->get_integrations_base_url() ); ?>" class="button button-secondary"><?php esc_html_e( 'Return To Integrations', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></a>
+						<a href="<?php echo esc_url( $this->get_integrations_base_url() ); ?>" class="button button-secondary"><?php esc_html_e( 'Back To Modules', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></a>
 						<?php if ( $docs_url !== '' ) : ?>
 						<a href="<?php echo esc_url( $docs_url ); ?>" class="button button-secondary pull-right" target="_blank" rel="noopener noreferrer" style="margin-right: 5px;"><?php esc_html_e( 'Documentation', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></a>
 						<?php endif; ?>

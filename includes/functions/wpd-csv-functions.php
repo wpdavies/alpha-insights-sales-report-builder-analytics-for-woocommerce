@@ -16,8 +16,10 @@ defined( 'ABSPATH' ) || exit;
  *
  *	Prepare CSV Data
  *
+ * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
  */
 function wpdai_prepare_csv_data( $data, $target_fields ) {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	$row_number = 0;
 	$csv_results = array();
@@ -59,8 +61,10 @@ function wpdai_prepare_csv_data( $data, $target_fields ) {
  *
  *	create csv
  *
+ * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
  */
 function wpdai_create_csv_file( $file_name, $data ) {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	$start 						= microtime( true );
 	$response 					= array();

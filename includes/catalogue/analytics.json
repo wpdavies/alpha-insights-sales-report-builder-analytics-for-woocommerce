@@ -1,0 +1,1221 @@
+{
+	"entity": "analytics",
+	"label": "Analytics",
+	"group": "website",
+	"pro": false,
+	"metrics": {
+		"sessions": {
+			"label": "Total Session Count",
+			"description": "Total number of website sessions tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"synonyms": [
+				"visits",
+				"traffic"
+			],
+			"popular": true,
+			"shapes": {
+				"total": "analytics.totals.sessions",
+				"over_time": "analytics.data_by_date.sessions_by_date",
+				"over_time_by": {
+					"acquisition_channel": "analytics.data_by_date.acquisition_channels_by_date"
+				}
+			}
+		},
+		"users": {
+			"label": "Unique Website Visitors",
+			"description": "Total number of unique users tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"synonyms": [
+				"visitors",
+				"unique visitors"
+			],
+			"shapes": {
+				"total": "analytics.totals.users",
+				"over_time": "analytics.data_by_date.users_by_date"
+			}
+		},
+		"page_views": {
+			"label": "Total Page View Count",
+			"description": "Total number of page views tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.page_views",
+				"over_time": "analytics.data_by_date.page_views_by_date"
+			}
+		},
+		"non_page_view_events": {
+			"label": "Total Visitor Event Count",
+			"description": "Total number of non-page view events tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.non_page_view_events",
+				"over_time": "analytics.data_by_date.events_by_date"
+			}
+		},
+		"average_session_duration": {
+			"label": "Average Session Duration",
+			"description": "Average session duration in seconds tracked by our analytics API",
+			"format": "duration",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.average_session_duration"
+			}
+		},
+		"category_page_views": {
+			"label": "Product Category Page Views",
+			"description": "Total number of category page views tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.category_page_views",
+				"over_time": "analytics.data_by_date.category_page_views_by_date"
+			}
+		},
+		"sessions_with_category_page_views": {
+			"label": "Sessions with Product Category Page Views",
+			"description": "Number of sessions that included category page views tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.sessions_with_category_page_views"
+			}
+		},
+		"product_clicks": {
+			"label": "Product Clicks",
+			"description": "Total number of product clicks tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.product_clicks",
+				"over_time": "analytics.data_by_date.product_clicks_by_date"
+			}
+		},
+		"product_page_views": {
+			"label": "Product Page Views",
+			"description": "Total number of product page views tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.product_page_views",
+				"over_time": "analytics.data_by_date.product_page_views_by_date"
+			}
+		},
+		"sessions_with_product_page_views": {
+			"label": "Sessions with Product Page Views",
+			"description": "Number of sessions that included product page views tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.sessions_with_product_page_views"
+			}
+		},
+		"account_created": {
+			"label": "Accounts Created",
+			"description": "Total number of accounts created tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.account_created",
+				"over_time": "analytics.data_by_date.account_created_by_date"
+			}
+		},
+		"add_to_carts": {
+			"label": "Add to Carts",
+			"description": "Total number of add to cart events tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.add_to_carts",
+				"over_time": "analytics.data_by_date.add_to_carts_by_date"
+			}
+		},
+		"add_to_cart_value": {
+			"label": "Add to Cart Value",
+			"description": "Total value of items added to cart tracked by our analytics API",
+			"format": "currency",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.add_to_cart_value"
+			}
+		},
+		"sessions_with_add_to_cart": {
+			"label": "Sessions with Add to Cart",
+			"description": "Number of sessions that included add to cart events tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.sessions_with_add_to_cart",
+				"over_time": "analytics.data_by_date.sessions_with_add_to_cart_by_date"
+			}
+		},
+		"initiate_checkouts": {
+			"label": "Checkouts Initiated",
+			"description": "Total number of checkout initiation events tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.initiate_checkouts"
+			}
+		},
+		"sessions_with_initiate_checkout": {
+			"label": "Sessions with Checkout",
+			"description": "Number of sessions that included checkout initiation tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.sessions_with_initiate_checkout",
+				"over_time": "analytics.data_by_date.sessions_with_initiate_checkout_by_date"
+			}
+		},
+		"transactions": {
+			"label": "Completed Transactions",
+			"description": "Total number of completed transactions tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.transactions",
+				"over_time": "analytics.data_by_date.transactions_by_date"
+			}
+		},
+		"checkout_error_count": {
+			"label": "Checkout Error Count",
+			"description": "Total number of checkout error events tracked by our analytics API",
+			"format": "integer",
+			"good": "down",
+			"shapes": {
+				"total": "analytics.totals.checkout_error_count",
+				"over_time": "analytics.data_by_date.checkout_errors_by_date"
+			}
+		},
+		"form_submits": {
+			"label": "Form Submits",
+			"description": "Total number of form submit events tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.form_submits",
+				"over_time": "analytics.data_by_date.form_submits_by_date"
+			}
+		},
+		"sessions_with_form_submit": {
+			"label": "Sessions with Form Submits",
+			"description": "Number of sessions that included form submit events tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.sessions_with_form_submit"
+			}
+		},
+		"percent_sessions_with_form_submit": {
+			"label": "% Sessions with Form Submits",
+			"description": "Percentage of sessions that included form submit events tracked by our analytics API",
+			"format": "percentage",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.percent_sessions_with_form_submit"
+			}
+		},
+		"sessions_with_transaction": {
+			"label": "Sessions with Completed Transactions",
+			"description": "Number of sessions that resulted in a transaction tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.sessions_with_transaction",
+				"over_time": "analytics.data_by_date.sessions_with_transaction_by_date"
+			}
+		},
+		"transaction_value": {
+			"label": "Transaction Value",
+			"description": "Total value of all transactions tracked by our analytics API",
+			"format": "currency",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.transaction_value"
+			}
+		},
+		"product_transaction_value": {
+			"label": "Product Transaction Value",
+			"description": "Total value of product transactions tracked by our analytics API",
+			"format": "currency",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.product_transaction_value"
+			}
+		},
+		"unique_products_purchased": {
+			"label": "Unique Products Purchased",
+			"description": "Number of unique products purchased tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.unique_products_purchased"
+			}
+		},
+		"total_products_purchased": {
+			"label": "Total Unique Products Purchased",
+			"description": "Total quantity of products purchased tracked by our analytics API",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.total_products_purchased"
+			}
+		},
+		"sessions_per_day": {
+			"label": "Sessions per Day",
+			"description": "Average number of sessions per day tracked by our analytics API",
+			"format": "decimal",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.sessions_per_day"
+			}
+		},
+		"users_per_day": {
+			"label": "Visitors per Day",
+			"description": "Average number of users per day tracked by our analytics API",
+			"format": "decimal",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.users_per_day"
+			}
+		},
+		"page_views_per_session": {
+			"label": "Page Views per Session",
+			"description": "Average page views per session tracked by our analytics API",
+			"format": "decimal",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.page_views_per_session"
+			}
+		},
+		"events_per_session": {
+			"label": "Events per Session",
+			"description": "Average events per session tracked by our analytics API",
+			"format": "decimal",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.events_per_session"
+			}
+		},
+		"percent_sessions_with_category_view": {
+			"label": "% Sessions with Product Category Page Views",
+			"description": "Percentage of sessions that included category page views tracked by our analytics API",
+			"format": "percentage",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.percent_sessions_with_category_view"
+			}
+		},
+		"percent_sessions_with_product_page_view": {
+			"label": "% Sessions with Product Page Views",
+			"description": "Percentage of sessions that included product page views tracked by our analytics API",
+			"format": "percentage",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.percent_sessions_with_product_page_view"
+			}
+		},
+		"percent_sessions_with_add_to_cart": {
+			"label": "Session Add To Cart Rate",
+			"description": "Percentage of unique sessions that included at least one add to cart event",
+			"format": "percentage",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.percent_sessions_with_add_to_cart",
+				"over_time": "analytics.data_by_date.percent_sessions_with_add_to_cart_by_date"
+			},
+			"formula": {
+				"expression": "sessions_with_add_to_cart_by_date / sessions_by_date",
+				"inputs": {
+					"sessions_with_add_to_cart_by_date": "analytics.sessions_with_add_to_cart",
+					"sessions_by_date": "analytics.sessions"
+				},
+				"multiply": 100
+			},
+			"aggregate": "formula"
+		},
+		"percent_sessions_with_initiate_checkout": {
+			"label": "Session Init Checkout Rate",
+			"description": "Percentage of unique sessions that initiated checkout at least once",
+			"format": "percentage",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.percent_sessions_with_initiate_checkout",
+				"over_time": "analytics.data_by_date.percent_sessions_with_initiate_checkout_by_date"
+			},
+			"formula": {
+				"expression": "sessions_with_initiate_checkout_by_date / sessions_by_date",
+				"inputs": {
+					"sessions_with_initiate_checkout_by_date": "analytics.sessions_with_initiate_checkout",
+					"sessions_by_date": "analytics.sessions"
+				},
+				"multiply": 100
+			},
+			"aggregate": "formula"
+		},
+		"percent_sessions_checkout_complete": {
+			"label": "Checkout Completion Rate",
+			"description": "Percentage of unique sessions that initiated checkout and then completed a transaction",
+			"format": "percentage",
+			"good": "up",
+			"shapes": {
+				"total": "analytics.totals.percent_sessions_checkout_complete",
+				"over_time": "analytics.data_by_date.percent_sessions_checkout_complete_by_date"
+			},
+			"formula": {
+				"expression": "sessions_with_transaction_by_date / sessions_with_initiate_checkout_by_date",
+				"inputs": {
+					"sessions_with_transaction_by_date": "analytics.sessions_with_transaction",
+					"sessions_with_initiate_checkout_by_date": "analytics.sessions_with_initiate_checkout"
+				},
+				"multiply": 100
+			},
+			"aggregate": "formula"
+		},
+		"conversion_rate": {
+			"label": "Overall Conversion Rate",
+			"description": "Overall conversion rate from sessions to transactions tracked by our analytics API",
+			"format": "percentage",
+			"good": "up",
+			"synonyms": [
+				"cvr",
+				"conversion"
+			],
+			"popular": true,
+			"shapes": {
+				"total": "analytics.totals.conversion_rate",
+				"over_time": "analytics.data_by_date.conversion_rate_by_date"
+			},
+			"formula": {
+				"expression": "transactions_by_date / sessions_by_date",
+				"inputs": {
+					"transactions_by_date": "analytics.transactions",
+					"sessions_by_date": "analytics.sessions"
+				},
+				"multiply": 100
+			},
+			"aggregate": "formula"
+		},
+		"all_events_by_date": {
+			"label": "All Website Events",
+			"description": "Total website events (clicks, form submissions, etc.), count by unique event type tracked by our analytics API.",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"over_time": "analytics.data_by_date.all_events_by_date"
+			},
+			"multi_series": true
+		}
+	},
+	"dimensions": {
+		"event_summary": {
+			"id": "website_event",
+			"label": "Website event",
+			"description": "Breakdown of analytics events.",
+			"source": "analytics.categorized_data.event_summary",
+			"fields": {
+				"total_count": {
+					"label": "Total Count",
+					"format": "integer"
+				},
+				"user_count": {
+					"label": "User Count",
+					"format": "integer"
+				},
+				"session_count": {
+					"label": "Session Count",
+					"format": "integer"
+				},
+				"total_value": {
+					"label": "Total Value",
+					"format": "currency"
+				}
+			}
+		},
+		"conversion_funnel_summary": {
+			"id": "funnel_step",
+			"label": "Funnel step",
+			"description": "Conversion funnel analytics breakdown.",
+			"source": "analytics.categorized_data.conversion_funnel_summary",
+			"fields": {
+				"count": {
+					"label": "Session Count",
+					"format": "integer"
+				},
+				"percent": {
+					"label": "% Of Sessions",
+					"format": "percentage"
+				}
+			}
+		},
+		"acquisition_summary": {
+			"id": "acquisition_channel",
+			"label": "Acquisition channel",
+			"description": "Customer acquisition analytics breakdown.",
+			"source": "analytics.categorized_data.acquisition_summary",
+			"fields": {
+				"session_count": {
+					"label": "Session Count",
+					"format": "integer",
+					"metric": "analytics.sessions"
+				},
+				"user_count": {
+					"label": "User Count",
+					"format": "integer",
+					"metric": "analytics.users"
+				},
+				"average_session_duration": {
+					"label": "Avg. Session Duration (s)",
+					"format": "duration",
+					"metric": "analytics.average_session_duration"
+				},
+				"page_views": {
+					"label": "Page Views",
+					"format": "integer",
+					"metric": "analytics.page_views"
+				},
+				"page_views_per_session": {
+					"label": "Page Views Per Session",
+					"format": "decimal",
+					"metric": "analytics.page_views_per_session"
+				},
+				"account_created": {
+					"label": "Accounts Created",
+					"format": "integer",
+					"metric": "analytics.account_created"
+				},
+				"form_submits": {
+					"label": "Form Submits",
+					"format": "integer",
+					"metric": "analytics.form_submits"
+				},
+				"add_to_carts": {
+					"label": "Add To Cart Count",
+					"format": "integer",
+					"metric": "analytics.add_to_carts"
+				},
+				"add_to_cart_value": {
+					"label": "Add To Cart Value",
+					"format": "currency",
+					"metric": "analytics.add_to_cart_value"
+				},
+				"initiate_checkouts": {
+					"label": "Checkouts Initiated",
+					"format": "integer",
+					"metric": "analytics.initiate_checkouts"
+				},
+				"transactions": {
+					"label": "Transactions",
+					"format": "integer",
+					"metric": "analytics.transactions"
+				},
+				"total_value": {
+					"label": "Total Value",
+					"format": "currency",
+					"metric": "analytics.transaction_value"
+				},
+				"conversion_rate": {
+					"label": "Conversion Rate",
+					"format": "percentage",
+					"metric": "analytics.conversion_rate"
+				},
+				"channel_percent": {
+					"label": "Percent Of Sessions",
+					"format": "percentage"
+				}
+			}
+		},
+		"device_category_summary": {
+			"id": "device_category",
+			"label": "Device category",
+			"description": "Device category, e.g. desktop, mobile, tablet etc. performance analytics breakdown.",
+			"source": "analytics.categorized_data.device_category_summary",
+			"fields": {
+				"session_count": {
+					"label": "Session Count",
+					"format": "integer",
+					"metric": "analytics.sessions"
+				},
+				"user_count": {
+					"label": "User Count",
+					"format": "integer",
+					"metric": "analytics.users"
+				},
+				"average_session_duration": {
+					"label": "Avg. Session Duration (s)",
+					"format": "duration",
+					"metric": "analytics.average_session_duration"
+				},
+				"page_views": {
+					"label": "Page Views",
+					"format": "integer",
+					"metric": "analytics.page_views"
+				},
+				"page_views_per_session": {
+					"label": "Page Views Per Session",
+					"format": "decimal",
+					"metric": "analytics.page_views_per_session"
+				},
+				"account_created": {
+					"label": "Accounts Created",
+					"format": "integer",
+					"metric": "analytics.account_created"
+				},
+				"form_submits": {
+					"label": "Form Submits",
+					"format": "integer",
+					"metric": "analytics.form_submits"
+				},
+				"add_to_carts": {
+					"label": "Add To Cart Count",
+					"format": "integer",
+					"metric": "analytics.add_to_carts"
+				},
+				"add_to_cart_value": {
+					"label": "Add To Cart Value",
+					"format": "currency",
+					"metric": "analytics.add_to_cart_value"
+				},
+				"initiate_checkouts": {
+					"label": "Checkouts Initiated",
+					"format": "integer",
+					"metric": "analytics.initiate_checkouts"
+				},
+				"transactions": {
+					"label": "Transactions",
+					"format": "integer",
+					"metric": "analytics.transactions"
+				},
+				"total_value": {
+					"label": "Total Value",
+					"format": "currency",
+					"metric": "analytics.transaction_value"
+				},
+				"conversion_rate": {
+					"label": "Conversion Rate",
+					"format": "percentage",
+					"metric": "analytics.conversion_rate"
+				},
+				"channel_percent": {
+					"label": "Percent Of Sessions",
+					"format": "percentage"
+				}
+			}
+		},
+		"campaign_summary": {
+			"id": "utm_campaign",
+			"label": "UTM campaign",
+			"description": "Analytics campaign performance breakdown.",
+			"source": "analytics.categorized_data.campaign_summary",
+			"fields": {
+				"session_count": {
+					"label": "Session Count",
+					"format": "integer",
+					"metric": "analytics.sessions"
+				},
+				"user_count": {
+					"label": "User Count",
+					"format": "integer",
+					"metric": "analytics.users"
+				},
+				"average_session_duration": {
+					"label": "Avg. Session Duration (s)",
+					"format": "duration",
+					"metric": "analytics.average_session_duration"
+				},
+				"page_views": {
+					"label": "Page Views",
+					"format": "integer",
+					"metric": "analytics.page_views"
+				},
+				"page_views_per_session": {
+					"label": "Page Views Per Session",
+					"format": "decimal",
+					"metric": "analytics.page_views_per_session"
+				},
+				"account_created": {
+					"label": "Accounts Created",
+					"format": "integer",
+					"metric": "analytics.account_created"
+				},
+				"form_submits": {
+					"label": "Form Submits",
+					"format": "integer",
+					"metric": "analytics.form_submits"
+				},
+				"add_to_carts": {
+					"label": "Add To Cart Count",
+					"format": "integer",
+					"metric": "analytics.add_to_carts"
+				},
+				"add_to_cart_value": {
+					"label": "Add To Cart Value",
+					"format": "currency",
+					"metric": "analytics.add_to_cart_value"
+				},
+				"initiate_checkouts": {
+					"label": "Checkouts Initiated",
+					"format": "integer",
+					"metric": "analytics.initiate_checkouts"
+				},
+				"transactions": {
+					"label": "Transactions",
+					"format": "integer",
+					"metric": "analytics.transactions"
+				},
+				"total_value": {
+					"label": "Total Value",
+					"format": "currency",
+					"metric": "analytics.transaction_value"
+				},
+				"conversion_rate": {
+					"label": "Conversion Rate",
+					"format": "percentage",
+					"metric": "analytics.conversion_rate"
+				},
+				"channel_percent": {
+					"label": "Percent Of Sessions",
+					"format": "percentage"
+				}
+			}
+		},
+		"landing_page_summary": {
+			"id": "landing_page",
+			"label": "Landing page",
+			"description": "Landing page performance breakdown.",
+			"source": "analytics.categorized_data.landing_page_summary",
+			"fields": {
+				"session_count": {
+					"label": "Session Count",
+					"format": "integer",
+					"metric": "analytics.sessions"
+				},
+				"user_count": {
+					"label": "User Count",
+					"format": "integer",
+					"metric": "analytics.users"
+				},
+				"average_session_duration": {
+					"label": "Avg. Session Duration (s)",
+					"format": "duration",
+					"metric": "analytics.average_session_duration"
+				},
+				"views": {
+					"label": "Page Views",
+					"format": "integer",
+					"metric": "analytics.page_views"
+				},
+				"page_views_per_session": {
+					"label": "Page Views Per Session",
+					"format": "decimal",
+					"metric": "analytics.page_views_per_session"
+				},
+				"account_created": {
+					"label": "Accounts Created",
+					"format": "integer",
+					"metric": "analytics.account_created"
+				},
+				"form_submits": {
+					"label": "Form Submits",
+					"format": "integer",
+					"metric": "analytics.form_submits"
+				},
+				"add_to_carts": {
+					"label": "Add To Cart Count",
+					"format": "integer",
+					"metric": "analytics.add_to_carts"
+				},
+				"add_to_cart_value": {
+					"label": "Add To Cart Value",
+					"format": "currency",
+					"metric": "analytics.add_to_cart_value"
+				},
+				"initiate_checkouts": {
+					"label": "Checkouts Initiated",
+					"format": "integer",
+					"metric": "analytics.initiate_checkouts"
+				},
+				"transactions": {
+					"label": "Transactions",
+					"format": "integer",
+					"metric": "analytics.transactions"
+				},
+				"revenue": {
+					"label": "Total Value",
+					"format": "currency",
+					"metric": "analytics.transaction_value"
+				},
+				"conversion_rate": {
+					"label": "Conversion Rate",
+					"format": "percentage",
+					"metric": "analytics.conversion_rate"
+				},
+				"channel_percent": {
+					"label": "Percent Of Sessions",
+					"format": "percentage"
+				}
+			}
+		},
+		"referral_url_summary": {
+			"id": "referral_url",
+			"label": "Referral URL",
+			"description": "Referral URL performance breakdown.",
+			"source": "analytics.categorized_data.referral_url_summary",
+			"fields": {
+				"session_count": {
+					"label": "Session Count",
+					"format": "integer",
+					"metric": "analytics.sessions"
+				},
+				"user_count": {
+					"label": "User Count",
+					"format": "integer",
+					"metric": "analytics.users"
+				},
+				"average_session_duration": {
+					"label": "Avg. Session Duration (s)",
+					"format": "duration",
+					"metric": "analytics.average_session_duration"
+				},
+				"views": {
+					"label": "Page Views",
+					"format": "integer",
+					"metric": "analytics.page_views"
+				},
+				"page_views_per_session": {
+					"label": "Page Views Per Session",
+					"format": "decimal",
+					"metric": "analytics.page_views_per_session"
+				},
+				"account_created": {
+					"label": "Accounts Created",
+					"format": "integer",
+					"metric": "analytics.account_created"
+				},
+				"form_submits": {
+					"label": "Form Submits",
+					"format": "integer",
+					"metric": "analytics.form_submits"
+				},
+				"add_to_carts": {
+					"label": "Add To Cart Count",
+					"format": "integer",
+					"metric": "analytics.add_to_carts"
+				},
+				"add_to_cart_value": {
+					"label": "Add To Cart Value",
+					"format": "currency",
+					"metric": "analytics.add_to_cart_value"
+				},
+				"initiate_checkouts": {
+					"label": "Checkouts Initiated",
+					"format": "integer",
+					"metric": "analytics.initiate_checkouts"
+				},
+				"transactions": {
+					"label": "Transactions",
+					"format": "integer",
+					"metric": "analytics.transactions"
+				},
+				"revenue": {
+					"label": "Total Value",
+					"format": "currency",
+					"metric": "analytics.transaction_value"
+				},
+				"conversion_rate": {
+					"label": "Conversion Rate",
+					"format": "percentage",
+					"metric": "analytics.conversion_rate"
+				},
+				"channel_percent": {
+					"label": "Percent Of Sessions",
+					"format": "percentage"
+				}
+			}
+		},
+		"product_summary": {
+			"id": "product",
+			"label": "Product",
+			"description": "Product performance analytics breakdown.",
+			"source": "analytics.categorized_data.product_summary",
+			"fields": {
+				"product_id": {
+					"label": "Product ID",
+					"format": "integer"
+				},
+				"variation_id": {
+					"label": "Variation ID",
+					"format": "integer"
+				},
+				"user_count": {
+					"label": "User Count",
+					"format": "integer",
+					"metric": "analytics.users"
+				},
+				"session_count": {
+					"label": "Session Count",
+					"format": "integer",
+					"metric": "analytics.sessions"
+				},
+				"product_clicks": {
+					"label": "Product Clicks",
+					"format": "integer",
+					"metric": "analytics.product_clicks"
+				},
+				"product_page_views": {
+					"label": "Product Page Views",
+					"format": "integer",
+					"metric": "analytics.product_page_views"
+				},
+				"add_to_cart": {
+					"label": "Add To Cart",
+					"format": "integer",
+					"metric": "analytics.add_to_carts"
+				},
+				"percent_of_sessions_with_add_to_cart": {
+					"label": "Percent Of Sessions With Add To Cart",
+					"format": "percentage"
+				},
+				"transactions": {
+					"label": "Transactions",
+					"format": "integer",
+					"metric": "analytics.transactions"
+				},
+				"qty_purchased": {
+					"label": "Qty Purchased",
+					"format": "integer"
+				},
+				"total_value": {
+					"label": "Total Value",
+					"format": "currency",
+					"metric": "analytics.product_transaction_value"
+				},
+				"conversion_rate": {
+					"label": "Conversion Rate",
+					"format": "percentage"
+				}
+			}
+		},
+		"page_view_summary": {
+			"id": "page",
+			"label": "Page",
+			"description": "Page view analytics breakdown.",
+			"source": "analytics.categorized_data.page_view_summary",
+			"fields": {
+				"session_count": {
+					"label": "Session Count",
+					"format": "integer",
+					"metric": "analytics.sessions"
+				},
+				"user_count": {
+					"label": "User Count",
+					"format": "integer",
+					"metric": "analytics.users"
+				},
+				"views": {
+					"label": "Views",
+					"format": "integer",
+					"metric": "analytics.page_views"
+				},
+				"transactions": {
+					"label": "Transactions",
+					"format": "integer",
+					"metric": "analytics.transactions"
+				},
+				"revenue": {
+					"label": "Revenue",
+					"format": "currency",
+					"metric": "analytics.transaction_value"
+				}
+			}
+		},
+		"checkout_errors_summary": {
+			"id": "checkout_error",
+			"label": "Checkout error message",
+			"description": "Count of checkout errors by error message.",
+			"source": "analytics.categorized_data.checkout_errors_summary",
+			"value_metric": "analytics.checkout_error_count",
+			"value_format": "integer"
+		},
+		"form_submits_by_id_summary": {
+			"id": "form",
+			"label": "Form",
+			"description": "Count of form submits by form ID.",
+			"source": "analytics.categorized_data.form_submits_by_id_summary",
+			"fields": {
+				"total_count": {
+					"label": "Total Count",
+					"format": "integer",
+					"metric": "analytics.form_submits"
+				},
+				"sessions_with_submission": {
+					"label": "Sessions With Submission",
+					"format": "integer"
+				},
+				"conversion_rate": {
+					"label": "Conversion Rate",
+					"format": "percentage"
+				}
+			}
+		}
+	},
+	"lists": {
+		"sessions": {
+			"label": "Website Sessions",
+			"source": "analytics.data_table.sessions",
+			"columns": {
+				"session_id": {
+					"label": "Session ID",
+					"description": "Unique session identifier",
+					"format": "text"
+				},
+				"ip_address": {
+					"label": "IP Address",
+					"description": "IP address of the session",
+					"format": "text"
+				},
+				"user_id": {
+					"label": "User ID",
+					"description": "WordPress user ID (0 for guests)",
+					"format": "text"
+				},
+				"session_start_in_local": {
+					"label": "Session Start",
+					"description": "Session start time in local timezone",
+					"format": "datetime"
+				},
+				"session_end_in_local": {
+					"label": "Session End",
+					"description": "Session end time in local timezone",
+					"format": "datetime"
+				},
+				"session_duration": {
+					"label": "Session Duration",
+					"description": "Session duration in seconds",
+					"format": "duration"
+				},
+				"engaged_session": {
+					"label": "Engaged Session",
+					"description": "Whether the session is marked as engaged (user interacted with the site)",
+					"format": "boolean"
+				},
+				"landing_page": {
+					"label": "Landing Page URL",
+					"description": "Full URL of the landing page",
+					"format": "url"
+				},
+				"landing_page_path": {
+					"label": "Landing Page Path",
+					"description": "Path of the landing page",
+					"format": "text"
+				},
+				"landing_page_query_parameters": {
+					"label": "Landing Page Query Parameters",
+					"description": "Query parameters from the landing page URL",
+					"format": "array"
+				},
+				"landing_page_campaign": {
+					"label": "UTM Campaign",
+					"description": "Campaign parameter from the landing page",
+					"format": "text"
+				},
+				"referral_url": {
+					"label": "Referral URL",
+					"description": "URL that referred the user to the site",
+					"format": "url"
+				},
+				"referral_source": {
+					"label": "Referral Source",
+					"description": "Source of the referral (e.g., Direct, Referral, Organic)",
+					"format": "badge"
+				},
+				"device": {
+					"label": "Device",
+					"description": "Device type (Desktop, Mobile, Tablet)",
+					"format": "badge"
+				},
+				"events": {
+					"label": "Events",
+					"description": "Array of events that occurred during the session",
+					"format": "array"
+				},
+				"page_views": {
+					"label": "Page Views",
+					"description": "Total number of page views in the session",
+					"format": "integer"
+				},
+				"non_page_view_events": {
+					"label": "Non-Page View Events",
+					"description": "Total number of non-page view events in the session",
+					"format": "integer"
+				},
+				"category_page_views": {
+					"label": "Category Page Views",
+					"description": "Number of category page views in the session",
+					"format": "integer"
+				},
+				"product_clicks": {
+					"label": "Product Clicks",
+					"description": "Number of product clicks in the session",
+					"format": "integer"
+				},
+				"product_page_views": {
+					"label": "Product Page Views",
+					"description": "Number of product page views in the session",
+					"format": "integer"
+				},
+				"account_created": {
+					"label": "Accounts Created",
+					"description": "Number of accounts created in the session",
+					"format": "integer"
+				},
+				"add_to_carts": {
+					"label": "Add to Carts",
+					"description": "Number of add to cart events in the session",
+					"format": "integer"
+				},
+				"add_to_cart_value": {
+					"label": "Add to Cart Value",
+					"description": "Total value of items added to cart in the session",
+					"format": "currency"
+				},
+				"initiate_checkouts": {
+					"label": "Initiate Checkouts",
+					"description": "Number of checkout initiation events in the session",
+					"format": "integer"
+				},
+				"checkout_error_count": {
+					"label": "Checkout Error Count",
+					"description": "Number of checkout error events in the session",
+					"format": "integer"
+				},
+				"form_submits": {
+					"label": "Form Submits",
+					"description": "Number of form submit events in the session",
+					"format": "integer"
+				},
+				"transactions": {
+					"label": "Transactions",
+					"description": "Number of completed transactions in the session",
+					"format": "integer"
+				},
+				"transaction_value": {
+					"label": "Transaction Value",
+					"description": "Total value of transactions in the session",
+					"format": "currency"
+				},
+				"product_transaction_value": {
+					"label": "Product Transaction Value",
+					"description": "Total value of product transactions in the session",
+					"format": "currency"
+				},
+				"unique_products_purchased": {
+					"label": "Unique Products Purchased",
+					"description": "Number of unique products purchased in the session",
+					"format": "integer"
+				},
+				"total_products_purchased": {
+					"label": "Total Products Purchased",
+					"description": "Total quantity of products purchased in the session",
+					"format": "integer"
+				}
+			}
+		},
+		"products": {
+			"label": "Product Analytics",
+			"source": "analytics.data_table.products",
+			"columns": {
+				"product_id": {
+					"label": "Product ID",
+					"description": "Unique product identifier",
+					"format": "text"
+				},
+				"variation_id": {
+					"label": "Variation ID",
+					"description": "Unique variation identifier",
+					"format": "text"
+				},
+				"product_name": {
+					"label": "Product Name",
+					"description": "Name of the product",
+					"format": "text"
+				},
+				"product_display": {
+					"label": "Product Badge",
+					"description": "Displays a HTML thumbnail badge for this product",
+					"format": "html"
+				},
+				"product_sku": {
+					"label": "SKU",
+					"description": "Product SKU (Stock Keeping Unit)",
+					"format": "text"
+				},
+				"product_date_created": {
+					"label": "Product Date Created",
+					"description": "Date when product was created (UTC unix timestamp)",
+					"format": "date"
+				},
+				"product_date_created_local": {
+					"label": "Product Date Created (Local)",
+					"description": "Date when product was created in the site timezone",
+					"format": "datetime"
+				},
+				"user_count": {
+					"label": "Unique Users",
+					"description": "Number of unique users who interacted with this product",
+					"format": "integer"
+				},
+				"session_count": {
+					"label": "Unique Sessions",
+					"description": "Number of unique sessions that included this product",
+					"format": "integer"
+				},
+				"product_clicks": {
+					"label": "Product Clicks",
+					"description": "Number of times this product was clicked",
+					"format": "integer"
+				},
+				"product_page_views": {
+					"label": "Product Page Views",
+					"description": "Number of times the product page was viewed",
+					"format": "integer"
+				},
+				"add_to_cart": {
+					"label": "Add to Carts",
+					"description": "Number of times this product was added to cart",
+					"format": "integer"
+				},
+				"transactions": {
+					"label": "Transactions",
+					"description": "Number of transactions that included this product",
+					"format": "integer"
+				},
+				"qty_purchased": {
+					"label": "Quantity Purchased",
+					"description": "Total quantity of this product purchased",
+					"format": "integer"
+				},
+				"total_value": {
+					"label": "Net Sales (Incl. Tax)",
+					"description": "Total net sales from this product including tax",
+					"format": "currency"
+				},
+				"conversion_rate": {
+					"label": "Conversion Rate %",
+					"description": "Conversion rate percentage for sessions that resulted in a purchase of this product",
+					"format": "percentage"
+				},
+				"percent_of_sessions_with_add_to_cart": {
+					"label": "Add to Cart Rate %",
+					"description": "Percentage of sessions that included adding this product to cart as a percentage of total sessions",
+					"format": "percentage"
+				}
+			}
+		}
+	},
+	"filters": {}
+}

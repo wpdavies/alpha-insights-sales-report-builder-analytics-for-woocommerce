@@ -170,21 +170,6 @@ function wpdai_delete_all_cache_ajax() {
 }
 
 /**
- * Legacy inventory export - replaced by WPDAI_Cost_Of_Goods_Manager::ajax_export_csv()
- * Kept for backward compatibility with old AJAX calls
- */
-add_action('wp_ajax_wpd_export_inventory_to_csv', 'wpdai_export_inventory_to_csv' );
-function wpdai_export_inventory_to_csv() {
-	// Verify security - the method will handle its own checks, but verify here too
-	if ( ! wpdai_verify_ajax_request() ) {
-		return;
-	}
-	// Redirect to new export method
-	WPDAI_Cost_Of_Goods_Manager::ajax_export_csv();
-}
-
-
-/**
  * Ajax handler for generating PDF from live link (React Reports)
  * 
  * This is an example AJAX handler that demonstrates how to use the
@@ -212,8 +197,19 @@ function wpdai_export_react_report_to_pdf() {
 			return;
 		}
 
+		// Page layout chosen in the export modal: portrait, landscape or continuous
+		$page_layout = isset( $_POST['page_layout'] ) ? sanitize_key( wp_unslash( $_POST['page_layout'] ) ) : 'portrait';
+
+		// PDF export is Pro: the free build has no PDF generator.
+		if ( ! function_exists( 'wpdai_generate_pdf_from_report_slug' ) ) {
+			wp_send_json_error( array(
+				'error_messages' => __( 'PDF export is part of Alpha Insights Pro.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' )
+			) );
+			return;
+		}
+
 		// Generate the PDF using report slug (file name auto-generated from report name)
-		$response = wpdai_generate_pdf_from_report_slug( $report_slug );
+		$response = wpdai_generate_pdf_from_report_slug( $report_slug, $page_layout );
 
 		if ( isset( $response['success'] ) && $response['success'] ) {
 			wp_send_json_success( $response );
@@ -334,7 +330,7 @@ function wpdai_delete_log_ajax() {
 	if ( isset( $_POST['log_file'] ) && ! empty( $_POST['log_file'] ) ) {
 
 		$log_file = sanitize_text_field( $_POST['log_file'] );
-		$log_dir = WPD_AI_UPLOADS_FOLDER_SYSTEM . 'log/';
+		$log_dir = wpdai_debug_log_directory();
 		
 		// Validate file is within log directory (prevent directory traversal)
 		$real_log_dir = realpath( $log_dir );
@@ -589,6 +585,8 @@ function wpdai_save_getting_started_settings() {
 		) );
 	}
 
+	$clear_order_cache = false;
+
 	// Process and save payment gateway costs
 	if ( isset( $settings['payment_gateway_costs'] ) && is_array( $settings['payment_gateway_costs'] ) ) {
 		
@@ -615,10 +613,33 @@ function wpdai_save_getting_started_settings() {
 			);
 		}
 
-		// Save payment gateway costs
-		$updated = update_option( 'wpd_ai_payment_gateway_costs', $merged_settings );
-		
-		// Always delete cache when this function is called, regardless of whether update_option returned true
+		// Save payment gateway costs. Order calculations are only rebuilt when a fee changed: on a large
+		// store that rebuild takes a while, and the wizard saves this step even when nothing was edited.
+		if ( $merged_settings != $existing_settings ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseNotEqual -- '1.5' and 1.5 are the same fee.
+			update_option( 'wpd_ai_payment_gateway_costs', $merged_settings );
+			$clear_order_cache = true;
+		}
+	}
+
+	// Save the default product cost (percent of price) from the Costs step
+	if ( isset( $settings['default_product_cost_percent'] ) && '' !== $settings['default_product_cost_percent'] ) {
+
+		$cost_defaults = get_option( 'wpd_ai_cost_defaults', array() );
+		if ( ! is_array( $cost_defaults ) ) {
+			$cost_defaults = array();
+		}
+
+		$new_percent = min( 100, max( 0, floatval( $settings['default_product_cost_percent'] ) ) );
+		$old_percent = isset( $cost_defaults['default_product_cost_percent'] ) ? floatval( $cost_defaults['default_product_cost_percent'] ) : null;
+		if ( $old_percent !== $new_percent ) {
+			$cost_defaults['default_product_cost_percent'] = $new_percent;
+			update_option( 'wpd_ai_cost_defaults', $cost_defaults );
+			$clear_order_cache = true;
+		}
+
+	}
+
+	if ( $clear_order_cache ) {
 		wpdai_delete_all_order_data_cache();
 	}
 

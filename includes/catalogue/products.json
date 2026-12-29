@@ -1,0 +1,1173 @@
+{
+	"entity": "products",
+	"label": "Products",
+	"group": "products",
+	"pro": false,
+	"metrics": {
+		"total_product_revenue": {
+			"label": "Total Product Revenue",
+			"description": "Total revenue from all product sales, calculated as Product Revenue (including tax) / Product Count.",
+			"format": "currency",
+			"good": "up",
+			"shapes": {
+				"total": "products.totals.total_product_revenue",
+				"over_time": "products.data_by_date.product_revenue_by_date"
+			}
+		},
+		"total_product_revenue_excluding_tax": {
+			"label": "Total Product Revenue (Excluding Tax)",
+			"description": "Total revenue from all product sales excluding tax",
+			"format": "currency",
+			"good": "up",
+			"shapes": {
+				"total": "products.totals.total_product_revenue_excluding_tax"
+			}
+		},
+		"total_product_cost": {
+			"label": "Total Product Cost",
+			"description": "Total cost of all products sold, including cost of goods and custom product costs",
+			"format": "currency",
+			"good": "down",
+			"shapes": {
+				"total": "products.totals.total_product_cost"
+			}
+		},
+		"total_qty_sold": {
+			"label": "Total Quantity Sold",
+			"description": "Total quantity of products sold",
+			"format": "integer",
+			"good": "up",
+			"synonyms": [
+				"units",
+				"units sold",
+				"quantity"
+			],
+			"popular": true,
+			"shapes": {
+				"total": "products.totals.total_qty_sold",
+				"over_time": "products.data_by_date.quantity_sold_by_date"
+			}
+		},
+		"total_skus_sold": {
+			"label": "Total SKUs Sold",
+			"description": "Total number of unique SKUs sold",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "products.totals.total_skus_sold"
+			}
+		},
+		"total_product_revenue_at_rrp": {
+			"label": "Total Revenue at RRP",
+			"description": "Total revenue that would have occurred if products were sold at recommended retail price",
+			"format": "currency",
+			"good": "neutral",
+			"shapes": {
+				"total": "products.totals.total_product_revenue_at_rrp"
+			}
+		},
+		"total_product_discount_amount": {
+			"label": "Total Product Discount",
+			"description": "Total amount discounted from product sales, including coupons and discounts",
+			"format": "currency",
+			"good": "neutral",
+			"shapes": {
+				"total": "products.totals.total_product_discount_amount"
+			}
+		},
+		"average_product_discount_percent": {
+			"label": "Average Product Discount %",
+			"description": "Average discount percentage on products, including coupons and discounts",
+			"format": "percentage",
+			"good": "neutral",
+			"shapes": {
+				"total": "products.totals.average_product_discount_percent"
+			}
+		},
+		"total_product_profit": {
+			"label": "Total Product Profit",
+			"description": "Total product revenue minus cost of goods and custom product costs",
+			"format": "currency",
+			"good": "up",
+			"shapes": {
+				"total": "products.totals.total_product_profit"
+			}
+		},
+		"total_product_profit_at_rrp": {
+			"label": "Total Profit at RRP",
+			"description": "Total profit that would have occurred if products were sold at recommended retail price",
+			"format": "currency",
+			"good": "up",
+			"shapes": {
+				"total": "products.totals.total_product_profit_at_rrp"
+			}
+		},
+		"average_profit_per_product": {
+			"label": "Average Profit per Product",
+			"description": "Average profit per product sold",
+			"format": "currency",
+			"good": "up",
+			"shapes": {
+				"total": "products.totals.average_profit_per_product"
+			}
+		},
+		"average_product_margin": {
+			"label": "Average Product Margin",
+			"description": "Average profit margin on products",
+			"format": "percentage",
+			"good": "up",
+			"shapes": {
+				"total": "products.totals.average_product_margin"
+			}
+		},
+		"average_product_margin_at_rrp": {
+			"label": "Average Margin at RRP",
+			"description": "Average profit margin at recommended retail price",
+			"format": "percentage",
+			"good": "up",
+			"shapes": {
+				"total": "products.totals.average_product_margin_at_rrp"
+			}
+		},
+		"average_qty_sold_per_day": {
+			"label": "Average Qty Sold per Day",
+			"description": "Average quantity of products sold per day",
+			"format": "decimal",
+			"good": "up",
+			"shapes": {
+				"total": "products.totals.average_qty_sold_per_day"
+			}
+		},
+		"average_products_sold_per_day": {
+			"label": "Average Products Sold per Day",
+			"description": "Average number of products sold per day",
+			"format": "decimal",
+			"good": "up",
+			"shapes": {
+				"total": "products.totals.average_products_sold_per_day"
+			}
+		},
+		"average_skus_sold_per_day": {
+			"label": "Average SKUs Sold per Day",
+			"description": "Average number of unique SKUs sold per day",
+			"format": "decimal",
+			"good": "up",
+			"shapes": {
+				"total": "products.totals.average_skus_sold_per_day"
+			}
+		},
+		"total_product_line_items_sold": {
+			"label": "Total Line Items Sold",
+			"description": "Total number of product line items sold",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "products.totals.total_product_line_items_sold"
+			}
+		},
+		"largest_product_count_sold_per_order": {
+			"label": "Largest Product Count per Order",
+			"description": "Largest number of different products in a single order",
+			"format": "integer",
+			"good": "neutral",
+			"shapes": {
+				"total": "products.totals.largest_product_count_sold_per_order"
+			}
+		},
+		"largest_quantity_sold_per_order": {
+			"label": "Largest Quantity per Order",
+			"description": "Largest quantity of a single product in one order",
+			"format": "integer",
+			"good": "neutral",
+			"shapes": {
+				"total": "products.totals.largest_quantity_sold_per_order"
+			}
+		},
+		"total_brands_sold": {
+			"label": "Brands Sold",
+			"description": "Number of unique product brands sold in this period",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "products.totals.total_brands_sold"
+			}
+		},
+		"top_brand_revenue_percent": {
+			"label": "Top Brand Revenue Share",
+			"description": "Percentage of product revenue from the single highest-revenue brand",
+			"format": "percentage",
+			"good": "neutral",
+			"pro": true,
+			"shapes": {
+				"total": "products.totals.top_brand_revenue_percent"
+			}
+		},
+		"unassigned_brand_revenue": {
+			"label": "Unassigned Brand Revenue",
+			"description": "Product revenue from items with no product brand assigned",
+			"format": "currency",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"total": "products.totals.unassigned_brand_revenue"
+			}
+		},
+		"total_suppliers_sold": {
+			"label": "Suppliers Sold",
+			"description": "Number of unique product suppliers sold in this period",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "products.totals.total_suppliers_sold"
+			}
+		},
+		"top_supplier_revenue_percent": {
+			"label": "Top Supplier Revenue Share",
+			"description": "Percentage of product revenue from the single highest-revenue supplier",
+			"format": "percentage",
+			"good": "neutral",
+			"pro": true,
+			"shapes": {
+				"total": "products.totals.top_supplier_revenue_percent"
+			}
+		},
+		"unassigned_supplier_revenue": {
+			"label": "Unassigned Supplier Revenue",
+			"description": "Product revenue from items with no supplier assigned",
+			"format": "currency",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"total": "products.totals.unassigned_supplier_revenue"
+			}
+		},
+		"brand_revenue_by_date": {
+			"label": "Brand Revenue",
+			"description": "Product revenue broken down by product brand over time.",
+			"format": "currency",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"over_time": "products.data_by_date.brand_revenue_by_date"
+			},
+			"multi_series": true
+		},
+		"brand_quantity_sold_by_date": {
+			"label": "Brand Units Sold",
+			"description": "Product quantity sold broken down by product brand over time.",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"over_time": "products.data_by_date.brand_quantity_sold_by_date"
+			},
+			"multi_series": true
+		},
+		"brand_profit_by_date": {
+			"label": "Brand Gross Profit",
+			"description": "Product gross profit broken down by product brand over time.",
+			"format": "currency",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"over_time": "products.data_by_date.brand_profit_by_date"
+			},
+			"multi_series": true
+		},
+		"brand_order_count_by_date": {
+			"label": "Brand Orders",
+			"description": "Unique orders containing each product brand over time.",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"over_time": "products.data_by_date.brand_order_count_by_date"
+			},
+			"multi_series": true
+		},
+		"brand_cogs_by_date": {
+			"label": "Brand COGS",
+			"description": "Cost of goods sold broken down by product brand over time.",
+			"format": "currency",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"over_time": "products.data_by_date.brand_cogs_by_date"
+			},
+			"multi_series": true
+		},
+		"brand_margin_by_date": {
+			"label": "Brand Gross Margin",
+			"description": "Gross margin percentage by product brand over time.",
+			"format": "percentage",
+			"good": "up",
+			"aggregate": "average",
+			"pro": true,
+			"shapes": {
+				"over_time": "products.data_by_date.brand_margin_by_date"
+			},
+			"multi_series": true
+		},
+		"brand_refund_amount_by_date": {
+			"label": "Brand Refunds",
+			"description": "Refund amount broken down by product brand over time.",
+			"format": "currency",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"over_time": "products.data_by_date.brand_refund_amount_by_date"
+			},
+			"multi_series": true
+		},
+		"supplier_revenue_by_date": {
+			"label": "Supplier Revenue",
+			"description": "Product revenue broken down by supplier over time.",
+			"format": "currency",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"over_time": "products.data_by_date.supplier_revenue_by_date"
+			},
+			"multi_series": true
+		},
+		"supplier_quantity_sold_by_date": {
+			"label": "Supplier Units Sold",
+			"description": "Product quantity sold broken down by supplier over time.",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"over_time": "products.data_by_date.supplier_quantity_sold_by_date"
+			},
+			"multi_series": true
+		},
+		"supplier_profit_by_date": {
+			"label": "Supplier Gross Profit",
+			"description": "Product gross profit broken down by supplier over time.",
+			"format": "currency",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"over_time": "products.data_by_date.supplier_profit_by_date"
+			},
+			"multi_series": true
+		},
+		"supplier_order_count_by_date": {
+			"label": "Supplier Orders",
+			"description": "Unique orders containing each supplier over time.",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"over_time": "products.data_by_date.supplier_order_count_by_date"
+			},
+			"multi_series": true
+		},
+		"supplier_cogs_by_date": {
+			"label": "Supplier COGS",
+			"description": "Cost of goods sold broken down by supplier over time.",
+			"format": "currency",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"over_time": "products.data_by_date.supplier_cogs_by_date"
+			},
+			"multi_series": true
+		},
+		"supplier_margin_by_date": {
+			"label": "Supplier Gross Margin",
+			"description": "Gross margin percentage by supplier over time.",
+			"format": "percentage",
+			"good": "up",
+			"aggregate": "average",
+			"pro": true,
+			"shapes": {
+				"over_time": "products.data_by_date.supplier_margin_by_date"
+			},
+			"multi_series": true
+		},
+		"supplier_refund_amount_by_date": {
+			"label": "Supplier Refunds",
+			"description": "Refund amount broken down by supplier over time.",
+			"format": "currency",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"over_time": "products.data_by_date.supplier_refund_amount_by_date"
+			},
+			"multi_series": true
+		}
+	},
+	"dimensions": {
+		"product_type_data": {
+			"id": "product_type",
+			"label": "Product type",
+			"description": "Distribution of product sales by type, e.g. simple, variable, etc.",
+			"source": "products.categorized_data.product_type_data",
+			"fields": {
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "products.total_product_revenue"
+				},
+				"total_profit": {
+					"label": "Total Profit",
+					"format": "currency",
+					"metric": "products.total_product_profit"
+				},
+				"total_quantity_sold": {
+					"label": "Total Quantity Sold",
+					"format": "integer",
+					"metric": "products.total_qty_sold"
+				},
+				"unique_products_sold": {
+					"label": "Unique Products Sold",
+					"format": "integer"
+				}
+			}
+		},
+		"product_cat_data": {
+			"id": "product_category",
+			"label": "Product category",
+			"description": "Distribution of sales by product category.",
+			"source": "products.categorized_data.product_cat_data",
+			"overlapping": true,
+			"fields": {
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "products.total_product_revenue"
+				},
+				"total_profit": {
+					"label": "Total Profit",
+					"format": "currency",
+					"metric": "products.total_product_profit"
+				},
+				"total_quantity_sold": {
+					"label": "Total Quantity Sold",
+					"format": "integer",
+					"metric": "products.total_qty_sold"
+				},
+				"unique_products_sold": {
+					"label": "Unique Products Sold",
+					"format": "integer"
+				}
+			}
+		},
+		"product_tag_data": {
+			"id": "product_tag",
+			"label": "Product tag",
+			"description": "Distribution of sales by product tag.",
+			"source": "products.categorized_data.product_tag_data",
+			"overlapping": true,
+			"fields": {
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "products.total_product_revenue"
+				},
+				"total_profit": {
+					"label": "Total Profit",
+					"format": "currency",
+					"metric": "products.total_product_profit"
+				},
+				"total_quantity_sold": {
+					"label": "Total Quantity Sold",
+					"format": "integer",
+					"metric": "products.total_qty_sold"
+				},
+				"unique_products_sold": {
+					"label": "Unique Products Sold",
+					"format": "integer"
+				}
+			}
+		},
+		"product_brand_data": {
+			"id": "brand",
+			"label": "Brand",
+			"description": "Distribution of sales by WooCommerce product brand or Brand attribute (pa_brand).",
+			"source": "products.categorized_data.product_brand_data",
+			"fields": {
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "products.total_product_revenue"
+				},
+				"total_quantity_sold": {
+					"label": "Total Quantity Sold",
+					"format": "integer",
+					"metric": "products.total_qty_sold"
+				},
+				"total_order_count": {
+					"label": "Order Count",
+					"format": "integer"
+				},
+				"unique_products_sold": {
+					"label": "Unique Products Sold",
+					"format": "integer"
+				},
+				"unique_customers": {
+					"label": "Unique Customers",
+					"format": "integer"
+				},
+				"percent_of_revenue": {
+					"label": "Percent of Revenue",
+					"format": "percentage"
+				},
+				"percent_of_units": {
+					"label": "Percent of Units",
+					"format": "percentage"
+				},
+				"percent_of_profit": {
+					"label": "Percent of Profit",
+					"format": "percentage"
+				},
+				"percent_of_orders": {
+					"label": "Percent of Orders",
+					"format": "percentage"
+				},
+				"total_cogs": {
+					"label": "COGS",
+					"format": "currency",
+					"metric": "products.total_product_cost"
+				},
+				"total_profit": {
+					"label": "Gross Profit",
+					"format": "currency",
+					"metric": "products.total_product_profit"
+				},
+				"margin_percentage": {
+					"label": "Gross Margin",
+					"format": "percentage",
+					"metric": "products.average_product_margin"
+				},
+				"profit_per_unit": {
+					"label": "Profit Per Unit",
+					"format": "currency"
+				},
+				"profit_per_order": {
+					"label": "Profit Per Order",
+					"format": "currency"
+				},
+				"revenue_per_order": {
+					"label": "Revenue Per Order",
+					"format": "currency"
+				},
+				"average_selling_price": {
+					"label": "Average Selling Price",
+					"format": "currency"
+				},
+				"total_discount_amount": {
+					"label": "Discount Amount",
+					"format": "currency",
+					"metric": "products.total_product_discount_amount"
+				},
+				"average_discount_percent": {
+					"label": "Average Discount %",
+					"format": "percentage"
+				},
+				"total_refund_amount": {
+					"label": "Refund Amount",
+					"format": "currency"
+				},
+				"total_quantity_refunded": {
+					"label": "Quantity Refunded",
+					"format": "integer"
+				},
+				"refund_rate_percentage": {
+					"label": "Refund Rate",
+					"format": "percentage"
+				},
+				"quantity_return_rate": {
+					"label": "Quantity Return Rate",
+					"format": "percentage"
+				}
+			},
+			"pro": true
+		},
+		"product_supplier_data": {
+			"id": "supplier",
+			"label": "Supplier",
+			"description": "Distribution of sales by the supplier assigned to each product.",
+			"source": "products.categorized_data.product_supplier_data",
+			"fields": {
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "products.total_product_revenue"
+				},
+				"total_quantity_sold": {
+					"label": "Total Quantity Sold",
+					"format": "integer",
+					"metric": "products.total_qty_sold"
+				},
+				"total_order_count": {
+					"label": "Order Count",
+					"format": "integer"
+				},
+				"unique_products_sold": {
+					"label": "Unique Products Sold",
+					"format": "integer"
+				},
+				"unique_customers": {
+					"label": "Unique Customers",
+					"format": "integer"
+				},
+				"percent_of_revenue": {
+					"label": "Percent of Revenue",
+					"format": "percentage"
+				},
+				"percent_of_units": {
+					"label": "Percent of Units",
+					"format": "percentage"
+				},
+				"percent_of_profit": {
+					"label": "Percent of Profit",
+					"format": "percentage"
+				},
+				"percent_of_orders": {
+					"label": "Percent of Orders",
+					"format": "percentage"
+				},
+				"total_cogs": {
+					"label": "COGS",
+					"format": "currency",
+					"metric": "products.total_product_cost"
+				},
+				"total_profit": {
+					"label": "Gross Profit",
+					"format": "currency",
+					"metric": "products.total_product_profit"
+				},
+				"margin_percentage": {
+					"label": "Gross Margin",
+					"format": "percentage",
+					"metric": "products.average_product_margin"
+				},
+				"profit_per_unit": {
+					"label": "Profit Per Unit",
+					"format": "currency"
+				},
+				"profit_per_order": {
+					"label": "Profit Per Order",
+					"format": "currency"
+				},
+				"revenue_per_order": {
+					"label": "Revenue Per Order",
+					"format": "currency"
+				},
+				"average_selling_price": {
+					"label": "Average Selling Price",
+					"format": "currency"
+				},
+				"total_discount_amount": {
+					"label": "Discount Amount",
+					"format": "currency",
+					"metric": "products.total_product_discount_amount"
+				},
+				"average_discount_percent": {
+					"label": "Average Discount %",
+					"format": "percentage"
+				},
+				"total_refund_amount": {
+					"label": "Refund Amount",
+					"format": "currency"
+				},
+				"total_quantity_refunded": {
+					"label": "Quantity Refunded",
+					"format": "integer"
+				},
+				"refund_rate_percentage": {
+					"label": "Refund Rate",
+					"format": "percentage"
+				},
+				"quantity_return_rate": {
+					"label": "Quantity Return Rate",
+					"format": "percentage"
+				}
+			},
+			"pro": true
+		}
+	},
+	"lists": {
+		"products": {
+			"label": "Products Sold",
+			"source": "products.data_table.products",
+			"columns": {
+				"product_display": {
+					"label": "Product Badge",
+					"description": "Displays a HTML thumbnail badge for this product",
+					"format": "html"
+				},
+				"product_id": {
+					"label": "Product ID",
+					"description": "Unique product identifier",
+					"format": "text"
+				},
+				"parent_id": {
+					"label": "Parent ID",
+					"description": "Parent product ID for variations",
+					"format": "integer"
+				},
+				"product_image": {
+					"label": "Product Image",
+					"description": "Product thumbnail image HTML",
+					"format": "html"
+				},
+				"product_view_link": {
+					"label": "Product Link",
+					"description": "Link to product page",
+					"format": "url"
+				},
+				"product_name": {
+					"label": "Product Name",
+					"description": "Name of the product",
+					"format": "text"
+				},
+				"product_sku": {
+					"label": "SKU",
+					"description": "Product SKU (Stock Keeping Unit)",
+					"format": "text"
+				},
+				"product_type": {
+					"label": "Product Type",
+					"description": "Type of product (simple, variable, grouped, etc.)",
+					"format": "badge"
+				},
+				"product_date_created": {
+					"label": "Product Date Created",
+					"description": "Date when product was created (UTC unix timestamp)",
+					"format": "date"
+				},
+				"product_date_created_local": {
+					"label": "Product Date Created (Local)",
+					"description": "Date when product was created in the site timezone",
+					"format": "datetime"
+				},
+				"product_rrp": {
+					"label": "RRP",
+					"description": "Recommended Retail Price",
+					"format": "currency"
+				},
+				"product_cost_price": {
+					"label": "Cost Price",
+					"description": "Product cost price",
+					"format": "currency"
+				},
+				"total_product_revenue_value_rrp": {
+					"label": "Gross Sales At RRP",
+					"description": "Total product gross sales at recommended retail price",
+					"format": "currency"
+				},
+				"total_product_revenue": {
+					"label": "Net Sales (Incl. Tax)",
+					"description": "Total product net sales including tax",
+					"format": "currency"
+				},
+				"total_product_revenue_excluding_tax": {
+					"label": "Net Sales (Excl. Tax)",
+					"description": "Total product net sales excluding tax",
+					"format": "currency"
+				},
+				"total_quantity_sold": {
+					"label": "Quantity Sold",
+					"description": "Total quantity of product sold",
+					"format": "integer"
+				},
+				"total_times_sold": {
+					"label": "Times Sold",
+					"description": "Total number of times product was sold",
+					"format": "integer"
+				},
+				"total_product_cost": {
+					"label": "Total Cost",
+					"description": "Total product cost",
+					"format": "currency"
+				},
+				"total_product_profit": {
+					"label": "Product Gross Profit",
+					"description": "Total product gross profit",
+					"format": "currency"
+				},
+				"total_product_coupons_applied": {
+					"label": "Coupons Applied",
+					"description": "Total value of coupons applied to this product",
+					"format": "currency"
+				},
+				"total_product_discount_amount": {
+					"label": "Discount Amount",
+					"description": "Total discount amount for this product",
+					"format": "currency"
+				},
+				"total_quantity_refunded": {
+					"label": "Quantity Refunded",
+					"description": "Total quantity of product refunded",
+					"format": "integer"
+				},
+				"total_times_refunded": {
+					"label": "Times Refunded",
+					"description": "Total number of times product was refunded",
+					"format": "integer"
+				},
+				"total_refund_amount": {
+					"label": "Refund Amount",
+					"description": "Total refund amount for this product",
+					"format": "currency"
+				},
+				"refund_rate": {
+					"label": "Refund Rate",
+					"description": "Refund rate percentage for this product as a percentage of times refunded vs times sold",
+					"format": "percentage"
+				},
+				"purchase_rate": {
+					"label": "Purchase Rate",
+					"description": "Product purchase rate percentage",
+					"format": "percentage"
+				},
+				"average_margin": {
+					"label": "Average Gross Profit Margin %",
+					"description": "Average gross profit margin percentage",
+					"format": "percentage"
+				},
+				"average_product_discount_percent": {
+					"label": "Avg Discount %",
+					"description": "Average product discount percentage",
+					"format": "percentage"
+				},
+				"average_sell_price": {
+					"label": "Average Sell Price",
+					"description": "Average selling price of the product",
+					"format": "currency"
+				},
+				"product_category": {
+					"label": "Product Categories",
+					"description": "Array of product categories (WP_Term objects)",
+					"format": "array"
+				},
+				"product_tags": {
+					"label": "Product Tags",
+					"description": "Array of product tags",
+					"format": "array"
+				},
+				"product_brand": {
+					"label": "Product Brand",
+					"description": "WooCommerce product brand or Brand attribute (pa_brand) assigned to this product",
+					"format": "array",
+					"pro": true
+				},
+				"product_supplier": {
+					"label": "Supplier",
+					"description": "Supplier assigned to this product",
+					"format": "array",
+					"pro": true
+				}
+			}
+		},
+		"brands": {
+			"label": "Brands",
+			"source": "products.data_table.brands",
+			"pro": true,
+			"columns": {
+				"brand_name": {
+					"label": "Brand",
+					"description": "Product brand name",
+					"format": "text"
+				},
+				"brand_id": {
+					"label": "Brand ID",
+					"description": "Product brand term ID",
+					"format": "integer"
+				},
+				"brand_slug": {
+					"label": "Brand Slug",
+					"description": "Product brand slug",
+					"format": "text"
+				},
+				"total_revenue": {
+					"label": "Revenue",
+					"description": "Total product revenue for this brand",
+					"format": "currency"
+				},
+				"total_quantity_sold": {
+					"label": "Units Sold",
+					"description": "Total quantity sold for this brand",
+					"format": "integer"
+				},
+				"total_order_count": {
+					"label": "Orders",
+					"description": "Unique orders containing this brand",
+					"format": "integer"
+				},
+				"unique_products_sold": {
+					"label": "SKUs Sold",
+					"description": "Unique products sold for this brand",
+					"format": "integer"
+				},
+				"unique_customers": {
+					"label": "Customers",
+					"description": "Unique customers who bought this brand",
+					"format": "integer"
+				},
+				"percent_of_revenue": {
+					"label": "% of Revenue",
+					"description": "Share of product revenue",
+					"format": "percentage"
+				},
+				"percent_of_units": {
+					"label": "% of Units",
+					"description": "Share of units sold",
+					"format": "percentage"
+				},
+				"percent_of_profit": {
+					"label": "% of Profit",
+					"description": "Share of product profit",
+					"format": "percentage"
+				},
+				"percent_of_orders": {
+					"label": "% of Orders",
+					"description": "Share of orders containing this brand",
+					"format": "percentage"
+				},
+				"total_cogs": {
+					"label": "COGS",
+					"description": "Cost of goods sold for this brand",
+					"format": "currency"
+				},
+				"total_profit": {
+					"label": "Gross Profit",
+					"description": "Gross profit for this brand",
+					"format": "currency"
+				},
+				"margin_percentage": {
+					"label": "Gross Margin",
+					"description": "Gross margin percentage for this brand",
+					"format": "percentage"
+				},
+				"profit_per_unit": {
+					"label": "Profit Per Unit",
+					"description": "Gross profit per unit sold",
+					"format": "currency"
+				},
+				"profit_per_order": {
+					"label": "Profit Per Order",
+					"description": "Gross profit per order containing this brand",
+					"format": "currency"
+				},
+				"revenue_per_order": {
+					"label": "Revenue Per Order",
+					"description": "Revenue per order containing this brand",
+					"format": "currency"
+				},
+				"average_selling_price": {
+					"label": "Average Selling Price",
+					"description": "Average selling price for this brand",
+					"format": "currency"
+				},
+				"total_discount_amount": {
+					"label": "Discount Amount",
+					"description": "Total discount amount for this brand",
+					"format": "currency"
+				},
+				"average_discount_percent": {
+					"label": "Average Discount %",
+					"description": "Average discount percentage for this brand",
+					"format": "percentage"
+				},
+				"total_refund_amount": {
+					"label": "Refund Amount",
+					"description": "Total refund amount for this brand",
+					"format": "currency"
+				},
+				"total_quantity_refunded": {
+					"label": "Quantity Refunded",
+					"description": "Quantity refunded for this brand",
+					"format": "integer"
+				},
+				"refund_rate_percentage": {
+					"label": "Refund Rate",
+					"description": "Refund amount as a percentage of brand revenue",
+					"format": "percentage"
+				},
+				"quantity_return_rate": {
+					"label": "Quantity Return Rate",
+					"description": "Quantity refunded as a percentage of quantity sold",
+					"format": "percentage"
+				}
+			}
+		},
+		"suppliers": {
+			"label": "Suppliers",
+			"source": "products.data_table.suppliers",
+			"pro": true,
+			"columns": {
+				"supplier_name": {
+					"label": "Supplier",
+					"description": "Supplier name",
+					"format": "text"
+				},
+				"supplier_id": {
+					"label": "Supplier ID",
+					"description": "Supplier term ID",
+					"format": "integer"
+				},
+				"supplier_slug": {
+					"label": "Supplier Slug",
+					"description": "Supplier slug",
+					"format": "text"
+				},
+				"total_revenue": {
+					"label": "Revenue",
+					"description": "Total product revenue for this supplier",
+					"format": "currency"
+				},
+				"total_quantity_sold": {
+					"label": "Units Sold",
+					"description": "Total quantity sold for this supplier",
+					"format": "integer"
+				},
+				"total_order_count": {
+					"label": "Orders",
+					"description": "Unique orders containing this supplier",
+					"format": "integer"
+				},
+				"unique_products_sold": {
+					"label": "SKUs Sold",
+					"description": "Unique products sold for this supplier",
+					"format": "integer"
+				},
+				"unique_customers": {
+					"label": "Customers",
+					"description": "Unique customers who bought products from this supplier",
+					"format": "integer"
+				},
+				"percent_of_revenue": {
+					"label": "% of Revenue",
+					"description": "Share of product revenue",
+					"format": "percentage"
+				},
+				"percent_of_units": {
+					"label": "% of Units",
+					"description": "Share of units sold",
+					"format": "percentage"
+				},
+				"percent_of_profit": {
+					"label": "% of Profit",
+					"description": "Share of product profit",
+					"format": "percentage"
+				},
+				"percent_of_orders": {
+					"label": "% of Orders",
+					"description": "Share of orders containing this supplier",
+					"format": "percentage"
+				},
+				"total_cogs": {
+					"label": "COGS",
+					"description": "Cost of goods sold for this supplier",
+					"format": "currency"
+				},
+				"total_profit": {
+					"label": "Gross Profit",
+					"description": "Gross profit for this supplier",
+					"format": "currency"
+				},
+				"margin_percentage": {
+					"label": "Gross Margin",
+					"description": "Gross margin percentage for this supplier",
+					"format": "percentage"
+				},
+				"profit_per_unit": {
+					"label": "Profit Per Unit",
+					"description": "Gross profit per unit sold",
+					"format": "currency"
+				},
+				"profit_per_order": {
+					"label": "Profit Per Order",
+					"description": "Gross profit per order containing this supplier",
+					"format": "currency"
+				},
+				"revenue_per_order": {
+					"label": "Revenue Per Order",
+					"description": "Revenue per order containing this supplier",
+					"format": "currency"
+				},
+				"average_selling_price": {
+					"label": "Average Selling Price",
+					"description": "Average selling price for this supplier",
+					"format": "currency"
+				},
+				"total_discount_amount": {
+					"label": "Discount Amount",
+					"description": "Total discount amount for this supplier",
+					"format": "currency"
+				},
+				"average_discount_percent": {
+					"label": "Average Discount %",
+					"description": "Average discount percentage for this supplier",
+					"format": "percentage"
+				},
+				"total_refund_amount": {
+					"label": "Refund Amount",
+					"description": "Total refund amount for this supplier",
+					"format": "currency"
+				},
+				"total_quantity_refunded": {
+					"label": "Quantity Refunded",
+					"description": "Quantity refunded for this supplier",
+					"format": "integer"
+				},
+				"refund_rate_percentage": {
+					"label": "Refund Rate",
+					"description": "Refund amount as a percentage of supplier revenue",
+					"format": "percentage"
+				},
+				"quantity_return_rate": {
+					"label": "Quantity Return Rate",
+					"description": "Quantity refunded as a percentage of quantity sold",
+					"format": "percentage"
+				}
+			}
+		}
+	},
+	"filters": {
+		"products": {
+			"label": "Products",
+			"description": "Filter by product - the list shows the last 100 updated products only. Enter product IDs or any text (e.g. SKU); press Enter or + to add. Values are validated when the report runs.",
+			"type": "multi_select",
+			"data_source": "localized",
+			"localized_key": "products.products",
+			"allow_custom_values": true
+		},
+		"product_category": {
+			"label": "Product Category",
+			"description": "Filter by product category",
+			"type": "multi_select",
+			"data_source": "localized",
+			"localized_key": "products.product_categories"
+		},
+		"product_tag": {
+			"label": "Product Tag",
+			"description": "Filter by product tag",
+			"type": "multi_select",
+			"data_source": "localized",
+			"localized_key": "products.product_tags"
+		},
+		"product_brand": {
+			"label": "Product Brand",
+			"description": "Filter by WooCommerce product brand or Brand attribute (pa_brand)",
+			"type": "multi_select",
+			"data_source": "localized",
+			"localized_key": "products.product_brands",
+			"pro": true
+		},
+		"product_supplier": {
+			"label": "Supplier",
+			"description": "Filter by the supplier assigned to a product",
+			"type": "multi_select",
+			"data_source": "localized",
+			"localized_key": "products.product_suppliers",
+			"pro": true
+		}
+	}
+}

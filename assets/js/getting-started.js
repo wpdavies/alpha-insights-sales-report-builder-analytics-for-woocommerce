@@ -124,20 +124,22 @@
         
         // Next button text
         if (currentStep === 1) {
-            $nextButton.text("Let's Get Started");
+            $nextButton.text((wpdGettingStarted.labels || {}).start || 'Get started');
         } else if (currentStep === 2) {
             // Settings step
-            $nextButton.html('<span class="dashicons dashicons-saved"></span> Save & Continue');
+            $nextButton.text((wpdGettingStarted.labels || {}).save || 'Save and continue');
         } else if (currentStep === 3) {
             // Final step
-            $nextButton.html('<span class="dashicons dashicons-yes"></span> Done');
+            $nextButton.text((wpdGettingStarted.labels || {}).done || 'Open the Dashboard');
         }
         
         // Hide skip button on final step
         if (currentStep === 3) {
             $skipButton.hide();
+            $nextButton.hide(); // The step has its own Open the Dashboard button.
         } else {
             $skipButton.show();
+            $nextButton.show();
         }
     }
 
@@ -168,11 +170,11 @@
                     showStep(currentStep);
                 } else {
                     // Show error message
-                    showNotification('Error saving settings: ' + (response.data || 'Unknown error'), 'error');
+                    showNotification(((wpdGettingStarted.labels || {}).saveError || 'The settings could not be saved.') + (response.data ? ' ' + response.data : ''), 'error');
                 }
             },
             error: function(xhr, status, error) {
-                showNotification('Failed to save settings. Please try again.', 'error');
+                showNotification((wpdGettingStarted.labels || {}).saveFailed || 'The settings could not be saved. Please try again.', 'error');
                 console.error('AJAX Error:', error);
             },
             complete: function() {
@@ -243,7 +245,7 @@
         const $notification = $('<div>')
             .addClass('wpd-gs-notification')
             .addClass('wpd-gs-notification-' + type)
-            .html(message);
+            .text(message);
         
         // Append to body
         $('body').append($notification);

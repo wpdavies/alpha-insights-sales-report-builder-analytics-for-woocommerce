@@ -1,0 +1,297 @@
+{
+    "template_id": "retention",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "New in 6.0: repeat rates at 30, 90, 180 and 365 days, 90-day and 12-month customer value, and time to second order, by month of first order."
+            ]
+        }
+    ],
+    "schema": 2,
+    "name": "Customer Retention",
+    "menu_order": "35",
+    "filters": {
+        "date_preset": "last_12_months",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": "previous_period",
+        "data_filters": []
+    },
+    "report_category": "customers",
+    "appear_in_menu": true,
+    "realtime_data": false,
+    "icon": "star",
+    "color": "green",
+    "widgets": [
+        {
+            "id": "tpl_70a76e6f8fc8",
+            "display": "number",
+            "title": "New Customers",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "retention.cohort_customer_count",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "retention.average_first_order_value",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_fb607ad00ea8",
+            "display": "number",
+            "title": "Repeat Within 90 Days",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "retention.repeat_rate_90",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "retention.repeat_rate_30",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_f8d552d3a64c",
+            "display": "number",
+            "title": "90-Day Customer Value",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "retention.customer_value_90",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "retention.orders_per_customer",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_1e059abdfe68",
+            "display": "number",
+            "title": "Came Back",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "retention.returned_customer_percent",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "retention.median_days_to_second_order",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_146a82fa6a35",
+            "display": "heading",
+            "title": "By Month of First Order",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 2,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "tpl_233afbec7e10",
+            "display": "table",
+            "title": "Cohorts",
+            "data": {
+                "metrics": [],
+                "split_by": "retention.cohort_data",
+                "columns": [
+                    "new_customer_count",
+                    "repeat_rate_90",
+                    "repeat_rate_180",
+                    "repeat_rate_365",
+                    "returned_percent",
+                    "first_order_value",
+                    "customer_value_90",
+                    "customer_value_365"
+                ]
+            },
+            "options": {
+                "compact": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 3,
+                    "w": 12,
+                    "h": 7
+                }
+            }
+        },
+        {
+            "id": "tpl_9a532d24f1e1",
+            "display": "metric_list",
+            "title": "Repeat Rate",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "retention.repeat_rate_30",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "retention.repeat_rate_90",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "retention.repeat_rate_180",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "retention.repeat_rate_365",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 10,
+                    "w": 6,
+                    "h": 3
+                }
+            }
+        },
+        {
+            "id": "tpl_e8255a4c8722",
+            "display": "metric_list",
+            "title": "Customer Value",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "retention.average_first_order_value",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "retention.customer_value_90",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "retention.customer_value_365",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "retention.orders_per_customer",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 10,
+                    "w": 6,
+                    "h": 3
+                }
+            }
+        },
+        {
+            "id": "tpl_6a5fb8220b54",
+            "display": "note",
+            "title": "How retention is measured",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "text": "Each row follows the customers whose first order was in that month. A repeat rate only counts customers whose first order is at least that long ago, so recent months fill in over time and are blank until then. Spend is excluding tax.",
+                "links": [
+                    {
+                        "label": "Customers",
+                        "report": "customers"
+                    },
+                    {
+                        "label": "Marketing Overview",
+                        "report": "marketing-overview"
+                    }
+                ]
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 13,
+                    "w": 12,
+                    "h": 2
+                }
+            }
+        }
+    ],
+    "description": "Do new customers come back, how soon, and what they are worth over their first year.",
+    "pro_report": true,
+    "dashboard_id": "retention"
+}

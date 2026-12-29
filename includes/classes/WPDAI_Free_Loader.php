@@ -71,31 +71,50 @@ class WPDAI_Free_Loader {
      */
     public function filter_wpd_alpha_insights_menu_items($menu_items) {
         
-        // Class added to display the pro menu item in a different style
-        $pro_menu_item_class = 'wpd-pro-menu-item';
+        // Classes for locked Pro items: styled as Pro and open the upgrade modal on click
+        $pro_locked_classes = array( 'wpd-pro-menu-item', 'wpd-trigger-upgrade-modal' );
 
-        // Remove the license manager menu item
+        // License is Pro only
         if (isset($menu_items['wpd-settings']['children']['license_manager'])) unset($menu_items['wpd-settings']['children']['license_manager']);
-        if (isset($menu_items['wpd-settings']['children']['facebook_settings'])) $menu_items['wpd-settings']['children']['facebook_settings']['additional_classes'][] = $pro_menu_item_class;
-        if (isset($menu_items['wpd-settings']['children']['google_ads_settings'])) $menu_items['wpd-settings']['children']['google_ads_settings']['additional_classes'][] = $pro_menu_item_class;
 
-        // Pro icons for expense management
-        if ( isset($menu_items['wpd-expense-management']) ) {
-            $menu_items['wpd-expense-management']['additional_classes'][] = $pro_menu_item_class;
-            $children = $menu_items['wpd-expense-management']['children'];
-            foreach ( $children as $child_key => $child ) {
-                $children[$child_key]['additional_classes'][] = $pro_menu_item_class;
-            }
-            $menu_items['wpd-expense-management']['children'] = $children;
+        // Costs: show expense tracking as a locked Pro item
+        if ( isset( $menu_items[WPDAI_Admin_Menu::$cost_of_goods_slug] ) ) {
+            $menu_items[WPDAI_Admin_Menu::$cost_of_goods_slug]['children']['expenses_dashboard'] = array(
+                'title' => __( 'Expenses', 'alpha-insights-sales-report-builder-analytics-for-woocommerce'),
+                'url'   => '#pro-feature',
+                'page'  => '',
+                'subpage' => '',
+                'icon'  => null,
+                'additional_classes' => $pro_locked_classes,
+                'menu_order' => 30,
+            );
         }
-        // Pro icons for advertising features
-        if ( isset($menu_items['wpd-advertising']) ) {
-            $menu_items['wpd-advertising']['additional_classes'][] = $pro_menu_item_class;
-            $children = $menu_items['wpd-advertising']['children'];
-            foreach ( $children as $child_key => $child ) {
-                $children[$child_key]['additional_classes'][] = $pro_menu_item_class;
+
+        // Reports → Marketing: show the ad reports as locked Pro items
+        if ( isset( $menu_items[WPDAI_Admin_Menu::$sales_report_slug]['children'] ) ) {
+            $locked_ad_reports = array(
+                'locked_meta_ads' => array(
+                    'title' => __( 'Meta Ads', 'alpha-insights-sales-report-builder-analytics-for-woocommerce'),
+                    'url'   => '#pro-feature',
+                    'page'  => '',
+                    'subpage' => '',
+                    'icon'  => null,
+                    'additional_classes' => $pro_locked_classes,
+                ),
+                'locked_google_ads' => array(
+                    'title' => __( 'Google Ads', 'alpha-insights-sales-report-builder-analytics-for-woocommerce'),
+                    'url'   => '#pro-feature',
+                    'page'  => '',
+                    'subpage' => '',
+                    'icon'  => null,
+                    'additional_classes' => $pro_locked_classes,
+                ),
+            );
+            $report_children = $menu_items[WPDAI_Admin_Menu::$sales_report_slug]['children'];
+            if ( isset( $report_children['group_marketing'] ) ) {
+                $report_children['group_marketing']['children'] += $locked_ad_reports;
             }
-            $menu_items['wpd-advertising']['children'] = $children;
+            $menu_items[WPDAI_Admin_Menu::$sales_report_slug]['children'] = $report_children;
         }
 
         // Add new menu item for Upgrade to Pro
@@ -103,105 +122,9 @@ class WPDAI_Free_Loader {
             'title' => __('Upgrade to Pro', 'alpha-insights-sales-report-builder-analytics-for-woocommerce'),
             'url' => wpdai_wpdavies_url( '/plugins/alpha-insights/pricing/', 'Alpha Insights Upgrade to Pro Menu Item' ),
             'target' => '_blank',
-            'icon' => 'dashicons-star-filled',
-            'position' => 100,
+            'icon' => 'upgrade',
+            'menu_order' => 950,
             'additional_classes' => array(),
-        );
-
-        // Add Pro Menu Items just for visibility
-        // Advertising
-        $menu_items[WPDAI_Admin_Menu::$advertising_slug] = array(
-            'title' => __( 'Advertising', 'alpha-insights-sales-report-builder-analytics-for-woocommerce'),
-            'url'   => '#na',
-            'icon'  => null,
-            'additional_classes' => array('wpd-pro-menu-item', 'wpd-trigger-upgrade-modal'),
-            'menu_order' => 65,
-            'children' => array(
-                'facebook_report' => array(
-                    'title' => __( 'Facebook Report', 'alpha-insights-sales-report-builder-analytics-for-woocommerce'),
-                    'url'   => '#pro-feature',
-                    'icon'  => null,
-                    'additional_classes' => array('wpd-pro-menu-item', 'wpd-trigger-upgrade-modal'),
-                ),
-                'facebook_settings' => array(
-                    'title' => __( 'Facebook Settings', 'alpha-insights-sales-report-builder-analytics-for-woocommerce'),
-                    'url'   => '#pro-feature',
-                    'icon'  => null,
-                    'additional_classes' => array('wpd-pro-menu-item', 'wpd-trigger-upgrade-modal'),
-                ),
-                'google_ads_report' => array(
-                    'title' => __( 'Google Ads Report', 'alpha-insights-sales-report-builder-analytics-for-woocommerce'),
-                    'url'   => '#pro-feature',
-                    'icon'  => null,
-                    'additional_classes' => array('wpd-pro-menu-item', 'wpd-trigger-upgrade-modal'),
-                ),
-                'google_ads_settings' => array(
-                    'title' => __( 'Google Ads Settings', 'alpha-insights-sales-report-builder-analytics-for-woocommerce'),
-                    'url'   => '#pro-feature',
-                    'icon'  => null,
-                    'additional_classes' => array('wpd-pro-menu-item', 'wpd-trigger-upgrade-modal'),
-                ),
-            )
-        );
-
-        
-        // Manage Expenses
-        $menu_items[WPDAI_Admin_Menu::$manage_expenses_slug] = array(
-            'title' => __( 'Expense Manager', 'alpha-insights-sales-report-builder-analytics-for-woocommerce'),
-            'url'   => '#pro-feature',
-            'icon'  => null,
-            'additional_classes' => array('wpd-pro-menu-item', 'wpd-trigger-upgrade-modal'),
-            'menu_order' => 66,
-            'children' => array(
-                'dashboard' => array(
-                    'title' => __( 'Dashboard', 'alpha-insights-sales-report-builder-analytics-for-woocommerce'),
-                    'url'   => '#pro-feature',
-                    'icon'  => null,
-                    'additional_classes' => array('wpd-pro-menu-item', 'wpd-trigger-upgrade-modal'),
-                ),
-                'manage_all_expenses' => array(
-                    'title' => __( 'Expense Register', 'alpha-insights-sales-report-builder-analytics-for-woocommerce'),
-                    'url'   => '#pro-feature',
-                    'icon'  => null,
-                    'additional_classes' => array('wpd-pro-menu-item', 'wpd-trigger-upgrade-modal'),
-                ),
-                'add_expense' => array(
-                    'title' => __( 'Add New Expense', 'alpha-insights-sales-report-builder-analytics-for-woocommerce'),
-                    'url'   => '#pro-feature',
-                    'icon'  => null,
-                    'additional_classes' => array('wpd-pro-menu-item', 'wpd-trigger-upgrade-modal'),
-                ),
-                'stock_planner' => array(
-                    'title' => __( 'Stock Planner', 'alpha-insights-sales-report-builder-analytics-for-woocommerce'),
-                    'url'   => '#pro-feature',
-                    'icon'  => null,
-                    'additional_classes' => array('wpd-pro-menu-item', 'wpd-trigger-upgrade-modal'),
-                ),
-                'purchasing' => array(
-                    'title' => __( 'Purchasing', 'alpha-insights-sales-report-builder-analytics-for-woocommerce'),
-                    'url'   => '#pro-feature',
-                    'icon'  => null,
-                    'additional_classes' => array('wpd-pro-menu-item', 'wpd-trigger-upgrade-modal'),
-                ),
-                'manage_expense_taxonomies' => array(
-                    'title' => __( 'Categories & Suppliers', 'alpha-insights-sales-report-builder-analytics-for-woocommerce'),
-                    'url'   => '#pro-feature',
-                    'icon'  => null,
-                    'additional_classes' => array('wpd-pro-menu-item', 'wpd-trigger-upgrade-modal'),
-                ),
-                'bulk_import_expenses' => array(
-                    'title' => __( 'Bulk Create Expenses', 'alpha-insights-sales-report-builder-analytics-for-woocommerce'),
-                    'url'   => '#pro-feature',
-                    'icon'  => null,
-                    'additional_classes' => array('wpd-pro-menu-item', 'wpd-trigger-upgrade-modal'),
-                ),
-                'report' => array(
-                    'title' => __( 'Expense Report', 'alpha-insights-sales-report-builder-analytics-for-woocommerce'),
-                    'url'   => '#pro-feature',
-                    'icon'  => null,
-                    'additional_classes' => array('wpd-pro-menu-item', 'wpd-trigger-upgrade-modal'),
-                ),
-            )
         );
 
         // Return filtered results
@@ -210,7 +133,7 @@ class WPDAI_Free_Loader {
 
     /**
      * Output the pro upgrade modal as a popup in the footer (free version only).
-     * Modal is shown when user clicks any .wpd-trigger-upgrade-modal link (Advertising / Expense Manager menu items).
+     * Modal is shown when user clicks any .wpd-trigger-upgrade-modal link (locked Meta Ads, Google Ads and Expenses menu items, and locked modules).
      */
     public function maybe_render_upgrade_modal_popup() {
         if ( ! is_wpdai_page() ) {

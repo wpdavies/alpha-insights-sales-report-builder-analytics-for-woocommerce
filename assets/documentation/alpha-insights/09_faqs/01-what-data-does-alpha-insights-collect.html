@@ -1,188 +1,45 @@
-﻿<h2>What Data Does Alpha Insights Collect?</h2>
-<p>Alpha Insights collects various data types to calculate profit and provide insights. This guide explains exactly what
-    data is stored and how it's used.</p>
-<h3>Order and Sales Data</h3>
-<p>
-    <strong>What's collected:</strong>
-</p>
+<!--
+title: What Data Does Alpha Insights Collect?
+seo_title: What Data Does Alpha Insights Collect? (Privacy & GDPR)
+description: What Alpha Insights stores about WooCommerce orders, costs and website visitors, where it is kept, what is shared with AI or ad platforms, and how to remove it.
+-->
+<h2>What Data Does Alpha Insights Collect?</h2>
+<p><a href="https://wpdavies.dev/plugins/alpha-insights/">Alpha Insights</a> keeps its data in your own WordPress database. It doesn't send your sales or visitor data to WP Davies or to a third-party analytics service.</p>
+
+<h3>Order and Cost Data</h3>
 <ul>
-    <li>Order totals and line items (from WooCommerce)</li>
-    <li>Product costs (manually entered by you)</li>
-    <li>Shipping and payment costs</li>
-    <li>Customer names and emails (from WooCommerce orders)</li>
-    <li>Order dates, statuses, and payment methods</li>
+<li><strong>Profit calculations for each order:</strong> cost of goods, shipping, payment fees, custom costs and profit, stored with the order and in an Alpha Insights table so reports are fast.</li>
+<li><strong>Your costs:</strong> product cost prices, cost settings, custom costs and (Pro) expenses.</li>
 </ul>
-<p>
-    <strong>Why it's needed:</strong> Essential for profit calculations
-</p>
-<p>
-    <strong>Where it's stored:</strong> Your WordPress database (same server as WooCommerce)
-</p>
-<p>
-    <strong>Retention:</strong> Permanent (business records)
-</p>
-<h3>Website Analytics Data</h3>
-<p>
-    <strong>What's collected (if enabled):</strong>
-</p>
+<p>Alpha Insights reads WooCommerce's own order, product and customer data for reports. It doesn't copy customer records elsewhere.</p>
+
+<h3>Website Analytics</h3>
+<p>When <strong>Enable WooCommerce Event Tracking</strong> is on in <strong>Settings → Tracking</strong>, Alpha Insights records first-party sessions and events in two database tables:</p>
 <ul>
-    <li>Page views and session duration</li>
-    <li>Traffic sources (referrer URLs)</li>
-    <li>Device types and browsers</li>
-    <li>Anonymized IP addresses (last segment removed)</li>
-    <li>Geographic location (city/country level)</li>
+<li><strong>Sessions:</strong> a random session ID, IP address, landing page, referrer and UTM parameters, device and browser, and the WordPress user ID if the visitor is logged in.</li>
+<li><strong>Events:</strong> page views, product views, add to carts, checkouts, orders, form submissions and any custom events, linked to the session.</li>
+<li><strong>Browser storage:</strong> a first-party session identifier. By default (<strong>Cookie Storage Mode: Checkout Only</strong>) it is kept in the browser's local storage and only written to a cookie at cart and checkout. <strong>Immediate</strong> writes the cookie on the first visit.</li>
 </ul>
-<p>
-    <strong>Why it's needed:</strong> Connect traffic sources to profitable orders
-</p>
-<p>
-    <strong>Where it's stored:</strong> Your WordPress database
-</p>
-<p>
-    <strong>Retention:</strong> Configurable (30-365 days, or custom)
-</p>
-<h3>Advertising Data</h3>
-<p>
-    <strong>What's collected (if integrations enabled):</strong>
-</p>
+<p>IP addresses are stored in full. If your privacy policy needs them shortened, developers can change them before they are saved with the <a href="/documentation/alpha-insights/developers/filters/wpd-ai-event-data-before-insertion/"><code>wpd_ai_event_data_before_insertion</code></a> filter. Exclude roles such as administrators from tracking in <strong>Settings → Tracking</strong>. Full details: <a href="/documentation/alpha-insights/website-traffic/data-privacy-and-security/">Data Privacy and Security</a>.</p>
+
+<h3>What Leaves Your Site</h3>
 <ul>
-    <li>Campaign names and IDs</li>
-    <li>Daily ad spend by campaign</li>
-    <li>Campaign status (active/paused/ended)</li>
-    <li>Date ranges</li>
+<li><strong>Meta Ads and Google Ads</strong> (Pro): Alpha Insights reads your ad spend and campaign results from their APIs. If you turn on profit conversions for Google Ads, order profit values are sent to your Google Ads account.</li>
+<li><strong>AI</strong>: only when someone in <strong>Who can use AI</strong> asks a question or connects an AI app. Customer names and contact details are hidden from AI by default. See <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/what-ai-agents-can-read/">What AI Can See and Do</a>.</li>
+<li><strong>PDF exports and report emails</strong> (Pro): the report page is rendered as a PDF by the WP Davies PDF service through a temporary share link.</li>
+<li><strong>Licence checks</strong> (Pro): your licence key and site address.</li>
+<li><strong>Webhooks</strong>: only to URLs you set up.</li>
 </ul>
-<p>
-    <strong>Why it's needed:</strong> Calculate ROAS and attribute ad spend to orders
-</p>
-<p>
-    <strong>Where it's stored:</strong> Your WordPress database
-</p>
-<p>
-    <strong>Retention:</strong> Configurable (90 days - forever)
-</p>
-<h3>Expense Data</h3>
-<p>
-    <strong>What's collected:</strong>
-</p>
+
+<h3>Removing Data</h3>
 <ul>
-    <li>Expense amounts, dates, and categories</li>
-    <li>Expense descriptions</li>
-    <li>Recurring schedules</li>
+<li>Turn off event tracking to stop collecting website data.</li>
+<li>Use the data removal tools in <strong>Settings → Tools</strong> to delete Alpha Insights data, such as before uninstalling. Back up first: deletion can't be undone.</li>
+<li>For a single customer's data request, WooCommerce's own personal data tools handle orders. Website sessions are linked by user ID or IP address.</li>
 </ul>
-<p>
-    <strong>Why it's needed:</strong> Calculate net profit after all business costs
-</p>
-<p>
-    <strong>Where it's stored:</strong> Your WordPress database
-</p>
-<p>
-    <strong>Retention:</strong> Permanent
-</p>
-<h3>What Alpha Insights Does NOT Collect</h3>
+
+<h3>Related Documentation</h3>
 <ul>
-    <li>Credit card numbers or payment details</li>
-    <li>Customer passwords</li>
-    <li>Full IP addresses (anonymized)</li>
-    <li>Ad creative content</li>
-    <li>Personal browsing history beyond your site</li>
-    <li>Form inputs or checkout data (beyond orders)</li>
+<li><a href="/documentation/alpha-insights/website-traffic/data-privacy-and-security/">Data Privacy and Security</a></li>
+<li><a href="/documentation/alpha-insights/website-traffic/understanding-website-analytics/">Understanding Website Analytics</a></li>
 </ul>
-<h3>Data Sharing</h3>
-<h4>With Third Parties</h4>
-<p>
-    <strong>Alpha Insights does NOT share your data with third parties except:</strong>
-</p>
-<ul>
-    <li>
-        <strong>License verification:</strong> License key checked with WP Davies servers (no customer data shared)
-    </li>
-    <li>
-        <strong>Ad integrations:</strong> When YOU connect Facebook/Google Ads, Alpha Insights fetches data via their
-        APIs (you control this)
-    </li>
-</ul>
-<h4>On Your Server Only</h4>
-<ul>
-    <li>All profit data stays in your WordPress database</li>
-    <li>Not sent to external servers</li>
-    <li>Not shared with WP Davies or anyone else</li>
-    <li>You have complete control</li>
-</ul>
-<h3>GDPR Compliance</h3>
-<p>
-    <strong>Alpha Insights is GDPR compliant:</strong>
-</p>
-<ul>
-    <li>IP anonymization available</li>
-    <li>Cookie consent integration</li>
-    <li>Data retention controls</li>
-    <li>Data export tools (subject access requests)</li>
-    <li>Data deletion tools (right to erasure)</li>
-    <li>No unnecessary personal data collected</li>
-</ul>
-<h3>Customer Data Requests</h3>
-<p>Handle GDPR requests:</p>
-<ul>
-    <li>
-        <strong>Access:</strong> Export customer's order and session data via Settings → Data & Privacy
-    </li>
-    <li>
-        <strong>Deletion:</strong> Erase customer data (keeps anonymized order records for accounting)
-    </li>
-</ul>
-<h3>Data Security</h3>
-<h4>How Data is Protected</h4>
-<ul>
-    <li>Stored in WordPress database (same security as WooCommerce)</li>
-    <li>Database credentials protected by WordPress</li>
-    <li>API keys encrypted at rest</li>
-    <li>HTTPS encryption for all transmissions</li>
-    <li>WordPress user capabilities control access</li>
-    <li>No data exposed in frontend code</li>
-</ul>
-<h3>Controlling Data Collection</h3>
-<h4>Disable Analytics Tracking</h4>
-<p>Don't want visitor tracking?</p>
-<ol>
-    <li>Settings → General → Website Analytics</li>
-    <li>Toggle OFF</li>
-    <li>Only order/profit data collected</li>
-</ol>
-<h4>Reduce Data Retention</h4>
-<p>Keep less historical data:</p>
-<ol>
-    <li>Settings → Data & Privacy</li>
-    <li>Set Session Retention to 30 days (minimum)</li>
-    <li>Old data automatically deleted</li>
-</ol>
-<h3>Anonymize IPs</h3>
-<ol>
-    <li>Settings → Data & Privacy</li>
-    <li>Enable IP Anonymization</li>
-    <li>Last segment of IP addresses removed (192.168.1.0 instead of 192.168.1.100)</li>
-</ol>
-<h3>Data Portability</h3>
-<h4>Exporting Your Data</h4>
-<p>You can export all Alpha Insights data:</p>
-<ol>
-    <li>Go to Tools → Data Export</li>
-    <li>Select data types (orders, products, sessions, etc.)</li>
-    <li>Download as CSV or JSON</li>
-</ol>
-<p>
-    <strong>Use cases:</strong>
-</p>
-<ul>
-    <li>Backup before major changes</li>
-    <li>Import to other systems</li>
-    <li>Archive old data</li>
-    <li>Compliance requirements</li>
-</ul>
-<h3>Deleting Data</h3>
-<p>You can delete Alpha Insights data:</p>
-<ol>
-    <li>Settings → Data & Privacy → Manual Deletion</li>
-    <li>Select data types and date ranges</li>
-    <li>Export first (deletion is permanent!)</li>
-    <li>Confirm deletion</li>
-</ol>

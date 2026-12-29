@@ -1,0 +1,369 @@
+{
+    "template_id": "subscriptions",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "Renamed from Subscriptions Report.",
+                "Removed the sign-up forecast table and the subscription products table (Revenue By Subscription Product shows the same).",
+                "Even rows: no gaps beside the sign-ups chart or under the income forecast.",
+                "Cancellation rate (churn) replaces average subscription days up top."
+            ]
+        }
+    ],
+    "schema": 2,
+    "dashboard_id": "subscriptions",
+    "name": "Subscriptions",
+    "menu_order": "80",
+    "filters": {
+        "date_preset": "last_30_days",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": "previous_period",
+        "data_filters": []
+    },
+    "report_category": "customers",
+    "appear_in_menu": true,
+    "realtime_data": false,
+    "pro_report": true,
+    "icon": "repeat",
+    "color": "orange",
+    "widgets": [
+        {
+            "id": "widget_1758101027311_y4lnfy6gb",
+            "display": "number",
+            "title": "Active Subscriptions Today",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "subscriptions.total_subscriptions_active_today",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true,
+                "icon": "trending_up"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_1758101299705_a5oz992jt",
+            "display": "number",
+            "title": "Subscriptions Created in Period",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "subscriptions.total_subscriptions_created_in_period",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "subscriptions.total_subscriptions_cancelled_in_period",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "icon": "trending_up",
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_1758101386735_ql43nq2k2",
+            "display": "number",
+            "title": "Cancellation Rate",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "subscriptions.cancellation_rate_in_period",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "subscriptions.cancellation_rate_in_period",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "icon": "trending_up",
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_1758101220264_f8i49ssfj",
+            "display": "number",
+            "title": "Subscription Revenue in Period",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "subscriptions.total_subscription_revenue_in_period",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true,
+                "icon": "trending_up"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_1758099398420_j2iyiwwne",
+            "display": "line",
+            "title": "Active Subscriptions",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "subscriptions.active_subscriptions_by_date",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 2,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "widget_1758099526687_vm8xz8dhc",
+            "display": "line",
+            "title": "Net Change In Subscriptions",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "subscriptions.net_subscription_movement_by_date",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 2,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "widget_1758099916602_kxlfv8vph",
+            "display": "bar",
+            "title": "Sign Ups Vs Cancellations",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "subscriptions.total_subscriptions_created_in_period",
+                        "shape": "over_time",
+                        "label": "Subscription Registration Count"
+                    },
+                    {
+                        "metric": "subscriptions.total_subscriptions_cancelled_in_period",
+                        "shape": "over_time",
+                        "label": "Subscription Cancellation Count"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 7,
+                    "w": 12,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "widget_1758100310068_ltbetkkez",
+            "display": "line",
+            "title": "Expected Income Next 12 Months",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "subscriptions.expected_income_by_date",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 13,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "widget_1758100367944_4prkimt4r",
+            "display": "table",
+            "title": "Scheduled Payments By Date",
+            "data": {
+                "metrics": [],
+                "split_by": "subscriptions.scheduled_payments",
+                "limit": 50
+            },
+            "options": {
+                "compact": true,
+                "max_height": 490
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 13,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "widget_1758100540339_40lcphtxu",
+            "display": "table",
+            "title": "Subscriptions",
+            "data": {
+                "metrics": [],
+                "list": "subscriptions.subscriptions",
+                "columns": [
+                    "subscription_id",
+                    "status_nice_name",
+                    "date_created",
+                    "date_end",
+                    "date_cancelled",
+                    "date_last_payment",
+                    "next_payment_date",
+                    "subscription_active_today",
+                    "renewal_revenue",
+                    "total_revenue",
+                    "total_profit",
+                    "average_margin",
+                    "related_orders_in_period_count",
+                    "active_subscription_days",
+                    "billing_period",
+                    "billing_interval",
+                    "billing_email"
+                ],
+                "sort": {
+                    "by": "date_created",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "page_size": 50,
+                "searchable": true,
+                "sortable": true,
+                "max_height": 360
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 18,
+                    "w": 12,
+                    "h": 7
+                }
+            }
+        },
+        {
+            "id": "widget_1758100940745_pko7fqhqs",
+            "display": "doughnut",
+            "title": "Subscription Count By Status",
+            "data": {
+                "metrics": [],
+                "split_by": "subscriptions.subscription_status_count"
+            },
+            "options": {
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 25,
+                    "w": 6,
+                    "h": 7
+                }
+            }
+        },
+        {
+            "id": "widget_1759362867797_azbib9tce",
+            "display": "ranked_bars",
+            "title": "Revenue By Subscription Product",
+            "data": {
+                "metrics": [],
+                "split_by": "subscriptions.product_totals",
+                "columns": [
+                    "total_product_revenue"
+                ]
+            },
+            "options": {
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 25,
+                    "w": 6,
+                    "h": 7
+                }
+            }
+        }
+    ],
+    "description": "Active subscriptions, sign-ups, cancellations and recurring revenue."
+}

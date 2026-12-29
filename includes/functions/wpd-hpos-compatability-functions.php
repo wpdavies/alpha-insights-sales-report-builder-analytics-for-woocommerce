@@ -77,8 +77,10 @@ function wpdai_get_order_meta_by_order_id( $order_id, $meta_key ) {
  * 	@see https://wpdavies.dev/how-to-get-order-meta-from-woocommerce-order-without-loading-order-object-hpos/
  * 	@author Christopher Davies - WP Davies
  * 
- **/
+ * * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
+*/
 function wpdai_delete_order_meta_by_order_id( $order_id, $meta_key ) {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	// Default result
 	$result = null;

@@ -1,6 +1,11 @@
+<!--
+title: Integrations System
+seo_title: Integrations System | Alpha Insights Developer Docs
+description: Alpha Insights uses a modular integrations system so that third-party services (e.g. Meta Ads, Google Ads, ShipStation, Webhooks) can be presented in a…
+-->
 <h2>Integrations System</h2>
 
-<p>Alpha Insights uses a modular integrations system so that third-party services (e.g. Facebook Ads, Google Ads, ShipStation, Webhooks) can be presented in a single settings UI and each integration can provide its own settings form and save logic. You can add custom integrations that appear alongside the built-in ones.</p>
+<p>Alpha Insights uses a modular integrations system so that third-party services (e.g. Meta Ads, Google Ads, ShipStation, Webhooks) can be presented in a single settings UI and each integration can provide its own settings form and save logic. You can add custom integrations that appear alongside the built-in ones.</p>
 
 <h3>Overview</h3>
 
@@ -22,7 +27,7 @@
 
 <h3>User Interface</h3>
 
-<p>The integrations page is under <strong>Alpha Insights → Settings → Integrations</strong>. The URL is the settings page with optional <code>integrations</code> query parameter:</p>
+<p>The integrations page is under <strong>Alpha Insights → Settings → Modules</strong>. The URL is the settings page with optional <code>integrations</code> query parameter:</p>
 
 <ul>
 <li><strong>No parameter</strong> – Grid of all integrations (cards with label, description, logo, category, Pro/Enabled/Disabled badges). Cards link to <code>?integrations=slug</code> or to a custom <code>url</code> if set in metadata.</li>
@@ -36,7 +41,7 @@
 <p>The plugin registers metadata (and, when the code is loaded, instances) for:</p>
 
 <ul>
-<li><strong>Facebook Ads</strong> (Pro) – Marketing; links to dedicated Facebook settings subpage via <code>url</code></li>
+<li><strong>Meta Ads</strong> (Pro) – Marketing; links to dedicated Facebook settings subpage via <code>url</code></li>
 <li><strong>Google Ads</strong> (Pro) – Marketing; links to dedicated Google Ads settings subpage</li>
 <li><strong>Webhooks</strong> (free) – Data Management; settings in integrations panel</li>
 <li><strong>ShipStation</strong> (Pro) – Shipping; settings in integrations panel</li>

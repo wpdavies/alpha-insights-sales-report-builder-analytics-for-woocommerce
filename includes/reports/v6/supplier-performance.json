@@ -1,0 +1,324 @@
+{
+    "template_id": "supplier-performance",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "Renamed from Supplier Performance.",
+                "Built from the same sections as Brand Performance, split by supplier: 10 widgets instead of 25."
+            ]
+        }
+    ],
+    "schema": 2,
+    "dashboard_id": "supplier-performance",
+    "name": "Suppliers",
+    "menu_order": "22",
+    "filters": {
+        "date_preset": "this_year",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": "previous_year",
+        "data_filters": []
+    },
+    "report_category": "products",
+    "appear_in_menu": true,
+    "pro_report": true,
+    "realtime_data": false,
+    "icon": "local_shipping",
+    "color": "blue",
+    "widgets": [
+        {
+            "id": "tpl_a09e00759637",
+            "display": "number",
+            "title": "Product Revenue",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "products.total_product_revenue",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "products.total_product_profit",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "icon": "trending_up",
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_a31f597a053f",
+            "display": "number",
+            "title": "Product Profit",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "products.total_product_profit",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "products.average_product_margin",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "icon": "trending_up",
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_f3189fe9659f",
+            "display": "number",
+            "title": "Suppliers Sold",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "products.total_suppliers_sold",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "products.top_supplier_revenue_percent",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "icon": "inventory_2",
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_dd80a9bedabd",
+            "display": "number",
+            "title": "Top Supplier Revenue Share",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "products.top_supplier_revenue_percent",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "products.unassigned_supplier_revenue",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "icon": "inventory_2",
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_6340b857f7ad",
+            "display": "table",
+            "title": "Suppliers",
+            "data": {
+                "metrics": [],
+                "list": "products.suppliers",
+                "columns": [
+                    "supplier_name",
+                    "total_revenue",
+                    "total_quantity_sold",
+                    "total_order_count",
+                    "average_selling_price",
+                    "total_cogs",
+                    "total_profit",
+                    "margin_percentage",
+                    "total_refund_amount",
+                    "refund_rate_percentage",
+                    "percent_of_revenue",
+                    "unique_products_sold",
+                    "unique_customers"
+                ],
+                "max_records": 500,
+                "sort": {
+                    "by": "total_revenue",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "page_size": 50,
+                "searchable": true,
+                "sortable": true,
+                "max_height": 600
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 2,
+                    "w": 12,
+                    "h": 9
+                }
+            }
+        },
+        {
+            "id": "tpl_7f760cc1e4bf",
+            "display": "doughnut",
+            "title": "Revenue Share By Supplier",
+            "data": {
+                "metrics": [],
+                "split_by": "products.product_supplier_data",
+                "columns": [
+                    "total_revenue"
+                ]
+            },
+            "options": {
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 11,
+                    "w": 6,
+                    "h": 7
+                }
+            }
+        },
+        {
+            "id": "tpl_837f0bd121ea",
+            "display": "ranked_bars",
+            "title": "Gross Margin By Supplier",
+            "data": {
+                "metrics": [],
+                "split_by": "products.product_supplier_data",
+                "columns": [
+                    "margin_percentage"
+                ]
+            },
+            "options": {
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 11,
+                    "w": 6,
+                    "h": 7
+                }
+            }
+        },
+        {
+            "id": "tpl_fa2c4b449f72",
+            "display": "bar",
+            "title": "Revenue By Supplier Over Time",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "products.supplier_revenue_by_date",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "month",
+                "stacked": true,
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 18,
+                    "w": 12,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "tpl_063a08d06544",
+            "display": "ranked_bars",
+            "title": "Refund Rate By Supplier",
+            "data": {
+                "metrics": [],
+                "split_by": "products.product_supplier_data",
+                "columns": [
+                    "refund_rate_percentage"
+                ]
+            },
+            "options": {
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 24,
+                    "w": 8,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "tpl_dae2fb3a6901",
+            "display": "metric_list",
+            "title": "Data Quality",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "products.unassigned_supplier_revenue",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "products.top_supplier_revenue_percent",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "products.total_suppliers_sold",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 8,
+                    "y": 24,
+                    "w": 4,
+                    "h": 6
+                }
+            }
+        }
+    ],
+    "description": "Revenue, profit, margin and refund rate by supplier."
+}

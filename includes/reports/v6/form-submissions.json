@@ -1,0 +1,170 @@
+{
+    "template_id": "form-submissions",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "Three headline figures instead of four: total sessions moved under the submission rate."
+            ]
+        }
+    ],
+    "schema": 2,
+    "dashboard_id": "form-submissions",
+    "name": "Form Submissions",
+    "menu_order": "50",
+    "report_category": "website",
+    "appear_in_menu": true,
+    "realtime_data": false,
+    "filters": {
+        "date_preset": "last_30_days",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": "previous_period",
+        "data_filters": []
+    },
+    "pro_report": true,
+    "icon": "download",
+    "color": "green",
+    "widgets": [
+        {
+            "id": "tpl_9b235417333e",
+            "display": "number",
+            "title": "Form Submissions",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "analytics.form_submits",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 4,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_35e92ba45cea",
+            "display": "number",
+            "title": "Sessions With a Submission",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "analytics.sessions_with_form_submit",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 4,
+                    "y": 0,
+                    "w": 4,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_1448e27f1a86",
+            "display": "number",
+            "title": "Submission Rate",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "analytics.percent_sessions_with_form_submit",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "analytics.sessions",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 8,
+                    "y": 0,
+                    "w": 4,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_1759052244224_w9ytyclqg",
+            "display": "line",
+            "title": "Form Submissions By Date",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "analytics.form_submits",
+                        "shape": "over_time",
+                        "label": "Website Form Submits"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 2,
+                    "w": 12,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "widget_1759052279799_3zjvhlgo8",
+            "display": "table",
+            "title": "By Form",
+            "data": {
+                "metrics": [],
+                "split_by": "analytics.form_submits_by_id_summary",
+                "columns": [
+                    "total_count",
+                    "sessions_with_submission",
+                    "conversion_rate"
+                ],
+                "limit": 50,
+                "sort": {
+                    "by": "total_count",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "compact": true,
+                "max_height": 600
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 8,
+                    "w": 12,
+                    "h": 8
+                }
+            }
+        }
+    ],
+    "description": "Form submissions over time, by form and page, and the submission rate."
+}

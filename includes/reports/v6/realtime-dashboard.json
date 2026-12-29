@@ -1,0 +1,253 @@
+{
+    "template_id": "realtime-dashboard",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "Renamed from Realtime Dashboard.",
+                "Even rows: each pair of cards is the same height."
+            ]
+        }
+    ],
+    "schema": 2,
+    "dashboard_id": "realtime-dashboard",
+    "name": "Realtime",
+    "menu_order": "10",
+    "report_category": "website",
+    "appear_in_menu": true,
+    "filters": {
+        "date_preset": "today",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": null,
+        "data_filters": []
+    },
+    "realtime_data": true,
+    "pro_report": true,
+    "icon": "activity",
+    "color": "indigo",
+    "widgets": [
+        {
+            "id": "widget_1760504022322_hrgj9hk9e",
+            "display": "bar",
+            "title": "Sessions",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "analytics.sessions",
+                        "shape": "over_time",
+                        "label": "Unique Website Sessions"
+                    }
+                ],
+                "compare": false
+            },
+            "options": {
+                "realtime": true,
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 6,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "widget_1760504039385_8ee53v9hw",
+            "display": "table",
+            "title": "Currently Viewed Pages",
+            "data": {
+                "metrics": [],
+                "split_by": "analytics.page_view_summary",
+                "columns": [
+                    "session_count",
+                    "views"
+                ],
+                "limit": 50,
+                "sort": {
+                    "by": "views",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "realtime": true,
+                "compact": true,
+                "max_height": 490
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 6,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "widget_1760503217649_5jlkxlwlg",
+            "display": "line",
+            "title": "Events",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "analytics.all_events_by_date",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": false
+            },
+            "options": {
+                "realtime": true,
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 6,
+                    "w": 6,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "widget_1759049405105_azkmdjizv",
+            "display": "doughnut",
+            "title": "Acquisition Source",
+            "data": {
+                "metrics": [],
+                "split_by": "analytics.acquisition_summary",
+                "columns": [
+                    "session_count"
+                ]
+            },
+            "options": {
+                "realtime": true,
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 6,
+                    "w": 6,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "widget_1759049954573_tz5o3ynal",
+            "display": "table",
+            "title": "Product Activity",
+            "data": {
+                "metrics": [],
+                "split_by": "analytics.product_summary",
+                "columns": [
+                    "session_count",
+                    "product_clicks",
+                    "product_page_views",
+                    "add_to_cart",
+                    "percent_of_sessions_with_add_to_cart",
+                    "transactions",
+                    "qty_purchased",
+                    "total_value",
+                    "conversion_rate"
+                ],
+                "limit": 50,
+                "sort": {
+                    "by": "session_count",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "realtime": true,
+                "compact": true,
+                "max_height": 490
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 12,
+                    "w": 12,
+                    "h": 7
+                }
+            }
+        },
+        {
+            "id": "widget_1759049829524_vvgwx3txd",
+            "display": "ranked_bars",
+            "title": "UTM Campaign",
+            "data": {
+                "metrics": [],
+                "split_by": "analytics.campaign_summary",
+                "columns": [
+                    "session_count"
+                ]
+            },
+            "options": {
+                "realtime": true,
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 19,
+                    "w": 6,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "widget_1759050161093_8xd3qohxe",
+            "display": "ranked_bars",
+            "title": "Session Funnel",
+            "data": {
+                "metrics": [],
+                "split_by": "analytics.conversion_funnel_summary",
+                "columns": [
+                    "count"
+                ]
+            },
+            "options": {
+                "realtime": true,
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 19,
+                    "w": 6,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "widget_1760504570160_ym875vkae",
+            "display": "table",
+            "title": "Checkout Errors",
+            "data": {
+                "metrics": [],
+                "split_by": "analytics.checkout_errors_summary",
+                "limit": 50
+            },
+            "options": {
+                "realtime": true,
+                "compact": true,
+                "max_height": 490
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 25,
+                    "w": 12,
+                    "h": 5
+                }
+            }
+        }
+    ],
+    "description": "Who is on the site right now and what they are doing over the last 30 minutes, refreshed every 5 seconds."
+}

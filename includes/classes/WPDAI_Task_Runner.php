@@ -205,45 +205,6 @@ class WPDAI_Task_Runner {
 
     /**
      * 
-     *  Marks a task as complete based on the method name as the key
-     * 
-     *  Will also log the number of times this task has been executed
-     * 
-     *  @return int The results of update_option();
-     * 
-     **/
-    private function complete_task( $method_name ) {
-
-        // Get current options
-        $complete_tasks = (array) get_option( $this->task_runner_option_name, array() );
-
-        // If this method has been run before, iterate the count
-        if ( isset($complete_tasks[$method_name]) ) {
-            
-            // Current run count
-            $current_count = $complete_tasks[$method_name];
-
-            // New count
-            $current_count++;
-
-            // Update the var with new count
-            $complete_tasks[$method_name] = $current_count;
-
-            // Save the new value
-            return update_option( $this->task_runner_option_name, $complete_tasks );
-
-        }
-
-        // Otherwise set a new count
-        $complete_tasks[$method_name] = 1;
-
-        // Save new value
-        return update_option( $this->task_runner_option_name, $complete_tasks );
-
-    }
-
-    /**
-     * 
      *  Checks if a string starts with a defined value
      * 
      *  @return bool Returns true if yes, false if no

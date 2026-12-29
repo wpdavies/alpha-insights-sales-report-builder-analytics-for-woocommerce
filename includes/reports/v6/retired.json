@@ -1,0 +1,22 @@
+{
+    "all-orders": {
+        "replaced_by": "orders",
+        "note": "The Orders table in Sales Overview now lists every order, with search."
+    },
+    "products-sold": {
+        "replaced_by": "products",
+        "note": "The Products table now lists every product sold, with search."
+    },
+    "customer-list": {
+        "replaced_by": "customers",
+        "note": "The same table is at the bottom of Customers."
+    },
+    "ecommerce-activity": {
+        "replaced_by": "analytics-overview",
+        "note": "Now part of Website Overview."
+    },
+    "campaigns": {
+        "replaced_by": "acquisition-sources",
+        "note": "Now the UTM Campaigns section of Traffic Sources."
+    }
+}

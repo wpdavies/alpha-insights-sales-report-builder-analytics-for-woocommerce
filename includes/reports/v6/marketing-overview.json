@@ -1,0 +1,407 @@
+{
+    "template_id": "marketing-overview",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "New in 6.0: ad spend across every platform against store sales (MER), blended cost per new customer and gross profit after ad spend."
+            ]
+        }
+    ],
+    "schema": 2,
+    "name": "Marketing Overview",
+    "menu_order": "20",
+    "filters": {
+        "date_preset": "last_30_days",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": "previous_period",
+        "data_filters": []
+    },
+    "report_category": "marketing",
+    "appear_in_menu": true,
+    "realtime_data": false,
+    "icon": "pie_chart",
+    "color": "orange",
+    "widgets": [
+        {
+            "id": "tpl_9fca52615593",
+            "display": "number",
+            "title": "Ad Spend",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "marketing.total_ad_spend",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "marketing.ad_spend_percent_of_revenue",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_147da8cdcad0",
+            "display": "number",
+            "title": "Marketing Efficiency (MER)",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "marketing.marketing_efficiency_ratio",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "marketing.paid_return_on_ad_spend",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_3e9d23f5606c",
+            "display": "number",
+            "title": "Cost per New Customer",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "marketing.blended_cost_per_new_customer",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "marketing.new_customer_count",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_e18b2499324f",
+            "display": "number",
+            "title": "Gross Profit After Ad Spend",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "marketing.profit_after_ad_spend",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "marketing.profit_after_ad_spend_margin",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_7552573c315e",
+            "display": "bar",
+            "title": "Ad Spend",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "marketing.total_ad_spend",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": false
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 2,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "tpl_b9dfe6062de3",
+            "display": "line",
+            "title": "Marketing Efficiency (MER)",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "marketing.marketing_efficiency_ratio",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": false
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 2,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "tpl_e788bb937766",
+            "display": "line",
+            "title": "Gross Profit Before & After Ads",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.total_order_profit",
+                        "shape": "over_time"
+                    },
+                    {
+                        "metric": "marketing.profit_after_ad_spend",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": false
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 7,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "tpl_06df6fa62032",
+            "display": "bar",
+            "title": "New Customer Orders",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "customers.new_customer_orders_by_date",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": false
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 7,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "tpl_0b0d4dffff03",
+            "display": "heading",
+            "title": "By Ad Platform",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 12,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "tpl_2ff6b0b135f5",
+            "display": "table",
+            "title": "Ad Platforms",
+            "data": {
+                "metrics": [],
+                "split_by": "marketing.ad_platform_data",
+                "columns": [
+                    "ad_spend",
+                    "percent_of_ad_spend",
+                    "order_count",
+                    "revenue",
+                    "return_on_ad_spend",
+                    "profit_after_ad_spend",
+                    "new_customer_count",
+                    "cost_per_new_customer"
+                ],
+                "sort": {
+                    "by": "ad_spend",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "compact": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 13,
+                    "w": 12,
+                    "h": 3
+                }
+            }
+        },
+        {
+            "id": "tpl_79321be6ee8f",
+            "display": "metric_list",
+            "title": "Orders Tracked to Ads",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "marketing.paid_order_count",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "marketing.paid_revenue",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "marketing.paid_profit",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "marketing.paid_new_customer_count",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "marketing.paid_revenue_percent",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 16,
+                    "w": 4,
+                    "h": 4
+                }
+            }
+        },
+        {
+            "id": "tpl_0d12b538f8ee",
+            "display": "ranked_bars",
+            "title": "Revenue By Channel",
+            "data": {
+                "metrics": [],
+                "split_by": "orders.acquisition_traffic_type",
+                "columns": [
+                    "total_revenue"
+                ]
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 4,
+                    "y": 16,
+                    "w": 8,
+                    "h": 4
+                }
+            }
+        },
+        {
+            "id": "tpl_abb65e58ccad",
+            "display": "note",
+            "title": "Blended vs tracked",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "text": "MER and cost per new customer set all ad spend against all sales and every new customer, so they hold up when tracking misses an order. The ad platform reports show what each campaign brought in.",
+                "links": [
+                    {
+                        "label": "Meta Ads",
+                        "report": "facebook"
+                    },
+                    {
+                        "label": "Google Ads",
+                        "report": "google-ads"
+                    },
+                    {
+                        "label": "Attribution",
+                        "report": "acquisitions"
+                    },
+                    {
+                        "label": "Customer Retention",
+                        "report": "retention"
+                    }
+                ]
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 20,
+                    "w": 12,
+                    "h": 2
+                }
+            }
+        }
+    ],
+    "description": "Every ad platform together, against the whole store: spend, marketing efficiency, acquisition cost and profit after ads.",
+    "pro_report": true,
+    "dashboard_id": "marketing-overview"
+}

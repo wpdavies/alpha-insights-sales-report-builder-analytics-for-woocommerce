@@ -1,0 +1,622 @@
+{
+	"entity": "customers",
+	"label": "Customers",
+	"group": "customers",
+	"pro": false,
+	"metrics": {
+		"customer_count_by_email_address": {
+			"label": "Customer Count",
+			"description": "Total number of unique customers by email address who placed an order in this period",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "customers.totals.customer_count_by_email_address"
+			}
+		},
+		"registered_customer_count": {
+			"label": "Registered Customer Count",
+			"description": "Total number of customers with registered accounts who placed an order in this period",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "customers.totals.registered_customer_count"
+			}
+		},
+		"registered_customer_percentage": {
+			"label": "Registered Customer Percentage",
+			"description": "Percentage of customers who are registered who placed an order in this period",
+			"format": "percentage",
+			"good": "neutral",
+			"shapes": {
+				"total": "customers.totals.registered_customer_percentage"
+			}
+		},
+		"guest_customer_count": {
+			"label": "Guest Customer Count",
+			"description": "Number of customers who placed orders as guest customers in this period",
+			"format": "integer",
+			"good": "neutral",
+			"shapes": {
+				"total": "customers.totals.guest_customer_count"
+			}
+		},
+		"guest_customer_percentage": {
+			"label": "Guest Customer Percentage",
+			"description": "Percentage of customers who are guests who placed an order in this period",
+			"format": "percentage",
+			"good": "neutral",
+			"shapes": {
+				"total": "customers.totals.guest_customer_percentage"
+			}
+		},
+		"new_customer_count": {
+			"label": "New Customer Count",
+			"description": "Number of first-time customers who placed an order in this period",
+			"format": "integer",
+			"good": "up",
+			"synonyms": [
+				"new customers",
+				"acquisitions"
+			],
+			"popular": true,
+			"shapes": {
+				"total": "customers.totals.new_customer_count"
+			}
+		},
+		"new_customer_percentage": {
+			"label": "New Customer Percentage",
+			"description": "Percentage of customers who are new who placed an order in this period",
+			"format": "percentage",
+			"good": "up",
+			"shapes": {
+				"total": "customers.totals.new_customer_percentage"
+			}
+		},
+		"returning_customer_count": {
+			"label": "Returning Customer Count",
+			"description": "Number of customers who have ordered before who placed an order in this period",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "customers.totals.returning_customer_count"
+			}
+		},
+		"returning_customer_percentage": {
+			"label": "Returning Customer Percentage",
+			"description": "Percentage of customers who have ordered before who placed an order in this period",
+			"format": "percentage",
+			"good": "up",
+			"synonyms": [
+				"retention",
+				"repeat rate"
+			],
+			"shapes": {
+				"total": "customers.totals.returning_customer_percentage"
+			}
+		},
+		"average_customer_value_revenue": {
+			"label": "Customer Lifetime Value (Net Sales)",
+			"description": "Average net sales (including tax) per customer in this period, calculated as Net Sales (including tax) / Customer Count.",
+			"format": "currency",
+			"good": "up",
+			"synonyms": [
+				"ltv",
+				"clv",
+				"lifetime value"
+			],
+			"shapes": {
+				"total": "customers.totals.average_customer_value_revenue"
+			}
+		},
+		"average_customer_value_profit": {
+			"label": "Customer Lifetime Value (Gross Profit)",
+			"description": "Average gross profit per customer in this period, calculated as Gross Profit / Customer Count.",
+			"format": "currency",
+			"good": "up",
+			"shapes": {
+				"total": "customers.totals.average_customer_value_profit"
+			}
+		},
+		"orders_per_customer": {
+			"label": "Average Orders Per Customer",
+			"description": "Average number of orders per customer in this period",
+			"format": "decimal",
+			"good": "up",
+			"shapes": {
+				"total": "customers.totals.orders_per_customer"
+			}
+		},
+		"customer_count_purchased_more_than_once": {
+			"label": "Repeat Customer Count",
+			"description": "Number of customers who purchased more than once in this period",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"total": "customers.totals.customer_count_purchased_more_than_once"
+			}
+		},
+		"customer_country_count": {
+			"label": "Customer Country Count",
+			"description": "Number of countries customers are from who placed an order in this period",
+			"format": "integer",
+			"good": "neutral",
+			"shapes": {
+				"total": "customers.totals.customer_country_count"
+			}
+		},
+		"customer_state_count": {
+			"label": "Customer State / Region Count",
+			"description": "Number of states/provinces customers are from who placed an order in this period",
+			"format": "integer",
+			"good": "neutral",
+			"shapes": {
+				"total": "customers.totals.customer_state_count"
+			}
+		},
+		"products_purchased_per_customer": {
+			"label": "Average Unique Products Purchased Per Customer",
+			"description": "Average number of products purchased per customer in this period",
+			"format": "decimal",
+			"good": "up",
+			"shapes": {
+				"total": "customers.totals.products_purchased_per_customer"
+			}
+		},
+		"quantity_purchased_per_customer": {
+			"label": "Average Quantity Purchased Per Customer",
+			"description": "Average quantity purchased per customer in this period",
+			"format": "decimal",
+			"good": "up",
+			"shapes": {
+				"total": "customers.totals.quantity_purchased_per_customer"
+			}
+		},
+		"unique_customer_orders_by_date": {
+			"label": "Unique Customer Order Count",
+			"description": "Order count from unique customers. A customer will only appear once in the date range.",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"over_time": "customers.data_by_date.unique_customer_orders_by_date"
+			}
+		},
+		"new_customer_orders_by_date": {
+			"label": "New Customer Order Count",
+			"description": "Order count from new customers.",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"over_time": "customers.data_by_date.new_customer_orders_by_date"
+			}
+		},
+		"returning_customer_orders_by_date": {
+			"label": "Returning Customer Order Count",
+			"description": "Order count from returning customers.",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"over_time": "customers.data_by_date.returning_customer_orders_by_date"
+			}
+		},
+		"guest_customer_orders_by_date": {
+			"label": "Guest Customer Order Count",
+			"description": "Order count from guest customers.",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"over_time": "customers.data_by_date.guest_customer_orders_by_date"
+			}
+		},
+		"registered_customer_orders_by_date": {
+			"label": "Registered Customer Order Count",
+			"description": "Order count from registered customers.",
+			"format": "integer",
+			"good": "up",
+			"shapes": {
+				"over_time": "customers.data_by_date.registered_customer_orders_by_date"
+			}
+		}
+	},
+	"dimensions": {
+		"new_vs_returning_data": {
+			"id": "new_vs_returning",
+			"label": "New or returning customer",
+			"description": "Distribution of new vs returning customers.",
+			"source": "customers.categorized_data.new_vs_returning_data",
+			"fields": {
+				"distinct_count": {
+					"label": "Distinct Count",
+					"format": "integer"
+				},
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "orders.total_order_revenue"
+				},
+				"total_cost": {
+					"label": "Total Cost",
+					"format": "currency",
+					"metric": "orders.total_order_cost"
+				},
+				"total_profit": {
+					"label": "Total Profit",
+					"format": "currency",
+					"metric": "orders.total_order_profit"
+				},
+				"total_order_count": {
+					"label": "Total Order Count",
+					"format": "integer",
+					"metric": "orders.total_order_count"
+				},
+				"margin_percentage": {
+					"label": "Margin %",
+					"format": "percentage",
+					"metric": "orders.average_order_margin"
+				},
+				"average_order_value": {
+					"label": "Average Order Value",
+					"format": "currency",
+					"metric": "orders.average_order_revenue"
+				},
+				"percent_of_revenue": {
+					"label": "Percent Of Revenue",
+					"format": "percentage"
+				}
+			}
+		},
+		"guest_vs_registered_data": {
+			"id": "guest_vs_registered",
+			"label": "Guest or registered customer",
+			"description": "Distribution of guest vs registered customers.",
+			"source": "customers.categorized_data.guest_vs_registered_data",
+			"fields": {
+				"distinct_count": {
+					"label": "Distinct Count",
+					"format": "integer"
+				},
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "orders.total_order_revenue"
+				},
+				"total_cost": {
+					"label": "Total Cost",
+					"format": "currency",
+					"metric": "orders.total_order_cost"
+				},
+				"total_profit": {
+					"label": "Total Profit",
+					"format": "currency",
+					"metric": "orders.total_order_profit"
+				},
+				"total_order_count": {
+					"label": "Total Order Count",
+					"format": "integer",
+					"metric": "orders.total_order_count"
+				},
+				"margin_percentage": {
+					"label": "Margin %",
+					"format": "percentage",
+					"metric": "orders.average_order_margin"
+				},
+				"average_order_value": {
+					"label": "Average Order Value",
+					"format": "currency",
+					"metric": "orders.average_order_revenue"
+				},
+				"percent_of_revenue": {
+					"label": "Percent Of Revenue",
+					"format": "percentage"
+				}
+			}
+		},
+		"country_location_data": {
+			"id": "billing_country",
+			"label": "Billing country",
+			"description": "Sales data by country.",
+			"source": "customers.categorized_data.country_location_data",
+			"fields": {
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "orders.total_order_revenue"
+				},
+				"total_cost": {
+					"label": "Total Cost",
+					"format": "currency",
+					"metric": "orders.total_order_cost"
+				},
+				"total_profit": {
+					"label": "Total Profit",
+					"format": "currency",
+					"metric": "orders.total_order_profit"
+				},
+				"total_order_count": {
+					"label": "Total Order Count",
+					"format": "integer",
+					"metric": "orders.total_order_count"
+				},
+				"margin_percentage": {
+					"label": "Margin %",
+					"format": "percentage",
+					"metric": "orders.average_order_margin"
+				},
+				"average_order_value": {
+					"label": "Average Order Value",
+					"format": "currency",
+					"metric": "orders.average_order_revenue"
+				},
+				"percent_of_revenue": {
+					"label": "Percent Of Revenue",
+					"format": "percentage"
+				},
+				"customer_count": {
+					"label": "Customer Count",
+					"format": "integer"
+				}
+			}
+		},
+		"state_location_data": {
+			"id": "billing_state",
+			"label": "Billing state or region",
+			"description": "Sales data by state or region.",
+			"source": "customers.categorized_data.state_location_data",
+			"fields": {
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "orders.total_order_revenue"
+				},
+				"total_cost": {
+					"label": "Total Cost",
+					"format": "currency",
+					"metric": "orders.total_order_cost"
+				},
+				"total_profit": {
+					"label": "Total Profit",
+					"format": "currency",
+					"metric": "orders.total_order_profit"
+				},
+				"total_order_count": {
+					"label": "Total Order Count",
+					"format": "integer",
+					"metric": "orders.total_order_count"
+				},
+				"margin_percentage": {
+					"label": "Margin %",
+					"format": "percentage",
+					"metric": "orders.average_order_margin"
+				},
+				"average_order_value": {
+					"label": "Average Order Value",
+					"format": "currency",
+					"metric": "orders.average_order_revenue"
+				},
+				"percent_of_revenue": {
+					"label": "Percent Of Revenue",
+					"format": "percentage"
+				},
+				"customer_count": {
+					"label": "Customer Count",
+					"format": "integer"
+				}
+			}
+		},
+		"device_browser_data": {
+			"id": "browser",
+			"label": "Browser",
+			"description": "Customer distribution by browser type.",
+			"source": "customers.categorized_data.device_browser_data",
+			"fields": {
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "orders.total_order_revenue"
+				},
+				"total_cost": {
+					"label": "Total Cost",
+					"format": "currency",
+					"metric": "orders.total_order_cost"
+				},
+				"total_profit": {
+					"label": "Total Profit",
+					"format": "currency",
+					"metric": "orders.total_order_profit"
+				},
+				"total_order_count": {
+					"label": "Total Order Count",
+					"format": "integer",
+					"metric": "orders.total_order_count"
+				},
+				"margin_percentage": {
+					"label": "Margin %",
+					"format": "percentage",
+					"metric": "orders.average_order_margin"
+				},
+				"average_order_value": {
+					"label": "Average Order Value",
+					"format": "currency",
+					"metric": "orders.average_order_revenue"
+				},
+				"percent_of_revenue": {
+					"label": "Percent Of Revenue",
+					"format": "percentage"
+				}
+			}
+		},
+		"device_type_data": {
+			"id": "device_type",
+			"label": "Device type",
+			"description": "Customer distribution by device type",
+			"source": "customers.categorized_data.device_type_data",
+			"fields": {
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "orders.total_order_revenue"
+				},
+				"total_cost": {
+					"label": "Total Cost",
+					"format": "currency",
+					"metric": "orders.total_order_cost"
+				},
+				"total_profit": {
+					"label": "Total Profit",
+					"format": "currency",
+					"metric": "orders.total_order_profit"
+				},
+				"total_order_count": {
+					"label": "Total Order Count",
+					"format": "integer",
+					"metric": "orders.total_order_count"
+				},
+				"margin_percentage": {
+					"label": "Margin %",
+					"format": "percentage",
+					"metric": "orders.average_order_margin"
+				},
+				"average_order_value": {
+					"label": "Average Order Value",
+					"format": "currency",
+					"metric": "orders.average_order_revenue"
+				},
+				"percent_of_revenue": {
+					"label": "Percent Of Revenue",
+					"format": "percentage"
+				}
+			}
+		}
+	},
+	"lists": {
+		"customers": {
+			"label": "Customers",
+			"source": "customers.data_table.customers",
+			"columns": {
+				"user_id": {
+					"label": "User ID",
+					"description": "Unique user identifier",
+					"format": "text"
+				},
+				"billing_email": {
+					"label": "Email Address",
+					"description": "Customer billing email address",
+					"format": "text"
+				},
+				"billing_phone": {
+					"label": "Phone Number",
+					"description": "Customer billing phone number",
+					"format": "text"
+				},
+				"billing_first_name": {
+					"label": "First Name",
+					"description": "Customer first name",
+					"format": "text"
+				},
+				"billing_last_name": {
+					"label": "Last Name",
+					"description": "Customer last name",
+					"format": "text"
+				},
+				"billing_country": {
+					"label": "Country",
+					"description": "Customer billing country",
+					"format": "text"
+				},
+				"billing_state": {
+					"label": "State/Province",
+					"description": "Customer billing state or province",
+					"format": "text"
+				},
+				"billing_postcode": {
+					"label": "Postal Code",
+					"description": "Customer billing postal code",
+					"format": "text"
+				},
+				"billing_company": {
+					"label": "Company",
+					"description": "Customer billing company name",
+					"format": "text"
+				},
+				"is_registered_user": {
+					"label": "Registered User",
+					"description": "Whether customer is a registered user",
+					"format": "boolean"
+				},
+				"total_revenue": {
+					"label": "Net Sales (Incl. Tax)",
+					"description": "Total net sales from this customer including tax",
+					"format": "currency"
+				},
+				"total_cost": {
+					"label": "Total Cost",
+					"description": "Total cost of goods sold for this customer",
+					"format": "currency"
+				},
+				"total_profit": {
+					"label": "Gross Profit",
+					"description": "Total gross profit from this customer",
+					"format": "currency"
+				},
+				"total_order_count": {
+					"label": "Total Orders",
+					"description": "Total number of orders from this customer",
+					"format": "integer"
+				},
+				"average_order_value": {
+					"label": "Average Order Value",
+					"description": "Average value per order for this customer",
+					"format": "currency"
+				},
+				"margin_percentage": {
+					"label": "Gross Profit Margin %",
+					"description": "Gross profit margin percentage for this customer",
+					"format": "percentage"
+				},
+				"percent_of_revenue": {
+					"label": "% of Total Revenue",
+					"description": "Percentage of total store revenue from this customer",
+					"format": "percentage"
+				},
+				"refund_count": {
+					"label": "Refund Count",
+					"description": "Number of refunds for this customer",
+					"format": "integer"
+				},
+				"refund_value": {
+					"label": "Refund Value",
+					"description": "Total refund value for this customer",
+					"format": "currency"
+				},
+				"refund_rate": {
+					"label": "Refund Rate",
+					"description": "Refund rate percentage for this customer",
+					"format": "percentage"
+				}
+			}
+		}
+	},
+	"filters": {
+		"user_id": {
+			"label": "User ID(s)",
+			"description": "Filter by users by their ID(s)",
+			"type": "tags_input"
+		},
+		"ip_address": {
+			"label": "IP Address",
+			"description": "Filter by IP addresses",
+			"type": "tags_input"
+		},
+		"billing_email": {
+			"label": "Billing Email",
+			"description": "Filter by billing email",
+			"type": "tags_input"
+		},
+		"billing_country": {
+			"label": "Billing Country",
+			"description": "Filter by billing country",
+			"type": "multi_select",
+			"data_source": "localized",
+			"localized_key": "customers.billing_countries"
+		}
+	}
+}

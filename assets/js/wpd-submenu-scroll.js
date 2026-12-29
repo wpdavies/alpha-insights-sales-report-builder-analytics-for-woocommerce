@@ -13,7 +13,152 @@
     $(document).ready(function() {
         initHorizontalScrollMenu();
         initSubmenuActiveState();
+        initSubmenuFlyouts();
     });
+
+    /**
+     * Report categories open a list of their reports on hover or keyboard focus, so you can jump straight to a
+     * report in another category. The lists sit outside the sideways-scrolling bar (which would clip them) and
+     * are placed under their category here. Touch screens and narrow windows keep plain links.
+     */
+    function initSubmenuFlyouts() {
+        const wrapper = document.querySelector('.wpd-nav-wrapper');
+        const bar = document.querySelector('.wpd-sub-menu');
+        const triggers = document.querySelectorAll('.wpd-sub-menu-li[data-flyout]');
+        if (!wrapper || !bar || !triggers.length) {
+            return;
+        }
+
+        const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+        let openItem = null;
+        let closeTimer = null;
+
+        function flyoutOf(item) {
+            return document.getElementById(item.dataset.flyout);
+        }
+
+        function cancelClose() {
+            if (closeTimer) {
+                clearTimeout(closeTimer);
+                closeTimer = null;
+            }
+        }
+
+        function close() {
+            cancelClose();
+            if (!openItem) {
+                return;
+            }
+            const flyout = flyoutOf(openItem);
+            if (flyout) {
+                flyout.classList.remove('is-open');
+            }
+            const link = openItem.querySelector('a');
+            if (link) {
+                link.setAttribute('aria-expanded', 'false');
+            }
+            openItem.classList.remove('is-flyout-open');
+            openItem = null;
+        }
+
+        function closeSoon() {
+            cancelClose();
+            closeTimer = setTimeout(close, 180);
+        }
+
+        function open(item) {
+            cancelClose();
+            if (openItem === item) {
+                return;
+            }
+            close();
+            const flyout = flyoutOf(item);
+            if (!flyout) {
+                return;
+            }
+            const itemRect = item.getBoundingClientRect();
+            const wrapperRect = wrapper.getBoundingClientRect();
+            flyout.classList.add('is-open');
+            // Under the category, kept inside the menu area.
+            const maxLeft = Math.max(0, wrapperRect.width - flyout.offsetWidth - 8);
+            flyout.style.left = Math.min(Math.max(0, itemRect.left - wrapperRect.left), maxLeft) + 'px';
+            flyout.style.top = (itemRect.bottom - wrapperRect.top + 2) + 'px';
+            const link = item.querySelector('a');
+            if (link) {
+                link.setAttribute('aria-expanded', 'true');
+            }
+            item.classList.add('is-flyout-open');
+            openItem = item;
+        }
+
+        // Pressing the mouse on the bar may start a drag-scroll: no list while that happens.
+        let pointerDown = false;
+        bar.addEventListener('mousedown', function() { pointerDown = true; close(); });
+        document.addEventListener('mouseup', function() { pointerDown = false; });
+
+        triggers.forEach(function(item) {
+            const flyout = flyoutOf(item);
+            if (!flyout) {
+                return;
+            }
+            item.addEventListener('mouseenter', function() {
+                if (canHover.matches && !pointerDown) {
+                    open(item);
+                }
+            });
+            item.addEventListener('mouseleave', closeSoon);
+            flyout.addEventListener('mouseenter', cancelClose);
+            flyout.addEventListener('mouseleave', closeSoon);
+
+            const link = item.querySelector('a');
+            if (link) {
+                // Keyboard: arrow down opens the list and moves into it.
+                link.addEventListener('keydown', function(e) {
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        open(item);
+                        const first = flyout.querySelector('a');
+                        if (first) {
+                            first.focus();
+                        }
+                    }
+                });
+            }
+            flyout.addEventListener('keydown', function(e) {
+                const links = Array.prototype.slice.call(flyout.querySelectorAll('a'));
+                const index = links.indexOf(document.activeElement);
+                if (e.key === 'ArrowDown' && index < links.length - 1) {
+                    e.preventDefault();
+                    links[index + 1].focus();
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (index > 0) {
+                        links[index - 1].focus();
+                    } else if (link) {
+                        link.focus();
+                    }
+                }
+            });
+            // Leaving the list with Tab closes it.
+            flyout.addEventListener('focusout', function(e) {
+                if (!flyout.contains(e.relatedTarget) && !item.contains(e.relatedTarget)) {
+                    close();
+                }
+            });
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && openItem) {
+                const link = openItem.querySelector('a');
+                close();
+                if (link) {
+                    link.focus();
+                }
+            }
+        });
+        bar.addEventListener('scroll', close, { passive: true });
+        window.addEventListener('resize', close);
+    }
 
     /**
      * Keep the horizontal submenu highlight in sync with the current admin URL.
@@ -33,6 +178,12 @@
         const items = document.querySelectorAll('.wpd-sub-menu-item');
 
         if (!items.length) {
+            return;
+        }
+
+        // Report pages: the server highlights the report group, and the URL
+        // names a report rather than the group, so keep the server's choice.
+        if (document.querySelector('.wpd-tertiary-menu')) {
             return;
         }
 
@@ -59,12 +210,17 @@
             }
         }
 
-        items.forEach(function(item) {
-            const itemPage = item.dataset.page || '';
-            const itemSubpage = item.dataset.subpage || '';
-            const isActive = itemPage === currentPage && itemSubpage === (currentSubpage || '');
+        const matches = Array.from(items).filter(function(item) {
+            return (item.dataset.page || '') === currentPage && (item.dataset.subpage || '') === (currentSubpage || '');
+        });
 
-            item.classList.toggle('nav-tab-active', isActive);
+        // No item matches this URL (e.g. a page reached through an alias): keep the server's highlight.
+        if (!matches.length) {
+            return;
+        }
+
+        items.forEach(function(item) {
+            item.classList.toggle('nav-tab-active', matches.indexOf(item) !== -1);
         });
     }
 

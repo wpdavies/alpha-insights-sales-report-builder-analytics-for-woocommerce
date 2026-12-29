@@ -18,7 +18,7 @@ class WPDAI_MCP_Query_Service {
 	/**
 	 * Date presets the warehouse understands (wpdai_get_dates_from_preset()).
 	 */
-	const DATE_PRESETS = array( 'today', 'yesterday', 'this_week', 'this_month', 'last_month', 'month_to_date', 'this_year', 'last_year', 'last_7_days', 'last_30_days', 'last_90_days', 'ytd', 'all_time' );
+	const DATE_PRESETS = array( 'today', 'yesterday', 'this_week', 'this_month', 'last_month', 'month_to_date', 'this_year', 'last_year', 'last_7_days', 'last_30_days', 'last_90_days', 'last_12_months', 'ytd', 'all_time' );
 
 	/**
 	 * Date groupings for data_by_date.
@@ -34,6 +34,9 @@ class WPDAI_MCP_Query_Service {
 	 * Most entities one query can request.
 	 */
 	const MAX_ENTITIES = 6;
+
+	/** Rows per table widget in get-report. */
+	const REPORT_TABLE_ROWS = self::DEFAULT_ROW_LIMIT;
 
 	/**
 	 * Data table paging.
@@ -350,54 +353,68 @@ class WPDAI_MCP_Query_Service {
 	public static function get_report( array $input ) {
 
 		$report_id = isset( $input['report_id'] ) ? sanitize_key( (string) $input['report_id'] ) : '';
-		$config    = '' !== $report_id ? get_option( 'wpd_dashboard_config_' . $report_id ) : false;
-		$config    = is_array( $config ) ? $config : maybe_unserialize( $config );
+		// Schema 2, whether the report is stored as 5.x or 6.0.
+		$config = '' !== $report_id ? WPDAI_Report_Store::get_schema2( $report_id ) : false;
 
-		if ( ! is_array( $config ) || empty( $config['rows'] ) ) {
+		if ( ! is_array( $config ) ) {
 			return self::error( 'wpd_ai_mcp_unknown_report', __( 'Report not found. Call alpha-insights/list-reports for report IDs.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ), 404 );
 		}
 
-		// Date overrides
-		$filters = isset( $config['filters'] ) && is_array( $config['filters'] ) ? $config['filters'] : array();
+		// Date and comparison overrides. Dates without a preset replace the report's saved preset.
+		$overrides = array();
 		if ( ! empty( $input['date_preset'] ) || ! empty( $input['date_from'] ) ) {
 			$dates = self::build_date_filters( $input );
 			if ( is_wp_error( $dates ) ) {
 				return $dates;
 			}
-			unset( $filters['date_preset'], $filters['date_from'], $filters['date_to'] );
-			$filters = array_merge( $filters, $dates );
+			$overrides = array_intersect_key( $dates, array_flip( array( 'date_preset', 'date_from', 'date_to' ) ) );
 		}
 		if ( isset( $input['comparison'] ) ) {
-			unset( $filters['comparison_date_selection'], $filters['comparison_date_from'], $filters['comparison_date_to'] );
-			if ( in_array( $input['comparison'], self::COMPARISON_PRESETS, true ) ) {
-				$filters['comparison_date_selection'] = $input['comparison'];
+			$overrides['comparison_date_selection'] = in_array( $input['comparison'], self::COMPARISON_PRESETS, true ) ? $input['comparison'] : null;
+			$overrides['comparison_date_from']      = null;
+			$overrides['comparison_date_to']        = null;
+		}
+		// Data filters chosen on the report page (Ask AI and the AI summary send them; the ability schema does not).
+		if ( isset( $input['data_filters'] ) && is_array( $input['data_filters'] ) ) {
+			$overrides['data_filters'] = $input['data_filters'];
+		}
+
+		// Tables of up to 1,000 rows are too much for an AI client: DEFAULT_ROW_LIMIT rows a table here.
+		$cap    = function () {
+			return self::REPORT_TABLE_ROWS;
+		};
+		add_filter( 'wpd_ai_report_table_row_cap', $cap );
+		$result = WPDAI_Report_Widget_Data::resolve( $config, array( 'filters' => $overrides ) );
+		remove_filter( 'wpd_ai_report_table_row_cap', $cap );
+		if ( is_wp_error( $result ) ) {
+			return self::error( 'wpd_ai_mcp_report_failed', $result->get_error_message(), 500 );
+		}
+
+		$period     = isset( $result['period'] ) && is_array( $result['period'] ) ? $result['period'] : array();
+		$comparison = isset( $result['comparison_period'] ) && is_array( $result['comparison_period'] ) ? $result['comparison_period'] : array();
+		$widgets    = array();
+		foreach ( self::get_report_widgets( $config ) as $widget ) {
+			if ( isset( $result['widgets'][ $widget['id'] ] ) ) {
+				$widget['result'] = $result['widgets'][ $widget['id'] ];
 			}
+			$widgets[] = $widget;
 		}
-		$config['filters'] = $filters;
-
-		$result = WPDAI_Report_Builder::get_live_dashboard_data_from_config( $config );
-
-		if ( empty( $result['success'] ) ) {
-			return self::error( 'wpd_ai_mcp_report_failed', isset( $result['error'] ) ? (string) $result['error'] : __( 'The report could not be run.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ), 500 );
-		}
-
-		$applied = isset( $result['filters_applied'] ) && is_array( $result['filters_applied'] ) ? $result['filters_applied'] : array();
 
 		return array(
-			'meta'            => array(
+			'meta'    => array(
 				'report_id'            => $report_id,
 				'name'                 => isset( $config['name'] ) ? $config['name'] : $report_id,
 				'currency'             => function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : '',
 				'timezone'             => wp_timezone_string(),
-				'date_from'            => isset( $applied['date_from'] ) ? $applied['date_from'] : null,
-				'date_to'              => isset( $applied['date_to'] ) ? $applied['date_to'] : null,
-				'comparison_date_from' => isset( $applied['comparison_date_from'] ) ? $applied['comparison_date_from'] : null,
-				'comparison_date_to'   => isset( $applied['comparison_date_to'] ) ? $applied['comparison_date_to'] : null,
+				'date_from'            => isset( $period['from'] ) ? $period['from'] : null,
+				'date_to'              => isset( $period['to'] ) ? $period['to'] : null,
+				'comparison_date_from' => isset( $comparison['from'] ) ? $comparison['from'] : null,
+				'comparison_date_to'   => isset( $comparison['to'] ) ? $comparison['to'] : null,
+				'incomplete'           => ! empty( $result['incomplete'] ),
 				'errors'               => isset( $result['errors'] ) ? array_values( (array) $result['errors'] ) : array(),
+				'note'                 => __( 'Each widget has its result: metric values with their comparison, or rows for splits and lists. Tables return at most 25 rows (truncated is true when cut); use alpha-insights/query with limit and offset for more.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 			),
-			'widgets'         => self::get_report_widgets( $config ),
-			'data'            => isset( $result['data'] ) ? $result['data'] : array(),
-			'comparison_data' => isset( $result['comparison_data'] ) ? $result['comparison_data'] : array(),
+			'widgets' => $widgets,
 		);
 
 	}
@@ -763,19 +780,27 @@ class WPDAI_MCP_Query_Service {
 	 */
 	private static function get_report_widgets( array $config ) {
 
+		$config  = WPDAI_Report_Schema::migrate( $config );
 		$widgets = array();
 
-		foreach ( isset( $config['rows'] ) && is_array( $config['rows'] ) ? $config['rows'] : array() as $row ) {
-			foreach ( isset( $row['columns'] ) && is_array( $row['columns'] ) ? $row['columns'] : array() as $column ) {
-				foreach ( isset( $column['widgets'] ) && is_array( $column['widgets'] ) ? $column['widgets'] : array() as $widget ) {
-					$widget_config = isset( $widget['config'] ) && is_array( $widget['config'] ) ? $widget['config'] : array();
-					$widgets[]     = array_filter( array(
-						'type'   => isset( $widget['type'] ) ? $widget['type'] : '',
-						'title'  => isset( $widget_config['title'] ) ? $widget_config['title'] : '',
-						'metric' => isset( $widget_config['metric'] ) ? $widget_config['metric'] : '',
-					) );
+		foreach ( isset( $config['widgets'] ) && is_array( $config['widgets'] ) ? $config['widgets'] : array() as $widget ) {
+			if ( ! is_array( $widget ) || empty( $widget['id'] ) ) continue;
+			$data    = isset( $widget['data'] ) && is_array( $widget['data'] ) ? $widget['data'] : array();
+			$metrics = array();
+			foreach ( isset( $data['metrics'] ) && is_array( $data['metrics'] ) ? $data['metrics'] : array() as $ref ) {
+				if ( isset( $ref['metric'] ) ) {
+					$metrics[] = 'custom' === $ref['metric'] && isset( $ref['label'] ) ? $ref['label'] : $ref['metric'];
 				}
 			}
+			$widgets[] = array_filter( array(
+				'id'       => (string) $widget['id'],
+				'display'  => isset( $widget['display'] ) ? $widget['display'] : '',
+				'title'    => isset( $widget['title'] ) ? $widget['title'] : '',
+				'metrics'  => $metrics,
+				'split_by' => isset( $data['split_by'] ) ? $data['split_by'] : '',
+				'list'     => isset( $data['list'] ) ? $data['list'] : '',
+				'columns'  => isset( $data['columns'] ) && is_array( $data['columns'] ) ? $data['columns'] : array(),
+			) );
 		}
 
 		return $widgets;

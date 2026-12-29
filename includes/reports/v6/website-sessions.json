@@ -1,0 +1,76 @@
+{
+    "template_id": "website-sessions",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "Renamed from Website Sessions.",
+                "Every session, with search: 12 columns instead of 29 (IDs, IP addresses and raw event counts removed)."
+            ]
+        }
+    ],
+    "schema": 2,
+    "dashboard_id": "website-sessions",
+    "name": "Sessions",
+    "description": "Every website session: where it came from, what was viewed and how it ended.",
+    "filters": {
+        "date_preset": "last_30_days",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": null,
+        "data_filters": []
+    },
+    "menu_order": "60",
+    "report_category": "website",
+    "appear_in_menu": true,
+    "realtime_data": false,
+    "pro_report": true,
+    "icon": "list",
+    "color": "orange",
+    "widgets": [
+        {
+            "id": "widget_1757916105641_vfh61p2kb",
+            "display": "table",
+            "title": "Website Sessions",
+            "data": {
+                "metrics": [],
+                "list": "analytics.sessions",
+                "columns": [
+                    "session_start_in_local",
+                    "session_duration",
+                    "landing_page_path",
+                    "referral_source",
+                    "landing_page_campaign",
+                    "device",
+                    "page_views",
+                    "product_page_views",
+                    "add_to_carts",
+                    "initiate_checkouts",
+                    "transactions",
+                    "transaction_value"
+                ],
+                "max_records": 0,
+                "sort": {
+                    "by": "session_start_in_local",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "page_size": 50,
+                "searchable": true,
+                "sortable": true,
+                "max_height": 600
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 12,
+                    "h": 9
+                }
+            }
+        }
+    ]
+}

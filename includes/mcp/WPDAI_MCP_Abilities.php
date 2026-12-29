@@ -1,6 +1,6 @@
 <?php
 /**
- * Registers the read-only Alpha Insights abilities with the WordPress Abilities API.
+ * Registers the Alpha Insights abilities with the WordPress Abilities API.
  *
  * Every ability is also a REST endpoint (/wp-json/wp-abilities/v1/abilities/alpha-insights/<name>/run,
  * GET with an `input` query parameter, because they are read-only) and, through the MCP Adapter,
@@ -155,16 +155,17 @@ class WPDAI_MCP_Abilities {
 	}
 
 	/**
-	 * Register one read-only tool ability.
+	 * Register one tool ability: read-only unless annotations say otherwise.
 	 *
-	 * @param string   $name         Name without the namespace.
-	 * @param string   $label        Label.
-	 * @param string   $description  What it does and when to use it; agents read this.
-	 * @param array    $input_schema JSON Schema of the input object.
-	 * @param callable $callback     Receives the input array, returns array|WP_Error.
+	 * @param string     $name         Name without the namespace.
+	 * @param string     $label        Label.
+	 * @param string     $description  What it does and when to use it; agents read this.
+	 * @param array      $input_schema JSON Schema of the input object.
+	 * @param callable   $callback     Receives the input array, returns array|WP_Error.
+	 * @param array|null $annotations  readonly, destructive, idempotent; default read-only.
 	 * @return void
 	 */
-	public static function register( $name, $label, $description, array $input_schema, callable $callback ) {
+	public static function register( $name, $label, $description, array $input_schema, callable $callback, $annotations = null ) {
 
 		wp_register_ability(
 			WPDAI_MCP::NAMESPACE_PREFIX . '/' . $name,
@@ -186,7 +187,7 @@ class WPDAI_MCP_Abilities {
 						'public' => true,
 						'type'   => 'tool',
 					),
-					'annotations'  => self::annotations(),
+					'annotations'  => is_array( $annotations ) ? array_merge( self::annotations(), $annotations ) : self::annotations(),
 				),
 			)
 		);
@@ -194,7 +195,7 @@ class WPDAI_MCP_Abilities {
 	}
 
 	/**
-	 * Annotations shared by every ability: read-only, safe to repeat.
+	 * Annotations shared by every read ability: read-only, safe to repeat.
 	 *
 	 * @return array
 	 */
@@ -211,7 +212,7 @@ class WPDAI_MCP_Abilities {
 	 *
 	 * @return array<string, array{label: string, description: string, input_schema: array, callback: callable}>
 	 */
-	private static function get_definitions() {
+	public static function get_definitions() {
 
 		$entity_enum = WPDAI_MCP_Schema::get_registered_entities();
 

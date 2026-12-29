@@ -18,7 +18,7 @@
   "created_at": 1760853659,
   "updated_at": 1760853659,
   "menu_order": "15",
-  "report_category": "sales_reports",
+  "report_category": "sales",
   "version_number": "1.0",
   "appear_in_menu": true,
   "realtime_data": false,

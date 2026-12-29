@@ -43,7 +43,7 @@ class WPDAI_WooCommerce_Event_Tracking {
 	public array 	$settings 				= array();
     public int      $track_user 			= 1;
 	private static 	$instance 				= null; // Singleton pattern so that we can call the insert_event without reinitializing the whole thing
-	public ?object 	$session_instance 		= null; // WPDAI_Session_Tracking instance
+	public ?object 	$session_instance 		= null; // WPDAI_Session_Context, set by WPDAI_Event_Tracking
 	public bool 	$enable_logging 		= false;
 	
 	/**
@@ -280,15 +280,11 @@ class WPDAI_WooCommerce_Event_Tracking {
 	}
 
 	/**
+	 * The visitor's session. WPDAI_Event_Tracking supplies it (WPDAI_Session_Context); this class alone has none.
 	 *
-	 *	Get or set session instance from WPDAI_Session_Tracking
-	 *
+	 * @return object|null
 	 */
 	public function get_set_session_instance() {
-		if ( ! empty($this->session_instance) && is_object($this->session_instance) ) {
-			return $this->session_instance;
-		}
-		$this->session_instance = new WPDAI_Session_Tracking();
 		return $this->session_instance;
 	}
 
@@ -322,305 +318,13 @@ class WPDAI_WooCommerce_Event_Tracking {
 	 *
 	 */
 	public function insert_event( $data ) {
-
-		// Setup session data if not set
-		$session_instance = $this->get_set_session_instance();
-
-		// If we're not tracking, dont enter data
-		if ( ! $this->track_user() || ! $this->event_tracking_enabled ) {
-			return array(
-				'success' => true,
-				'message' => __( 'Event tracking is disabled for this user.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
-				'code' => 'tracking_disabled',
-				'rows_inserted' => 0
-			);
-		}
-
-		// Dont proceed if theyve been ip banned
-		if ( $this->is_ip_banned() ) {
-			return array(
-				'success' => false,
-				'message' => __( 'IP address is banned from event tracking.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
-				'code' => 'ip_banned',
-				'rows_inserted' => 0
-			);
-		}
-
-		// If it's a CRON event, shouldn't be added to DB
-        if (defined('DOING_CRON') && DOING_CRON) {
-            return array(
-				'success' => true,
-				'message' => __( 'Event tracking skipped during CRON execution.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
-				'code' => 'cron_skip',
-				'rows_inserted' => 0
-			);
-        }
-
-        // Dont bother in AJAX
-        // if (defined('DOING_AJAX') && DOING_AJAX) {
-        //     return array(
-		// 		'success' => false,
-		// 		'message' => __( 'Event tracking skipped during AJAX request.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
-		// 		'code' => 'ajax_skip',
-		// 		'rows_inserted' => 0
-		// 	);
-        // }
-
-		// Dont store any data from admin
-		if ( is_admin() ) {
-			return array(
-				'success' => true,
-				'message' => __( 'Event tracking skipped in admin area.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
-				'code' => 'admin_skip',
-				'rows_inserted' => 0
-			);
-		}
-
-		// If there's no landing page in the session, probably not a real person.. causes issue in api calls
-		if ( empty( $session_instance->landing_page ) ) {
-			return array(
-				'success' => false,
-				'message' => __( 'Event tracking skipped: no landing page in session.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
-				'code' => 'no_landing_page',
-				'rows_inserted' => 0
-			);
-		}
-
-		// Bot
-		if ( $session_instance->is_bot ) {
-			return array(
-				'success' => true,
-				'message' => __( 'Event tracking skipped: bot detected.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
-				'code' => 'bot_detected',
-				'rows_inserted' => 0
-			);
-		}
-
-		// Block form submissions that contain cart classes, we'll track these through other means
-		if ( $data['event_type'] == 'form_submit' && isset($data['additional_data']['form_element_class']) && strpos($data['additional_data']['form_element_class'], 'cart') !== false ) {
-			return array(
-				'success' => true,
-				'message' => __( 'Event tracking skipped: cart form submission tracked via other means.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
-				'code' => 'cart_form_skip',
-				'rows_inserted' => 0
-			);
-		}
-
-		$db_interactor 			= WPDAI_Database_Interactor::instance();
-		$table_name 			= $db_interactor->events_table;
-
-		// Cant be overriden
-		$data['date_created_gmt'] 	= current_time( 'mysql', true ); // True = GMT
-
-		// Defaults to session instance values, if not set or empty
-		if ( ! isset($data['session_id']) || empty($data['session_id']) ) $data['session_id'] = $session_instance->session_id;
-		if ( ! isset($data['ip_address']) || empty($data['ip_address']) ) $data['ip_address'] = $session_instance->ip_address;
-		if ( ! isset($data['user_id']) || empty($data['user_id']) ) $data['user_id'] = $session_instance->user_id;
-		if ( ! isset($data['page_href']) || empty($data['page_href']) ) $data['page_href'] = $session_instance->page_href;
-
-		// We setup the object type and id during the hooks on this class
-		if ( ! isset($data['object_type']) || empty($data['object_type']) ) $data['object_type'] = $this->object_type;
-		if ( ! isset($data['object_id']) || empty($data['object_id']) ) $data['object_id'] = $this->object_id;
-
-		// Event specific defaults? 
-		if ( ! isset($data['event_type']) || empty($data['event_type']) ) $data['event_type'] = $this->event_type;
-		if ( ! isset($data['event_quantity']) ) $data['event_quantity'] = $this->event_quantity;
-		if ( ! isset($data['event_value']) || empty($data['event_value']) ) $data['event_value'] = $this->event_value;
-		if ( ! isset($data['product_id']) || empty($data['product_id']) ) $data['product_id'] = $this->product_id;
-		if ( ! isset($data['variation_id']) || empty($data['variation_id']) ) $data['variation_id'] = $this->variation_id;
-		if ( ! isset($data['additional_data']) ) $data['additional_data'] = null;
-
-		// Sanitize
-		if (isset($data['additional_data']) && ! empty($data['additional_data']) && is_array($data['additional_data']) ) $data['additional_data'] = json_encode($data['additional_data']);
-		if (isset($data['session_id'])) $data['session_id'] = sanitize_text_field($data['session_id']);
-		if (isset($data['ip_address'])) $data['ip_address'] = sanitize_text_field($data['ip_address']);
-		if (isset($data['user_id'])) $data['user_id'] = (int) $data['user_id'] ;
-		if (isset($data['page_href'])) $data['page_href'] = esc_url_raw( $data['page_href'] );
-		if (isset($data['object_type'])) $data['object_type'] = sanitize_text_field($data['object_type']);
-		if (isset($data['object_id'])) $data['object_id'] = (int) $data['object_id'];
-		if (isset($data['event_type'])) $data['event_type'] = sanitize_text_field($data['event_type']);
-		if (isset($data['event_quantity'])) $data['event_quantity'] = (int) $data['event_quantity'];
-		if (isset($data['event_value'])) $data['event_value'] = (float) $data['event_value'];
-		if (isset($data['product_id'])) $data['product_id'] = (int) $data['product_id'];
-		if (isset($data['variation_id'])) $data['variation_id'] = (int) $data['variation_id'];
-
-		// Remove nonce if set
-		if ( isset($data['nonce']) ) unset($data['nonce']);
-		if ( isset($data['event-tracking-token']) ) unset($data['event-tracking-token']);
-
-		// Check rate limiting (max 60 requests per minute)
-		if ( $this->is_rate_limit_exceeded() ) {
-			return array(
-				'success' => false,
-				'message' => __( 'Rate limit exceeded. Too many requests.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
-				'code' => 'rate_limit_exceeded',
-				'rows_inserted' => 0
-			);
-		}
-
-		// Finally check over the data before inserting into DB
-		if ( $this->block_request_by_data( $data ) ) {
-			return array(
-				'success' => false,
-				'message' => __( 'Event tracking blocked: invalid or incomplete data.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
-				'code' => 'invalid_data',
-				'rows_inserted' => 0
-			);
-		}
-
-		// Store / Update session in DB
-		$session_instance->store_session_in_db();
-
-		// Filter data before inserting into DB
-		$data = apply_filters( 'wpd_ai_event_data_before_insertion', $data );
-
-		// Insert data
-		$rows_inserted = $db_interactor->add_row( $table_name, $data );
-		
-		// Return structured response
-		if ( $rows_inserted > 0 ) {
-			return array(
-				'success' => true,
-				'message' => sprintf(
-					/* translators: %d: Number of rows inserted */
-					_n( 'Event successfully tracked.', 'Events successfully tracked.', $rows_inserted, 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
-					$rows_inserted
-				),
-				'code' => 'success',
-				'rows_inserted' => $rows_inserted
-			);
-		} else {
-			return array(
-				'success' => false,
-				'message' => __( 'Failed to insert event into database.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
-				'code' => 'insert_failed',
-				'rows_inserted' => 0
-			);
-		}
-
-	}
-
-	/**
-	 * 
-	 * 	Checks for incomplete or dodgy requests, by data array
-	 * 
-	 * 	@var $data The data array to check
-	 * 	@return bool True if we should block the request, false otherwise
-	 * 
-	 **/
-	private function block_request_by_data( $data ) {
-
-		// Setup var to allow filtering
-		$block_request = false;
-
-		// Empty / unstructured data array
-		if ( ! is_array($data) || empty($data) ) {
-			$block_request = true;
-		}
-
-		// Empty Page Href
-		if ( ! isset($data['page_href']) || empty($data['page_href']) ) {
-			$block_request = true;
-		}
-
-		// Page Href is not from the same domain
-		$domain_url = wp_parse_url( get_site_url(), PHP_URL_HOST );
-		if ( ! str_contains($data['page_href'], $domain_url) ) {
-			$block_request = true;
-		}
-
-		// Filter
-		$block_request = apply_filters( 'wpd_ai_event_tracking_block_request_by_data', $block_request, $data );
-
-		// Return true if we should block the request
-		return $block_request;
-
-	}
-
-	/**
-	 * 
-	 * 	Rate limiting check, maximum of 60 requests per minute
-	 * 
-	 *  Will result in an IP Ban for 24 hours
-	 * 
-	 * 	@return bool True if we've banned the IP and they've exceed the rate limit, otherwise false
-	 * 
-	 **/
-	private function is_rate_limit_exceeded() {
-
-		$session_instance = $this->get_set_session_instance();
-
-		$maximum_requests_per_minute = 60;
-		$transient_key = '_wpd_ip_requests_per_minute_' . $session_instance->ip_address;
-
-		// Get requests per minute
-		$requests_per_ip = (int) get_transient( $transient_key );
-		$requests_per_ip++;
-
-		// Update requests per minute
-		$set_transient_rate = set_transient($transient_key, $requests_per_ip, 60);
-
-		if ( $requests_per_ip > $maximum_requests_per_minute ) {
-			$this->ban_ip_from_event_tracking();
-			return true;
-		}
-
-		return false;
-
-	}
-
-	/**
-	 * 
-	 * 	Apply a ban to this ip_address for 24 hours
-	 * 	$transient_key = '_wpd_ip_banned_event_tracking' . $this->ip_address;
-	 * 
-	 * 	@return bool True on succesful ban, false if failure (will fail if theres no ip_address)
-	 * 
-	 **/
-	private function ban_ip_from_event_tracking() {
-
-		$session_instance = $this->get_set_session_instance();
-
-		// Ban for 24 hours
-		$ban_duration = 60 * 60 * 24;
-		$transient_key = '_wpd_ip_banned_event_tracking' . $session_instance->ip_address;
-
-		if ( ! empty($session_instance->ip_address) ) {
-
-			// Update the transient
-			$update_transient = set_transient( $transient_key, 1, $ban_duration ); // Set to 1 = true
-
-			return true;
-
-		} else {
-
-			return false;
-
-		}
-
-	}
-
-	/**
-	 * 
-	 * 	Check if IP Address is banned for 24 hours
-	 * 
-	 **/
-	private function is_ip_banned() {
-
-		$session_instance = $this->get_set_session_instance();
-		$transient_key 	= '_wpd_ip_banned_event_tracking' . $session_instance->ip_address;
-		$ip_banned 		= (int) get_transient( $transient_key );
-
-		if ( $ip_banned == 1 ) {
-
-			return true;
-
-		} else {
-
-			return false;
-
-		}
-
+		// WPDAI_Event_Tracking records events. It is not loaded when analytics is off, and nothing is recorded then.
+		return array(
+			'success'       => true,
+			'message'       => __( 'Event tracking is disabled.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+			'code'          => 'tracking_disabled',
+			'rows_inserted' => 0,
+		);
 	}
 
 	/**

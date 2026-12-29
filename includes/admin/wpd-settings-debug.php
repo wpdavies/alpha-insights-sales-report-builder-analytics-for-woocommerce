@@ -62,8 +62,8 @@ if ( 'general' === $active_tab ) {
 
 ?>
 <div class="wpd-wrapper">
-	<div class="wpd-section-heading"><?php esc_html_e( 'Debug Settings', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
-	<nav class="nav-tab-wrapper wpd-nav-tab-wrapper wpd-debug-tab-nav" aria-label="<?php esc_attr_e( 'Debug settings sections', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?>">
+	<div class="wpd-section-heading"><?php esc_html_e( 'Tools', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
+	<nav class="nav-tab-wrapper wpd-nav-tab-wrapper wpd-debug-tab-nav" aria-label="<?php esc_attr_e( 'Tools sections', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?>">
 		<?php foreach ( $debug_tabs as $tab_key => $tab_label ) : ?>
 			<?php
 			$tab_url   = add_query_arg( 'tab', $tab_key, $debug_page_url );
@@ -78,6 +78,72 @@ if ( 'general' === $active_tab ) {
 </div>
 
 <?php if ( 'general' === $active_tab ) : ?>
+<div class="wpd-wrapper">
+	<table class="wpd-table fixed widefat">
+		<thead>
+			<tr>
+				<th colspan="2"><?php esc_html_e( 'Cache & Data Tools', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td>
+					<label><?php esc_html_e( 'Delete All Report Caches', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
+					<div class="wpd-meta"><?php echo wp_kses_post( __( 'We store order and product data in a cache in order to run your reports faster.<br>This function will delete all caches to force the most recent data in your reports.<br>This is non-destructive and recommended for displaying the latest data.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) ); ?></div>
+				</td>
+				<td>
+					<a class="button btn wpd-input" id="wpd-delete-cache" data-wpd-ajax-action="wpd_delete_all_cache"><?php esc_html_e( 'Delete Cache', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) ?></a>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<label><?php esc_html_e( 'Delete All Order Calculation Overrides', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
+					<div class="wpd-meta"><?php echo wp_kses_post( __( 'In your order admin page you are able to override the default calculations by entering values manually.<br>This tool will remove all of these overrides. It will not effect your WooCommerce order data in any way.<br><span style="color: red;">This tool will permanetly delete order overrides.</span>', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) ); ?></div>
+				</td>
+				<td>
+					<a class="button btn wpd-input" id="wpd-reset-order-meta" data-wpd-ajax-action="wpd_reset_order_meta"><?php esc_html_e( 'Delete All Order Calculation Overrides', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) ?></a>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<label><?php esc_html_e( 'Delete All Order Line Item COGS Overrides', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
+					<div class="wpd-meta"><?php echo wp_kses_post( __( 'If you have overridden the Cost of Goods for a product at the line item level on an order, this is saved and used for calculations.<br>This tool will remove all of these overrides. It will not effect your WooCommerce order data in any way.<br><span style="color: red;">This tool will permanetly delete line item COGS overrides.</span>', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) ); ?></div>
+				</td>
+				<td>
+					<a class="button btn wpd-input" id="wpd-delete-order-line-item-cogs" data-wpd-ajax-action="wpd_delete_order_line_item_cogs"><?php esc_html_e( 'Delete All Order Line Item COGS', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) ?></a>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<label><?php esc_html_e( 'Upgrade Database', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
+					<div class="wpd-meta"><?php esc_html_e( 'Run this function to manually update your database to the latest version.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
+					<div class="wpd-meta"><?php esc_html_e( 'Installed Version', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?>: <?php echo esc_html( get_option('wpd_ai_db_version') ); ?></div>
+					<div class="wpd-meta"><?php esc_html_e( 'Required Version', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?>: <?php echo esc_html( WPD_AI_DB_VERSION ); ?></div>
+				</td>
+				<td>
+					<a class="button btn wpd-input" id="wpd-update_db_manually" data-wpd-ajax-action="wpd-update_db_manually"><?php esc_html_e( 'Update Database', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></a>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<label><?php esc_html_e( 'Restore Setup Health', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
+					<div class="wpd-meta"><?php esc_html_e( 'Shows the Setup health checklist on your Dashboard again, with any items you dismissed.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
+				</td>
+				<td>
+					<a class="button btn wpd-input" id="wpd-setup-health-restore" data-wpd-ajax-action="wpd_setup_health_restore"><?php esc_html_e( 'Restore Setup Health', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></a>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+</div>
+	<?php
+	/**
+	 * Output more tools on Settings > Tools > General, after Cache & Data Tools.
+	 *
+	 * @since 6.0.0
+	 */
+	do_action( 'wpd_ai_settings_tools_general' );
+	?>
 	<div class="wpd-wrapper">
 		<table class="wpd-table fixed widefat">
 			<thead>

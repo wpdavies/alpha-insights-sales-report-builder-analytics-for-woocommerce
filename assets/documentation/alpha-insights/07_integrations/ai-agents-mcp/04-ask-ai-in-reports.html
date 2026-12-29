@@ -1,0 +1,51 @@
+<!--
+title: Ask AI in Your Reports
+seo_title: Ask AI About Your WooCommerce Reports (Claude or OpenAI)
+description: Chat with any Alpha Insights report using your own Anthropic or OpenAI API key. Ask what changed and why, get AI summaries, and have AI add charts and tables as drafts.
+-->
+<h2>Ask AI in Your Reports</h2>
+<p><strong>Ask AI</strong> is a chat panel inside every Alpha Insights report. Ask what changed, why profit moved, or what to focus on, and get a plain-English answer based on the figures in front of you. You can also ask it to add charts and tables to the report. Ask AI is part of <a href="https://wpdavies.dev/plugins/alpha-insights/">Alpha Insights Pro</a>.</p>
+<p>Ask AI uses your own API key from Anthropic (Claude) or OpenAI, so your provider bills you directly for what you use. You don't need to install an AI app. If you'd rather use Claude Code, Claude Desktop, Cursor or VS Code, see <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/setting-up-ai-agents/">Connect an AI App to WooCommerce</a>.</p>
+
+<h3>Set Up Ask AI</h3>
+<ol>
+<li>Get an API key from your provider's console: <a href="https://console.anthropic.com/">Anthropic</a> or <a href="https://platform.openai.com/">OpenAI</a>.</li>
+<li>Go to <strong>Alpha Insights → Settings → AI</strong>.</li>
+<li>In the <strong>General</strong> card, add yourself (and anyone else who should use AI) under <strong>Who can use AI</strong>.</li>
+<li>In the <strong>Ask AI in your reports</strong> card, choose the <strong>AI provider</strong>, paste your <strong>API key</strong> and choose a <strong>Model</strong>. Better answers cost more. For Claude, Sonnet is a good balance; Haiku is fastest and costs least; Opus gives the best answers.</li>
+<li>Click <strong>Save Changes</strong>. The card shows <strong>Connected</strong> when the key works.</li>
+</ol>
+<p>Developers can set the key in <code>wp-config.php</code> instead, with the <code>WPD_AI_AI_API_KEY</code> constant, so it is never stored in the database.</p>
+<p>If you open Ask AI before it is set up, the panel shows the steps. Administrators and shop managers get a button straight to the right settings card; anyone else gets a link to send to them.</p>
+
+<h3>Chat With a Report</h3>
+<ol>
+<li>Open any report and click <strong>Ask AI</strong> in the header.</li>
+<li>Pick a suggestion, such as <em>Explain this report</em>, <em>What changed most against the previous period?</em> or <em>What is driving my profit up or down?</em>, or type your own question.</li>
+<li>Follow up with the chips under each answer, such as <em>Why did that happen?</em>, <em>What should I do about it?</em> or <em>Show that as a chart</em>.</li>
+</ol>
+<p>Answers use the report's current dates and filters. Change the dates first if you want to ask about another period.</p>
+
+<h3>Have AI Change the Report</h3>
+<p>Ask for a change, such as "Add a table of my top 10 products by profit" or "Add a chart of net profit over time". Ask AI adds it to a <strong>draft</strong> of the report and tells you when it's done. Click <strong>Review the draft</strong> to open the editor, check the change and press <strong>Publish</strong>. Nothing in the live report changes until you publish. See <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/ai-report-drafts/">Let AI Build Your Reports</a>.</p>
+
+<h3>The AI Summary Widget</h3>
+<p>Add an <strong>AI summary</strong> widget (in the editor, under <strong>Text &amp; AI</strong>) to have AI write a short summary at the top of a report. Leave its focus empty to cover the biggest changes, or give it one, such as "profit and the products behind it". The summary is written when someone opens the report in Alpha Insights, and shows who wrote it and when. Click <strong>Rewrite</strong> for a fresh one.</p>
+
+<h3>What Gets Sent to Your Provider</h3>
+<ul>
+<li>Only when someone asks a question or opens an AI summary: the figures from the report they are looking at, and their question.</li>
+<li>Customer names and contact details follow the <strong>Share customer names and contact details with AI</strong> setting. They are hidden by default.</li>
+<li>Only people in <strong>Who can use AI</strong> see Ask AI.</li>
+<li>Nothing is sent in the background, and no data is sent to WP Davies.</li>
+</ul>
+
+<h3>Free Version</h3>
+<p>In the free version, the Ask AI panel shows how to connect your own AI app over MCP, with ready-made prompts for the report you are viewing. AI apps can read and explain your reports for free. Chatting inside reports, AI summaries and having AI build reports are part of Pro.</p>
+
+<h3>Related Documentation</h3>
+<ul>
+<li><a href="/documentation/alpha-insights/integrations/ai-agents-mcp/woocommerce-mcp-server/">WooCommerce MCP Server Explained</a></li>
+<li><a href="/documentation/alpha-insights/integrations/ai-agents-mcp/ai-report-drafts/">Let AI Build Your Reports</a></li>
+<li><a href="/documentation/alpha-insights/report-builder/creating-custom-reports/">Creating Custom Reports</a></li>
+</ul>

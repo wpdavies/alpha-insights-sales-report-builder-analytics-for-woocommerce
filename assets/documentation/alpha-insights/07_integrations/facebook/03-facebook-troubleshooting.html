@@ -1,5 +1,10 @@
-﻿<h2>Troubleshooting Facebook Ads Integration</h2>
-<p>Having issues with your Facebook Ads integration? This comprehensive troubleshooting guide covers common problems and their solutions. All information has been verified against the actual Alpha Insights codebase.</p>
+<!--
+title: Troubleshooting Meta Ads
+seo_title: Meta (Facebook) Ads Connection Troubleshooting | Alpha Insights
+description: Fix Meta Ads sync problems in Alpha Insights: expired connections, missing spend, campaign mismatches, permissions and ROAS that differs from Meta.
+-->
+<h2>Troubleshooting Meta Ads Integration</h2>
+<p>Having issues with your Meta Ads integration? This comprehensive troubleshooting guide covers common problems and their solutions. All information has been verified against the actual Alpha Insights codebase.</p>
 <h3>Connection Issues</h3>
 <h4>"Connection Failed" Error</h4>
 <p>
@@ -274,13 +279,13 @@
 </p>
 <h4>1. Missing UTM Parameters</h4>
 <p>
-<strong>Issue:</strong> Your Facebook ads don't have UTM parameters in the URL
+<strong>Issue:</strong> Your Meta ads don't have UTM parameters in the URL
 </p>
 <p>
 <strong>Solution:</strong>
 </p>
 <ol>
-<li>In Facebook Ads Manager, edit your ads</li>
+<li>In Meta Ads Manager, edit your ads</li>
 <li>
 <pre>
 			<code>?utm_source=facebook&utm_medium=cpc&utm_campaign=YOUR_CAMPAIGN_NAME</code>
@@ -323,7 +328,7 @@
 </ul>
 <h4>4. Orders Before Integration</h4>
 <p>
-<strong>Issue:</strong> Historical orders before you connected Facebook Ads
+<strong>Issue:</strong> Historical orders before you connected Meta Ads
 </p>
 <p>
 <strong>Solution:</strong>
@@ -335,7 +340,7 @@
 <h3>Campaign Issues</h3>
 <h4>Campaign Names Don't Match</h4>
 <p>
-<strong>Issue:</strong> Campaign names in Alpha Insights differ from Facebook Ads Manager
+<strong>Issue:</strong> Campaign names in Alpha Insights differ from Meta Ads Manager
 </p>
 <p>
 <strong>Causes:</strong>
@@ -360,7 +365,7 @@
 </p>
 <p>If you really want to hide it:</p>
 <ol>
-<li>Go to Facebook Campaigns list</li>
+<li>Go to Meta Ads Campaigns list</li>
 <li>Filter to show only Active campaigns</li>
 </ol>
 <h4>Duplicate Campaigns</h4>
@@ -371,7 +376,7 @@
 <strong>Solution:</strong>
 </p>
 <ol>
-<li>Go to Facebook Campaigns</li>
+<li>Go to Meta Ads Campaigns</li>
 <li>Identify duplicate (usually has "(2)" in name)</li>
 <li>Click <strong>Delete</strong> on duplicate</li>
 <li>Original campaign data is preserved</li>
@@ -412,7 +417,7 @@
 </p>
 <ul>
 <li>Wait 15-30 minutes and try again</li>
-<li>Check <a href='https://developers.facebook.com/status/' target='_blank'>Facebook API Status Page</a> for outages</li>
+<li>Check <a href='https://metastatus.com/' target='_blank' rel='noopener'>Meta Status page</a> for outages</li>
 <li>If persists longer than 2 hours, contact support</li>
 </ul>
 <h4>"Invalid Access Token"</h4>
@@ -457,7 +462,7 @@
 <li>You've made changes in Facebook and want clean import</li>
 </ul>
 <p><strong>After deletion:</strong> Click "Refresh All Campaign Data" to re-import everything from Facebook</p>
-<p><strong>Note:</strong> These deletions only affect your WordPress database. Your actual Facebook ad account and data in Facebook Ads Manager are completely unaffected.</p>
+<p><strong>Note:</strong> These deletions only affect your WordPress database. Your actual Facebook ad account and data in Meta Ads Manager are completely unaffected.</p>
 <h3>Getting Help</h3>
 <h4>Before Contacting Support</h4>
 <p>Gather this information:</p>
@@ -527,7 +532,7 @@
 </ul>
 <h4>Regular Monitoring</h4>
 <ul>
-<li><strong>Weekly review:</strong> Check Facebook Campaigns list weekly to verify data is syncing</li>
-<li><strong>Compare with Facebook:</strong> Spot-check that spend amounts match Facebook Ads Manager (within 5-10%)</li>
+<li><strong>Weekly review:</strong> Check Meta Ads Campaigns list weekly to verify data is syncing</li>
+<li><strong>Compare with Facebook:</strong> Spot-check that spend amounts match Meta Ads Manager (within 5-10%)</li>
 <li><strong>Watch for sync gaps:</strong> If "Last Successful Data Fetch" is more than 2x your sync frequency, investigate</li>
 </ul>

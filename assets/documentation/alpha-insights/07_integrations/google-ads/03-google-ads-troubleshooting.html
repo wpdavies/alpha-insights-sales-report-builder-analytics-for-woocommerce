@@ -1,3 +1,8 @@
+<!--
+title: Troubleshooting Google Ads
+seo_title: Google Ads Connection Troubleshooting | Alpha Insights
+description: Fix Google Ads sync problems in Alpha Insights: account access, missing spend or campaigns, MCC accounts, timeouts and conversion upload errors.
+-->
 <h2>Google Ads Integration Troubleshooting</h2>
 <p>Having issues with your Google Ads integration? This guide covers common problems and their solutions to get your Google Ads data syncing correctly.</p>
 <h3>Connection Problems</h3>
@@ -202,19 +207,18 @@
 </ol>
 <h5>3. Campaign Date Range</h5>
 <p>
-<strong>Issue:</strong> Campaign ran before your historical import range
+<strong>Issue:</strong> Campaign ran before the period Alpha Insights has synced
 </p>
 <p>
-<strong>Example:</strong> You imported "Last 30 days" but campaign ran 60 days ago
+<strong>Example:</strong> the campaign ran before the account age you set
 </p>
 <p>
 <strong>Solution:</strong>
 </p>
 <ol>
-<li>Increase historical import range to "Last 90 days" or "Last year"</li>
-<li>Click <strong>Re-import Historical Data</strong>
-</li>
-<li>Wait for import to complete</li>
+<li>In the Google Ads settings, raise <strong>Ad Account Age (Years)</strong> so the sync reaches back far enough.</li>
+<li>Click <strong>Refresh all API Data</strong>.</li>
+<li>Wait for the sync to finish in the background.</li>
 </ol>
 <h5>4. Manager (MCC) Account Filtering</h5>
 <p>If using MCC account:</p>
@@ -537,14 +541,11 @@
 <li>When issue started</li>
 <li>What you've tried already</li>
 </ul>
-<h4>Enable Debug Logging</h4>
+<h4>Collect the Logs</h4>
 <ol>
-<li>Go to Settings → General → Advanced</li>
-<li>Enable <strong>Debug Mode</strong>
-</li>
-<li>Try the failing action again</li>
-<li>Go to Settings → Logs</li>
-<li>Copy relevant log entries</li>
+<li>Try the failing action again.</li>
+<li>Go to <strong>Alpha Insights → Settings → Tools</strong> and download the logs.</li>
+<li>Send the relevant entries to support.</li>
 </ol>
 <h4>Check API Status</h4>
 <p>Verify Google Ads API is operational:</p>
