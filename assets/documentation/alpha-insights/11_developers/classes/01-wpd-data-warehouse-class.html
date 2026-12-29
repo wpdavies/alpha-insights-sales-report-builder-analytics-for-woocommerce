@@ -1,3 +1,8 @@
+<!--
+title: WPDAI_Data_Warehouse
+seo_title: WPDAI_Data_Warehouse Class | Alpha Insights Developer Docs
+description: Alpha Insights WPDAI_Data_Warehouse: The WPDAI_Data_Warehouse class is the centralized data layer for Alpha Insights. It does not fetch data itself…
+-->
 <h2>Class: WPDAI_Data_Warehouse</h2>
 
 <p>The <code>WPDAI_Data_Warehouse</code> class is the centralized data layer for Alpha Insights. It does not fetch data itself; instead it orchestrates fetching via <strong>registered data sources</strong> (see <code>wpd_alpha_insights_register_data_sources</code> and <code>WPDAI_Custom_Data_Source_Registry</code>). You request entities by name; the warehouse delegates to the appropriate source, stores results in <code>$data</code>, and deduplicates so each source runs only once per warehouse instance.</p>

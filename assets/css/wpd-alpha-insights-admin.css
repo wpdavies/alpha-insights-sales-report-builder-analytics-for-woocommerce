@@ -22,9 +22,9 @@
     --alpha-black: #000000;
     
     /* Semantic Colors */
-    --alpha-success: #28a745;
+    --alpha-success: #15803d;
     --alpha-warning: #ffc107;
-    --alpha-danger: #dc3545;
+    --alpha-danger: #b91c1c;
     --alpha-info: var(--alpha-accent);
     
     /* Typography */
@@ -32,8 +32,8 @@
     --alpha-font-weight-light: 300;
     --alpha-font-weight-regular: 400;
     --alpha-font-weight-medium: 500;
-    --alpha-font-weight-semibold: 600;
-    --alpha-font-weight-bold: 700;
+    --alpha-font-weight-semibold: 500;
+    --alpha-font-weight-bold: 500;
     
     /* Spacing */
     --alpha-spacing-xs: 4px;
@@ -211,7 +211,7 @@ ul.dwc-sub-menu, ul.wpd-sub-menu {
 ul.dwc-sub-menu li a::before, ul.wpd-sub-menu li a::before {
     content: "\f345";
     font-family: 'Dashicons';
-    color: #03abee;
+    color: var(--alpha-primary, #138fdd);
     font-weight: 900;
     font-size: 14px;
     vertical-align: middle;
@@ -286,7 +286,7 @@ ul.dwc-sub-menu li a:hover, ul.wpd-sub-menu li a:hover {
     top: 0;
     left: 0;
     height: 100%;
-    background: #03abee;
+    background: var(--alpha-primary, #138fdd);
     border-radius: 2px;
     transition: background 0.2s ease;
     cursor: pointer;
@@ -365,7 +365,7 @@ ul.dwc-sub-menu li a:hover, ul.wpd-sub-menu li a:hover {
     height: 28px;
     background: transparent;
     border: none;
-    color: #03abee;
+    color: var(--alpha-primary, #138fdd);
     cursor: pointer;
     z-index: 3;
     display: none;
@@ -575,7 +575,7 @@ span.product-subtitle {
 }
 .wpd-statistic {
     font-size: 32px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: initial;
 }
 table.dwc-table {
@@ -655,7 +655,7 @@ table#wpd-pl-statement {
 }
 table#wpd-pl-statement thead td {
     vertical-align: bottom;
-    font-weight: 700;
+    font-weight: 500;
 }
 table#wpd-pl-statement thead h3, table#wpd-pl-statement thead h4 {
     margin-bottom: 0px;
@@ -668,11 +668,11 @@ table#wpd-pl-statement th, table#wpd-pl-statement td {
     border-bottom: solid 1px #eaeaea;
 }
 table#wpd-pl-statement .emphasis td, table#wpd-pl-statement .emphasis th {
-    font-weight: 600;
+    font-weight: 500;
     background: #f7f7f7;
 }
 table#wpd-pl-statement .heading td, table#wpd-pl-statement .heading th {
-    font-weight: 600;
+    font-weight: 500;
     color: black;
     font-size: 18px;
     border-bottom: none;
@@ -738,7 +738,7 @@ table.dwc-table-wrap, table.wpd-table-wrap {
 .wpd-section-heading {
     font-size: 16px;
     line-height: initial;
-    font-weight: 600;
+    font-weight: 500;
     color: black;
 }
 .wpd-meta {
@@ -994,7 +994,7 @@ a.wpd-key-insight {
     text-decoration: none;
     text-align: center;
     color: initial;
-    font-weight: 600;
+    font-weight: 500;
     position: relative;
     transition: all .1s ease-in-out;
     border: none;
@@ -1207,7 +1207,7 @@ form#bulk-add-expenses input::placeholder {
     color: black;
 }
 .wpd-product-title {
-    font-weight: 600;
+    font-weight: 500;
 }
 /*Preloader*/
 @keyframes preloader-spin {
@@ -1446,6 +1446,10 @@ label.wpd-checkbox-label,
     bottom: 20px;
     left: 20px;
     width: 400px;
+    /* Never wider than a phone screen: a hidden toast past the edge made the page scroll sideways. */
+    max-width: calc(100vw - 40px);
+    box-sizing: border-box;
+    visibility: hidden;
     background: white;
     z-index: 9999999999999;
     padding: 20px 20px;
@@ -1459,6 +1463,7 @@ label.wpd-checkbox-label,
 .wpd-notification-pop.active {
     transform: translateY(0px);
     opacity: 1;
+    visibility: visible;
     display: block;
 }
 .wpd-notification-pop td {
@@ -1754,7 +1759,7 @@ select {
 }
 .postbox .inside h2, .wrap [class$=icon32]+h2, .wrap h1, .wrap>h2:first-child {
     font-size: 28px;
-    font-weight: 600;
+    font-weight: 500;
     margin-top: 50px;
 }
 .metabox-holder .postbox>h3, .metabox-holder .stuffbox>h3, .metabox-holder h2.hndle, .metabox-holder h3.hndle {
@@ -1958,7 +1963,7 @@ span.wpd-date-picker-input:hover::after {
     box-shadow: none !important;
 }
 .wpd-dialog.ui-dialog .ui-dialog-title {
-    font-weight: 600;
+    font-weight: 500;
     font-size: 24px;
     line-height: initial;
     margin-bottom: 20px;
@@ -1998,7 +2003,7 @@ span.wpd-ai-menu-item-container {
 
 .wpd-mobile-nav-toggle-label {
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1;
     color: inherit;
 }
@@ -2136,7 +2141,7 @@ span.wpd-ai-menu-item-container {
         margin: 0 !important;
         padding: 0 !important;
         font-size: 16px !important;
-        font-weight: 600 !important;
+        font-weight: 500 !important;
         line-height: 1.3 !important;
         color: #1d2327 !important;
     }
@@ -2306,7 +2311,7 @@ span.wpd-ai-menu-item-container {
     body.wp-admin .wpd-nav-wrapper .wpd-mobile-nav-sublink.is-active {
         background: rgba(19, 143, 221, 0.1) !important;
         color: var(--alpha-primary, rgb(19, 143, 221)) !important;
-        font-weight: 600 !important;
+        font-weight: 500 !important;
     }
 
     body.wp-admin .wpd-nav-wrapper .wpd-mobile-nav-sublist {
@@ -2384,7 +2389,7 @@ a.wpd-api-connection-button {
     padding: 11px 30px;
     display: inline-block;
     border-radius: 7px;
-    font-weight: 600;
+    font-weight: 500;
     font-size: 13px;
     border: none;
 }
@@ -2398,7 +2403,7 @@ input#delete-api-connection, .delete-api-connection {
     padding: 11px 30px;
     display: inline-block;
     border-radius: 7px;
-    font-weight: 600;
+    font-weight: 500;
     font-size: 13px;
     border: none;
 }
@@ -2514,7 +2519,7 @@ tr.wpd-campaign-order:hover td {
 .wpd-table th.wpd-sortable::after {
     content: "\f347";
     font-family: 'Dashicons';
-    color: #03abee;
+    color: var(--alpha-primary, #138fdd);
     font-weight: 900;
     font-size: 14px;
     vertical-align: bottom;
@@ -2524,7 +2529,7 @@ tr.wpd-campaign-order:hover td {
     content: "\f343";
 }
 .wpd-table th.wpd-sortable.active {
-    border-bottom: solid 3px #03abee;
+    border-bottom: solid 3px var(--alpha-primary, #138fdd);
 }
 .wpd-table tbody tr:hover {
     background: #f7f7f7;
@@ -2574,7 +2579,7 @@ tr.wpd-table-row td {
     margin-right: 5px;
 }
 .wpd-data-point .wpd-x {
-    font-weight: 600;
+    font-weight: 500;
 }
 .wpd-data-point:hover {
     border-color: red;
@@ -2861,7 +2866,7 @@ tr.wpd-table-row td {
 .wpd-docs-brand-title {
     color: #1f2937;
     font-size: 24px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1;
 }
 
@@ -2940,7 +2945,7 @@ tr.wpd-table-row td {
 
 .wpd-docs-support-title {
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     color: #1f2937;
     margin: 0 0 4px 0;
     line-height: 1.3;
@@ -2994,7 +2999,7 @@ tr.wpd-table-row td {
 
 .wpd-docs-upgrade-title {
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 500;
     color: #1f2937;
     margin: 0 0 8px 0;
     line-height: 1.3;
@@ -3017,7 +3022,7 @@ tr.wpd-table-row td {
     text-decoration: none;
     border-radius: 8px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     transition: all 0.2s ease;
     box-shadow: 0 2px 8px rgba(0, 175, 240, 0.3);
 }
@@ -3057,7 +3062,7 @@ tr.wpd-table-row td {
 
 .wpd-docs-modal-title {
     font-size: 22px;
-    font-weight: 600;
+    font-weight: 500;
     color: #1f2937;
     margin: 0;
 }
@@ -3217,7 +3222,7 @@ tr.wpd-table-row td {
 .wpd-docs-item-link.active {
     background: #e0f2fe;
     color: #1786d8;
-    font-weight: 600;
+    font-weight: 500;
     border-left: 3px solid #1786d8;
     outline: none;
     box-shadow: none;
@@ -3278,7 +3283,7 @@ tr.wpd-table-row td {
 
 .wpd-docs-content h2 {
     font-size: 28px;
-    font-weight: 600;
+    font-weight: 500;
     color: #1f2937;
     margin: 0 0 20px 0;
     padding-bottom: 12px;
@@ -3287,14 +3292,14 @@ tr.wpd-table-row td {
 
 .wpd-docs-content h3 {
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 500;
     color: #374151;
     margin: 28px 0 16px 0;
 }
 
 .wpd-docs-content h4 {
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 500;
     color: #374151
     margin: 20px 0 12px 0;
 }
@@ -3365,7 +3370,7 @@ tr.wpd-table-row td {
 }
 
 .wpd-docs-content strong {
-    font-weight: 600;
+    font-weight: 500;
     color: #1f2937;
 }
 
@@ -3389,7 +3394,7 @@ tr.wpd-table-row td {
 
 .wpd-docs-content table th {
     background: #f9fafb;
-    font-weight: 600;
+    font-weight: 500;
     color: #1f2937;
 }
 
@@ -3432,7 +3437,7 @@ tr.wpd-table-row td {
 
 .wpd-docs-search-header h2 {
     font-size: 28px;
-    font-weight: 600;
+    font-weight: 500;
     color: #1f2937;
     margin: 0 0 8px 0;
 }
@@ -3461,7 +3466,7 @@ tr.wpd-table-row td {
 .wpd-docs-search-result-title {
     margin: 0 0 12px 0;
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .wpd-docs-search-result-title a {
@@ -3497,7 +3502,7 @@ tr.wpd-table-row td {
     background-color: #fef08a !important;
     padding: 2px 4px;
     border-radius: 2px;
-    font-weight: 600;
+    font-weight: 500;
     color: #1f2937;
 }
 
@@ -3594,7 +3599,7 @@ a.wpd-nav-tab.nav-tab.wpd-pro-menu-item::before {
     content: "\f160";
     font-family: 'dashicons';
     color: #a1a3a5;
-    color: #03abee;
+    color: var(--alpha-primary, #138fdd);
     display: inline-block;
     margin-right: 2px;
     vertical-align: middle;
@@ -3743,7 +3748,7 @@ body.wpd-debug-sessions-modal-open {
     line-height: 1.4;
 }
 .wpd-debug-session-params dt {
-    font-weight: 600;
+    font-weight: 500;
     margin: 0;
 }
 .wpd-debug-session-params dd {
@@ -3833,7 +3838,7 @@ body.wpd-debug-sessions-modal-open {
     background-color: #f7f7f7;
 }
 .wpd-debug-log-option:hover, .wpd-debug-log-option.active {
-    color: #03abee;
+    color: var(--alpha-primary, #138fdd);
 }
 .wpd-debug-log-output {
     display: none;
@@ -3955,7 +3960,7 @@ body.wpd-debug-sessions-modal-open {
 .wpd-integrations-tab-active {
     background: #fff !important;
     color: var(--alpha-primary, #138fdd) !important;
-    font-weight: 600;
+    font-weight: 500;
     box-shadow: -2px 0 0 var(--alpha-primary, #138fdd) inset;
 }
 .wpd-integrations-tab-count {
@@ -3995,7 +4000,7 @@ body.wpd-debug-sessions-modal-open {
 .wpd-integrations-grid-title {
     margin: 0 0 16px 0;
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 500;
     color: #2c3e50;
 }
 .wpd-integrations-grid {
@@ -4032,7 +4037,7 @@ body.wpd-debug-sessions-modal-open {
     box-shadow: 0 8px 24px rgba(19, 143, 221, 0.15);
 }
 .wpd-integration-card-enabled .wpd-integration-badge-enabled {
-    background: var(--alpha-success, #28a745);
+    background: var(--alpha-success, #15803d);
     color: #fff;
 }
 .wpd-integration-card-pro .wpd-integration-badge-pro {
@@ -4057,7 +4062,7 @@ body.wpd-debug-sessions-modal-open {
     padding: 4px 10px;
     border-radius: 6px;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.3px;
 }
@@ -4101,7 +4106,7 @@ body.wpd-debug-sessions-modal-open {
     color: #9ca3af;
 }
 .wpd-integration-card-label {
-    font-weight: 600;
+    font-weight: 500;
     font-size: 16px;
     text-align: center;
     margin-bottom: 8px;
@@ -4120,7 +4125,7 @@ body.wpd-debug-sessions-modal-open {
     display: inline-block;
     padding: 8px 16px;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--alpha-primary, #138fdd);
     background: rgba(19, 143, 221, 0.08);
     border-radius: 8px;
@@ -4154,7 +4159,7 @@ body.wpd-debug-sessions-modal-open {
 .wpd-native-support-plugins-title {
     margin: 0 0 8px 0;
     font-size: 18px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--alpha-dark, #1a1a1a);
 }
 .wpd-native-support-plugins-intro {
@@ -4225,7 +4230,7 @@ body.wpd-debug-sessions-modal-open {
 .wpd-native-support-plugin-card-label {
     margin: 0 0 6px 0;
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.3;
 }
 .wpd-native-support-plugin-card-label a {
@@ -4323,7 +4328,7 @@ body.wpd-debug-sessions-modal-open {
 
 .wpd-integration-pro-upsell.wpd-pro-upsell-modal-style .wpd-integration-pro-upsell-title {
     font-size: 28px;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--alpha-dark, #1a1a1a);
     margin: 0 0 16px 0;
     line-height: 1.3;
@@ -4361,7 +4366,7 @@ body.wpd-debug-sessions-modal-open {
     padding: 12px 16px;
     text-align: left;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
@@ -4392,7 +4397,7 @@ body.wpd-debug-sessions-modal-open {
 
 .wpd-integration-pro-upsell.wpd-pro-upsell-modal-style .wpd-comparison-pro-icon {
     color: #2e7d32;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .wpd-integration-pro-upsell.wpd-pro-upsell-modal-style .wpd-integration-pro-upsell-cta {
@@ -4411,7 +4416,7 @@ body.wpd-debug-sessions-modal-open {
     border: none;
     border-radius: 12px;
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
     transition: all 0.3s ease;
     box-shadow: 0 4px 15px rgba(19, 143, 221, 0.35);
@@ -4465,7 +4470,7 @@ body.wpd-debug-sessions-modal-open {
 }
 .wpd-pro-upsell-modal .wpd-pro-upsell-modal-title {
     font-size: 28px;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--alpha-dark-gray, #1a1a1a);
     margin: 0 0 16px 0;
     line-height: 1.3;
@@ -4498,7 +4503,7 @@ body.wpd-debug-sessions-modal-open {
     padding: 12px 16px;
     text-align: left;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
@@ -4523,7 +4528,7 @@ body.wpd-debug-sessions-modal-open {
 }
 .wpd-pro-upsell-modal .wpd-comparison-pro-icon {
     color: #2e7d32;
-    font-weight: 600;
+    font-weight: 500;
 }
 .wpd-pro-upsell-modal .wpd-pro-upsell-modal-actions {
     margin-top: 28px;
@@ -4544,7 +4549,7 @@ body.wpd-debug-sessions-modal-open {
     border: none;
     border-radius: 12px;
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
     transition: all 0.3s ease;
     box-shadow: 0 4px 15px rgba(19, 143, 221, 0.35);
@@ -4566,7 +4571,7 @@ body.wpd-debug-sessions-modal-open {
     height: 20px;
 }
 .wpd-pro-upsell-modal .wpd-pro-upsell-cta-text {
-    font-weight: 600;
+    font-weight: 500;
 }
 .wpd-pro-upsell-modal .wpd-pro-upsell-modal-close {
     position: absolute;
@@ -4634,19 +4639,19 @@ body.wpd-debug-sessions-modal-open {
 }
 .wpd-shipstation-debug-would-sync {
     color: #1a7f37;
-    font-weight: 600;
+    font-weight: 500;
 }
 .wpd-shipstation-debug-skip,
 .wpd-shipstation-debug-unmatched {
     color: #b32d2e;
-    font-weight: 600;
+    font-weight: 500;
 }
 .wpd-shipstation-debug-raw {
     margin-top: 12px;
 }
 .wpd-shipstation-debug-raw summary {
     cursor: pointer;
-    font-weight: 600;
+    font-weight: 500;
 }
 .wpd-shipstation-debug-raw .wpd-debug-container {
     margin-top: 8px;
@@ -4786,7 +4791,7 @@ body.wpd-shipstation-backfill-open {
 }
 .wpd-shipstation-backfill-result.is-saved {
     color: #1a7f37;
-    font-weight: 600;
+    font-weight: 500;
 }
 .wpd-shipstation-backfill-result.is-miss {
     color: #50575e;
@@ -4794,5 +4799,822 @@ body.wpd-shipstation-backfill-open {
 .wpd-shipstation-backfill-result.is-error,
 .wpd-shipstation-backfill-result.is-retry {
     color: #b32d2e;
-    font-weight: 600;
+    font-weight: 500;
+}
+
+/* -------------------------------------------------------------------------
+   6.0.0 navigation: report groups row and Help item
+   ------------------------------------------------------------------------- */
+
+/* The nav is a flex row, so auto margin (not float) pushes Help to the right */
+span.wpd-ai-menu-item-container:has(> a.wpd-help-menu-item) {
+    margin-left: auto;
+    margin-right: 20px;
+}
+
+ul.wpd-tertiary-menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    margin: 0;
+    padding: 8px 40px 10px;
+    list-style: none;
+    background: var(--alpha-light-gray, #f8f9fa);
+    border-top: 1px solid #eaeaea;
+}
+
+ul.wpd-tertiary-menu li {
+    margin: 0;
+}
+
+a.wpd-tertiary-menu-item {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--alpha-dark-gray, #2c3e50);
+    text-decoration: none;
+    border: 1px solid transparent;
+}
+
+a.wpd-tertiary-menu-item:hover,
+a.wpd-tertiary-menu-item:focus {
+    background: var(--alpha-white, #fff);
+    border-color: #dcdcde;
+    color: var(--alpha-dark-gray, #2c3e50);
+}
+
+a.wpd-tertiary-menu-item.is-active {
+    background: var(--alpha-white, #fff);
+    border-color: var(--alpha-primary, rgb(19, 143, 221));
+    color: var(--alpha-primary, rgb(19, 143, 221));
+    font-weight: 500;
+}
+
+@media (max-width: 782px) {
+    ul.wpd-tertiary-menu {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 8px 12px;
+    }
+    a.wpd-tertiary-menu-item {
+        white-space: nowrap;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Settings → Modules
+   ------------------------------------------------------------------------- */
+
+.wpd-modules {
+    margin-bottom: 30px;
+}
+
+.wpd-modules-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.wpd-modules-title {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.wpd-modules-list {
+    border: 1px solid #e2e4e7;
+    border-radius: var(--alpha-border-radius-md, 8px);
+    background: var(--alpha-white, #fff);
+}
+
+.wpd-module-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+}
+
+.wpd-module-row + .wpd-module-row {
+    border-top: 1px solid #f0f0f1;
+}
+
+.wpd-module-icon {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--alpha-border-radius-md, 8px);
+    background: var(--alpha-light-gray, #f8f9fa);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.wpd-module-icon img {
+    max-width: 28px;
+    max-height: 28px;
+}
+
+.wpd-module-icon .dashicons {
+    color: var(--alpha-primary, rgb(19, 143, 221));
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+}
+
+.wpd-module-text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.wpd-module-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 2px;
+    cursor: pointer;
+}
+
+.wpd-module-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+    background: #fff4d6;
+    color: #8a6100;
+}
+
+.wpd-module-badge-pro {
+    background: rgba(132, 103, 214, 0.12);
+    color: var(--alpha-secondary, rgb(132, 103, 214));
+}
+
+.wpd-module-configure {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.wpd-module-switch {
+    flex: 0 0 auto;
+}
+
+.wpd-module-row-locked .wpd-module-label {
+    cursor: default;
+}
+
+.wpd-switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 22px;
+    cursor: pointer;
+}
+
+.wpd-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    margin: 0;
+}
+
+.wpd-switch-slider {
+    position: absolute;
+    inset: 0;
+    border-radius: 22px;
+    background: #c3c4c7;
+    transition: background var(--alpha-transition-fast, 0.15s ease);
+}
+
+.wpd-switch-slider::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    transition: transform var(--alpha-transition-fast, 0.15s ease);
+}
+
+.wpd-switch input:checked + .wpd-switch-slider {
+    background: var(--alpha-primary, rgb(19, 143, 221));
+}
+
+.wpd-switch input:checked + .wpd-switch-slider::before {
+    transform: translateX(18px);
+}
+
+.wpd-switch input:focus-visible + .wpd-switch-slider {
+    outline: 2px solid var(--alpha-primary, rgb(19, 143, 221));
+    outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .wpd-modules-header {
+        flex-direction: column;
+    }
+    .wpd-module-row {
+        align-items: flex-start;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Dashboard setup health card
+   ------------------------------------------------------------------------- */
+
+.wpd-setup-health {
+    margin: 0 0 24px;
+    background: var(--alpha-white, #fff);
+    border: 1px solid #e2e4e7;
+    border-radius: var(--alpha-border-radius-lg, 12px);
+    box-shadow: var(--alpha-shadow-sm, 0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+.wpd-setup-health details > summary {
+    list-style: none;
+}
+
+.wpd-setup-health details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.wpd-setup-health-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+}
+
+.wpd-setup-health-header::after {
+    content: "\f347";
+    font-family: dashicons;
+    margin-left: auto;
+    color: var(--alpha-gray, #6c757d);
+    transition: transform var(--alpha-transition-fast, 0.15s ease);
+}
+
+.wpd-setup-health details[open] .wpd-setup-health-header::after {
+    transform: rotate(180deg);
+}
+
+.wpd-setup-health-title {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.wpd-setup-health-score {
+    font-size: 12px;
+    color: var(--alpha-gray, #6c757d);
+}
+
+.wpd-setup-health-bar {
+    position: relative;
+    width: 120px;
+    height: 6px;
+    border-radius: 6px;
+    background: #f0f0f1;
+    overflow: hidden;
+}
+
+.wpd-setup-health-bar > span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 6px;
+    background: var(--alpha-success, #15803d);
+}
+
+.wpd-setup-health-summary {
+    flex-basis: 100%;
+    font-size: 13px;
+    color: var(--alpha-gray, #6c757d);
+}
+
+.wpd-setup-health-list {
+    margin: 0;
+    padding: 0 20px 8px;
+    list-style: none;
+}
+
+.wpd-setup-health-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 12px 0;
+    border-top: 1px solid #f0f0f1;
+}
+
+.wpd-setup-health-icon {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: dashicons;
+    font-size: 14px;
+    color: #fff;
+}
+
+.wpd-setup-health-good .wpd-setup-health-icon {
+    background: var(--alpha-success, #15803d);
+}
+
+.wpd-setup-health-good .wpd-setup-health-icon::before {
+    content: "\f147";
+}
+
+.wpd-setup-health-todo .wpd-setup-health-icon {
+    background: var(--alpha-danger, #dc3545);
+}
+
+.wpd-setup-health-todo .wpd-setup-health-icon::before {
+    content: "!";
+    font-family: var(--alpha-font-family, sans-serif);
+    font-weight: 500;
+}
+
+.wpd-setup-health-warning .wpd-setup-health-icon {
+    background: #dba617;
+}
+
+.wpd-setup-health-warning .wpd-setup-health-icon::before {
+    content: "!";
+    font-family: var(--alpha-font-family, sans-serif);
+    font-weight: 500;
+}
+
+.wpd-setup-health-text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.wpd-setup-health-text strong {
+    display: block;
+    font-weight: 500;
+}
+
+.wpd-setup-health-text span {
+    font-size: 12px;
+    color: var(--alpha-gray, #6c757d);
+}
+
+.wpd-setup-health-item .button {
+    flex: 0 0 auto;
+}
+
+.wpd-setup-health-complete .wpd-setup-health-header::before {
+    content: "\f147";
+    font-family: dashicons;
+    color: var(--alpha-success, #15803d);
+    font-size: 18px;
+}
+
+@media (max-width: 600px) {
+    .wpd-setup-health-item {
+        flex-wrap: wrap;
+    }
+    .wpd-setup-health-item .button {
+        margin-left: 32px;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   Missing product costs banner (profit reports)
+   ------------------------------------------------------------------------- */
+
+.wpd-missing-costs-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 0 0 20px;
+    padding: 12px 16px;
+    border: 1px solid #f0c36d;
+    border-left-width: 4px;
+    border-radius: var(--alpha-border-radius-md, 8px);
+    background: #fff8e5;
+    color: #50400a;
+}
+
+.wpd-missing-costs-banner .dashicons {
+    color: #b88600;
+}
+
+.wpd-missing-costs-banner.is-estimate {
+    border-color: #c5d9ed;
+    background: #f0f6fc;
+    color: #1d3a57;
+}
+
+.wpd-missing-costs-banner.is-estimate .dashicons {
+    color: var(--alpha-primary, rgb(19, 143, 221));
+}
+
+.wpd-missing-costs-text {
+    flex: 1 1 300px;
+}
+
+.wpd-missing-costs-link {
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.wpd-missing-costs-dismiss {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 4px;
+    padding: 4px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    opacity: 0.6;
+    cursor: pointer;
+}
+
+.wpd-missing-costs-dismiss:hover,
+.wpd-missing-costs-dismiss:focus-visible {
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.06);
+}
+
+/* Settings pages: short intro under the heading */
+.wpd-settings-intro {
+    max-width: 720px;
+    margin: 4px 0 16px;
+}
+
+/* Third level in the top menu: Reports → group → report */
+ul.wpd-ai-dropdown-submenu li.has-flyout {
+    position: relative;
+}
+
+ul.wpd-ai-dropdown-submenu li.has-flyout > a {
+    padding-right: 28px;
+}
+
+ul.wpd-ai-dropdown-submenu li.has-flyout > a::after {
+    content: "\f345";
+    font-family: dashicons;
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: #a7aaad;
+}
+
+ul.wpd-ai-dropdown-flyout {
+    position: absolute;
+    top: -1px;
+    left: 100%;
+    width: 260px;
+    max-height: 70vh;
+    overflow-y: auto;
+    margin: 0;
+    background: #fff;
+    border: solid 1px #eaeaea;
+    border-radius: 3px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+    z-index: 100000;
+    display: none;
+}
+
+ul.wpd-ai-dropdown-submenu li.has-flyout:hover > ul.wpd-ai-dropdown-flyout,
+ul.wpd-ai-dropdown-submenu li.has-flyout:focus-within > ul.wpd-ai-dropdown-flyout {
+    display: block;
+}
+
+ul.wpd-ai-dropdown-submenu li.has-flyout:hover > a {
+    background: #f7f7f7;
+    color: #000;
+}
+
+/* Keyboard users can open the dropdown too */
+span.wpd-ai-menu-item-container.has-multiple-children:focus-within .wpd-ai-dropdown-submenu {
+    display: block;
+}
+
+/* Report loading screens cover the report, never the menus, so you can always click away */
+body.wp-admin:has(.wpd-loading-overlay) .wpd-nav-wrapper,
+body.wp-admin:has(.wpd-loading-overlay) #adminmenuback,
+body.wp-admin:has(.wpd-loading-overlay) #adminmenuwrap {
+    z-index: 10001;
+}
+
+/* Top menu: SaaS-style items with Lucide icons (6.0) */
+#wpd-ai-menu.wpd-nav-tab-wrapper {
+	gap: 4px;
+}
+#wpd-ai-menu a.wpd-nav-tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	background: transparent;
+	box-shadow: none;
+	color: #4b5563;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+	transform: none;
+	transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+#wpd-ai-menu a.wpd-nav-tab:hover,
+#wpd-ai-menu a.wpd-nav-tab:focus-visible {
+	background: #f3f4f6;
+	border-color: transparent;
+	color: #111827;
+	box-shadow: none;
+	transform: none;
+}
+#wpd-ai-menu a.wpd-nav-tab:focus-visible {
+	outline: 2px solid rgba(19, 143, 221, .45);
+	outline-offset: 1px;
+}
+#wpd-ai-menu a.wpd-nav-tab.nav-tab.nav-tab-active,
+#wpd-ai-menu a.wpd-nav-tab.nav-tab.nav-tab-active:hover {
+	background: rgba(19, 143, 221, .09);
+	border-color: rgba(19, 143, 221, .16);
+	color: var(--alpha-primary, rgb(19, 143, 221));
+	box-shadow: none;
+	transform: none;
+}
+#wpd-ai-menu a.wpd-nav-tab.nav-tab.nav-tab-active::before {
+	display: none;
+}
+.wpd-nav-wrapper .wpd-menu-icon {
+	flex: 0 0 18px;
+	width: 18px;
+	height: 18px;
+	color: #9ca3af;
+	transition: color .15s ease;
+}
+.wpd-nav-wrapper a:hover .wpd-menu-icon,
+.wpd-nav-wrapper a:focus-visible .wpd-menu-icon {
+	color: #4b5563;
+}
+.wpd-nav-wrapper a.nav-tab-active .wpd-menu-icon,
+.wpd-nav-wrapper a.wpd-mobile-nav-link.is-active .wpd-menu-icon {
+	color: var(--alpha-primary, rgb(19, 143, 221));
+}
+.wpd-nav-wrapper span.wpd-menu-icon-dashicon {
+	position: static;
+	display: inline-block;
+	padding: 0;
+	font-size: 18px;
+	line-height: 1;
+	opacity: 1;
+}
+.wpd-nav-wrapper a.wpd-mobile-nav-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+}
+
+/* Notices shown above a report: line up with the report content (24px + 40px report padding) */
+.wpd-dashboard-intro,
+.wpd-report-notices {
+	padding: 24px 64px 0;
+}
+/* No banner to show: take no room above the report. */
+.wpd-report-notices:empty {
+	display: none;
+}
+/* The empty heading only marks where WordPress moves admin notices: no height of its own. */
+.wpd-nav-wrapper + .wrap > h2:empty {
+	margin: 0;
+	padding: 0;
+}
+.wpd-dashboard-intro .wpd-setup-health,
+.wpd-report-notices .wpd-missing-costs-banner {
+	margin-bottom: 0;
+}
+@media (max-width: 768px) {
+	.wpd-dashboard-intro,
+	.wpd-report-notices {
+		padding: 16px 32px 0;
+	}
+}
+@media (max-width: 576px) {
+	.wpd-dashboard-intro,
+	.wpd-report-notices {
+		padding: 12px 12px 0;
+	}
+}
+
+/* Setup health: keep the chevron on the first row, summary below */
+.wpd-setup-health-header::after {
+	order: 1;
+}
+.wpd-setup-health-summary {
+	order: 2;
+}
+
+/* Top menu dropdowns (6.0): no dead gap, short close delay, SaaS styling.
+   Shown with visibility/opacity so leaving the menu waits briefly before it closes. */
+#wpd-ai-menu ul.wpd-ai-dropdown-submenu,
+#wpd-ai-menu ul.wpd-ai-dropdown-flyout {
+	display: block;
+	visibility: hidden;
+	opacity: 0;
+	padding: 6px;
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 10px;
+	box-shadow: 0 10px 30px rgba(17, 24, 39, .10), 0 2px 6px rgba(17, 24, 39, .06);
+	transition: opacity .12s ease, visibility 0s linear .25s;
+}
+#wpd-ai-menu ul.wpd-ai-dropdown-submenu {
+	top: calc(100% + 6px);
+	left: 0;
+	width: 240px;
+}
+#wpd-ai-menu ul.wpd-ai-dropdown-flyout {
+	top: -7px;
+	left: calc(100% + 6px);
+	width: 250px;
+}
+/* The last menus (A/B Tests, Settings) open leftwards: on a narrow screen a hidden dropdown past the edge would make the page scroll sideways. */
+#wpd-ai-menu span.wpd-ai-menu-item-container:nth-last-child(-n+3) > ul.wpd-ai-dropdown-submenu {
+	left: auto;
+	right: 0;
+}
+/* Invisible bridges over the gaps, so the pointer never leaves the menu on the way */
+#wpd-ai-menu ul.wpd-ai-dropdown-submenu::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: -8px;
+	height: 8px;
+}
+#wpd-ai-menu ul.wpd-ai-dropdown-flyout::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: -10px;
+	width: 10px;
+}
+#wpd-ai-menu span.wpd-ai-menu-item-container.has-multiple-children:hover > ul.wpd-ai-dropdown-submenu,
+#wpd-ai-menu span.wpd-ai-menu-item-container.has-multiple-children:focus-within > ul.wpd-ai-dropdown-submenu,
+#wpd-ai-menu ul.wpd-ai-dropdown-submenu li.has-flyout:hover > ul.wpd-ai-dropdown-flyout,
+#wpd-ai-menu ul.wpd-ai-dropdown-submenu li.has-flyout:focus-within > ul.wpd-ai-dropdown-flyout {
+	visibility: visible;
+	opacity: 1;
+	transition-delay: 0s;
+}
+/* Flyouts open after a short pause, so crossing another group on the way to a flyout does not switch to it */
+#wpd-ai-menu ul.wpd-ai-dropdown-submenu li.has-flyout:hover > ul.wpd-ai-dropdown-flyout {
+	transition: opacity .12s ease .15s, visibility 0s linear .15s;
+}
+#wpd-ai-menu ul.wpd-ai-dropdown-submenu a {
+	display: block;
+	margin: 0;
+	padding: 8px 10px;
+	border: none;
+	border-radius: 6px;
+	color: #374151;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 18px;
+}
+#wpd-ai-menu ul.wpd-ai-dropdown-submenu a:hover,
+#wpd-ai-menu ul.wpd-ai-dropdown-submenu a:focus-visible,
+#wpd-ai-menu ul.wpd-ai-dropdown-submenu li.has-flyout:hover > a {
+	background: #f3f4f6;
+	color: #111827;
+}
+#wpd-ai-menu ul.wpd-ai-dropdown-submenu li {
+	margin: 0;
+}
+#wpd-ai-menu ul.wpd-ai-dropdown-submenu li.has-flyout > a::after {
+	right: 10px;
+	color: #9ca3af;
+}
+
+/* Setup health: dismiss buttons */
+.wpd-setup-health-dismiss {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: #9ca3af;
+	cursor: pointer;
+	transition: background-color .15s ease, color .15s ease;
+}
+.wpd-setup-health-dismiss:hover,
+.wpd-setup-health-dismiss:focus-visible {
+	background: #f3f4f6;
+	color: #111827;
+}
+.wpd-setup-health-dismiss:focus-visible {
+	outline: 2px solid rgba(19, 143, 221, .45);
+	outline-offset: 1px;
+}
+.wpd-setup-health-item.is-dismissing,
+.wpd-setup-health.is-dismissing {
+	opacity: .4;
+	pointer-events: none;
+	transition: opacity .15s ease;
+}
+.wpd-setup-health-footer {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 16px;
+	padding: 10px 20px 14px;
+	border-top: 1px solid #f0f0f1;
+}
+.wpd-setup-health-footer .button-link {
+	color: #6b7280;
+	font-size: 13px;
+	text-decoration: none;
+}
+.wpd-setup-health-footer .button-link:hover,
+.wpd-setup-health-footer .button-link:focus-visible {
+	color: #111827;
+	text-decoration: underline;
+}
+
+/* Report category flyouts: a category's reports under the category bar (placed by wpd-submenu-scroll.js) */
+ul.wpd-sub-menu-flyout {
+    display: none;
+    position: absolute;
+    z-index: 100000;
+    min-width: 220px;
+    max-width: 320px;
+    max-height: 60vh;
+    overflow-y: auto;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background: #fff;
+    border: solid 1px #eaeaea;
+    border-radius: 8px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+}
+ul.wpd-sub-menu-flyout.is-open {
+    display: block;
+}
+ul.wpd-sub-menu-flyout li {
+    margin: 0;
+}
+a.wpd-sub-menu-flyout-item {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.3;
+    color: #222;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+a.wpd-sub-menu-flyout-item:hover,
+a.wpd-sub-menu-flyout-item:focus {
+    background: #f7f7f7;
+    color: #000;
+    outline: none;
+    box-shadow: none;
+}
+a.wpd-sub-menu-flyout-item:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--alpha-primary, rgb(19, 143, 221));
+}
+a.wpd-sub-menu-flyout-item.is-active {
+    color: var(--alpha-primary, rgb(19, 143, 221));
+    font-weight: 500;
+}
+/* The category whose list is open keeps its hover look */
+ul.wpd-sub-menu li.is-flyout-open a.wpd-sub-menu-item:not(.nav-tab-active) {
+    background: #f7f7f7;
 }

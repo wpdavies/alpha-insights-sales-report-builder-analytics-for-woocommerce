@@ -1906,14 +1906,16 @@ class WPDAI_Sales_Data_Source extends WPDAI_Custom_Data_Source_Base {
         if ( $deferred_order_count > 0 ) {
 
             $data_warehouse->mark_incomplete();
-            $data_warehouse->set_error(
-                sprintf(
+            $deferred_message = sprintf(
                     /* translators: 1: Number of orders left out, 2: Total number of orders in the report */
                     __( '%1$s of %2$s orders in this report haven\'t been calculated yet, so these figures leave them out. Alpha Insights is calculating them in the background: reload the report in a few minutes for complete figures.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
                     number_format_i18n( $deferred_order_count ),
                     number_format_i18n( $total_db_records )
-                )
-            );
+                );
+            $data_warehouse->set_error( $deferred_message );
+            if ( function_exists( 'wpdai_deferred_orders' ) ) {
+                wpdai_deferred_orders( $deferred_order_count, $deferred_message );
+            }
 
             // Get the background collector onto them now rather than at its next scheduled run
             if ( function_exists( 'wpdai_schedule_order_cache_followup' ) ) {

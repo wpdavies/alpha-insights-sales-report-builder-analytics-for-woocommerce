@@ -1,3 +1,8 @@
+<!--
+title: Troubleshooting Website Tracking
+seo_title: Website Tracking Not Working? Troubleshooting | Alpha Insights
+description: Fix missing sessions, events or UTM data in Alpha Insights website analytics: caching, JavaScript errors, blocked requests and excluded roles.
+-->
 <h2>Troubleshooting Website Traffic Tracking</h2>
 
 <p>This comprehensive troubleshooting guide helps you diagnose and fix common issues with Alpha Insights website traffic tracking. Follow the diagnostic steps for your specific problem to quickly identify and resolve issues.</p>
@@ -9,7 +14,7 @@
 <p>Before diving into specific issues, run through this quick checklist:</p>
 
 <ul>
-<li>□ Analytics is enabled: Settings → General Settings → Enable WooCommerce Event Tracking = True</li>
+<li>□ Analytics is enabled: Settings → Tracking → Enable WooCommerce Event Tracking = True</li>
 <li>□ You're not in an excluded user role</li>
 <li>□ Browser cookies are enabled</li>
 <li>□ JavaScript is enabled in browser</li>
@@ -31,7 +36,7 @@
 <p><strong>1. Analytics is disabled</strong></p>
 
 <p><strong>Check:</strong></p>
-<pre><code>Settings → General Settings → Alpha Analytics & Event Tracking
+<pre><code>Settings → Tracking
 Verify "Enable Woocommerce Event Tracking" = True</code></pre>
 
 <p><strong>Solution:</strong> Enable tracking and wait a few minutes for data to appear</p>
@@ -39,7 +44,7 @@ Verify "Enable Woocommerce Event Tracking" = True</code></pre>
 <p><strong>2. You're excluded from tracking</strong></p>
 
 <p><strong>Check:</strong></p>
-<pre><code>Settings → General Settings → "Exclude These Roles From Tracking"
+<pre><code>Settings → Tracking → "Exclude These Roles From Tracking"
 Verify your user role is NOT in the exclusion list</code></pre>
 
 <p><strong>Solution:</strong></p>
@@ -592,7 +597,7 @@ ORDER BY date_created_gmt DESC;</code></pre>
 <p><strong>2. Enable auto-tagging for ads</strong></p>
 
 <ul>
-<li>Facebook Ads: Use <code>meta_cid={{campaign.id}}</code> parameter</li>
+<li>Meta Ads: Use <code>meta_cid={{campaign.id}}</code> parameter</li>
 <li>Google Ads: Enable auto-tagging (gclid)</li>
 <li>These override "Direct" classification</li>
 </ul>

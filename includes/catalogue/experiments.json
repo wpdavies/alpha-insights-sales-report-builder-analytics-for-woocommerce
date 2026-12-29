@@ -1,0 +1,18 @@
+{
+	"entity": "experiments",
+	"label": "Experiments",
+	"group": "marketing",
+	"pro": false,
+	"metrics": {},
+	"dimensions": {},
+	"lists": {},
+	"filters": {
+		"experiment": {
+			"label": "A/B Test",
+			"description": "Limit the report to one or more A/B tests. Leave empty to include all A/B tests in the date range.",
+			"type": "multi_select",
+			"data_source": "localized",
+			"localized_key": "experiments.experiments"
+		}
+	}
+}

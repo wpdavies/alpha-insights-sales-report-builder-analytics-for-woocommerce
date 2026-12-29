@@ -1,0 +1,970 @@
+{
+	"entity": "google_campaigns",
+	"label": "Google Campaigns",
+	"group": "marketing",
+	"pro": true,
+	"metrics": {
+		"campaigns_found": {
+			"label": "Google Ad Campaigns Found",
+			"description": "Number of Google campaigns found in the data",
+			"format": "integer",
+			"good": "neutral",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaigns_found"
+			}
+		},
+		"campaign_spend": {
+			"label": "Google Ad Spend",
+			"description": "Total amount spent on Google campaigns",
+			"format": "currency",
+			"good": "neutral",
+			"synonyms": [
+				"google spend",
+				"adwords spend",
+				"ad spend"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_spend",
+				"over_time": "google_campaigns.data_by_date.campaign_spend_by_date",
+				"over_time_by": {
+					"campaign": "google_campaigns.data_by_date.campaign_comparison_campaign_spend_by_date"
+				}
+			}
+		},
+		"campaign_spend_per_active_day": {
+			"label": "Google Ad Spend per Active Day",
+			"description": "Average daily spend across active campaign days",
+			"format": "currency",
+			"good": "neutral",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_spend_per_active_day"
+			}
+		},
+		"campaign_order_count": {
+			"label": "Google Ads Order Count",
+			"description": "Total number of orders attributed to Google campaigns",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_order_count",
+				"over_time": "google_campaigns.data_by_date.campaign_order_count_by_date"
+			}
+		},
+		"campaign_order_revenue": {
+			"label": "Google Ads Net Sales (Incl. Tax)",
+			"description": "Total net sales (including tax) from orders attributed to Google campaigns.",
+			"format": "currency",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_order_revenue",
+				"over_time": "google_campaigns.data_by_date.campaign_order_revenue_by_date"
+			}
+		},
+		"campaign_order_profit": {
+			"label": "Google Ads Gross Profit",
+			"description": "Total gross profit from orders attributed to Google campaigns, without ad spend subtracted",
+			"format": "currency",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_order_profit",
+				"over_time": "google_campaigns.data_by_date.campaign_order_profit_by_date"
+			}
+		},
+		"campaign_order_margin": {
+			"label": "Google Ads Gross Profit Margin %",
+			"description": "Gross profit margin percentage for orders attributed to Google campaigns, calculated as Gross Profit / Net Sales.",
+			"format": "percentage",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_order_margin"
+			}
+		},
+		"campaign_order_conversion_rate": {
+			"label": "Google Ads Conversion Rate",
+			"description": "Conversion rate for Google campaign traffic",
+			"format": "percentage",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_order_conversion_rate",
+				"over_time": "google_campaigns.data_by_date.campaign_conversion_rate_by_date"
+			},
+			"formula": {
+				"expression": "campaign_order_count_by_date / campaign_clicks_by_date",
+				"inputs": {
+					"campaign_order_count_by_date": "google_campaigns.campaign_order_count",
+					"campaign_clicks_by_date": "google_campaigns.campaign_clicks"
+				},
+				"multiply": 100
+			},
+			"aggregate": "formula"
+		},
+		"campaign_cost_per_order": {
+			"label": "Google Ads Cost per Order",
+			"description": "Average cost to acquire an order through Google campaigns",
+			"format": "currency",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_cost_per_order",
+				"over_time": "google_campaigns.data_by_date.campaign_cost_per_order_placed_by_date"
+			},
+			"formula": {
+				"expression": "campaign_spend_by_date / campaign_order_count_by_date",
+				"inputs": {
+					"campaign_spend_by_date": "google_campaigns.campaign_spend",
+					"campaign_order_count_by_date": "google_campaigns.campaign_order_count"
+				}
+			},
+			"aggregate": "formula"
+		},
+		"campaign_total_profit": {
+			"label": "Google Ads Net Profit",
+			"description": "Total net profit from Google campaign activities, as order net sales minus cost of goods and ad spend.",
+			"format": "currency",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_total_profit",
+				"over_time": "google_campaigns.data_by_date.campaign_actual_profit_by_date",
+				"over_time_by": {
+					"campaign": "google_campaigns.data_by_date.campaign_comparison_actual_profit_by_date"
+				}
+			}
+		},
+		"campaign_average_order_value": {
+			"label": "Google Ads Average Order Value",
+			"description": "Average order value for Google campaign orders",
+			"format": "currency",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_average_order_value"
+			}
+		},
+		"campaign_total_profit_per_day": {
+			"label": "Google Ads Average Net Profit per Day",
+			"description": "Average daily net profit from Google campaigns",
+			"format": "currency",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_total_profit_per_day"
+			}
+		},
+		"campaign_revenue_roas": {
+			"label": "Google Ads Net Sales ROAS",
+			"description": "Return on ad spend based on net sales (including tax)",
+			"format": "decimal",
+			"good": "up",
+			"synonyms": [
+				"roas",
+				"return on ad spend"
+			],
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_revenue_roas",
+				"over_time": "google_campaigns.data_by_date.campaign_gross_roas_by_date"
+			},
+			"formula": {
+				"expression": "campaign_order_revenue_by_date / campaign_spend_by_date",
+				"inputs": {
+					"campaign_order_revenue_by_date": "google_campaigns.campaign_order_revenue",
+					"campaign_spend_by_date": "google_campaigns.campaign_spend"
+				}
+			},
+			"aggregate": "formula"
+		},
+		"campaign_adjusted_roas": {
+			"label": "Google Ads Net Profit ROAS",
+			"description": "Return on ad spend based on net profit, factoring in order costs and ad spend.",
+			"format": "decimal",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_adjusted_roas",
+				"over_time": "google_campaigns.data_by_date.campaign_actual_roas_by_date"
+			},
+			"formula": {
+				"expression": "campaign_actual_profit_by_date / campaign_spend_by_date",
+				"inputs": {
+					"campaign_actual_profit_by_date": "google_campaigns.campaign_total_profit",
+					"campaign_spend_by_date": "google_campaigns.campaign_spend"
+				}
+			},
+			"aggregate": "formula"
+		},
+		"campaign_adjusted_margin": {
+			"label": "Google Ads Net Profit Margin %",
+			"description": "Net profit margin percentage for Google campaigns, calculated as Net Profit / Net Sales.",
+			"format": "percentage",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_adjusted_margin"
+			}
+		},
+		"campaign_orders_per_active_campaign_day": {
+			"label": "Google Ads Orders per Active Day",
+			"description": "Average orders per active campaign day",
+			"format": "decimal",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_orders_per_active_campaign_day"
+			}
+		},
+		"campaign_total_days_active": {
+			"label": "Google Ads Total Days Active",
+			"description": "Total number of days campaigns were active",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_total_days_active"
+			}
+		},
+		"campaign_average_days_active": {
+			"label": "Google Ads Average Days Active",
+			"description": "Average number of days campaigns were active",
+			"format": "decimal",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_average_days_active"
+			}
+		},
+		"campaign_impressions": {
+			"label": "Google Ad Impressions",
+			"description": "Total number of campaign impressions",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_impressions"
+			}
+		},
+		"campaign_clicks": {
+			"label": "Google Ad Clicks",
+			"description": "Total number of campaign clicks",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_clicks",
+				"over_time": "google_campaigns.data_by_date.campaign_clicks_by_date"
+			}
+		},
+		"campaign_average_cpc": {
+			"label": "Google Ads Average CPC",
+			"description": "Average cost per click for campaigns",
+			"format": "currency",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_average_cpc",
+				"over_time": "google_campaigns.data_by_date.campaign_cost_per_click_by_date"
+			},
+			"formula": {
+				"expression": "campaign_spend_by_date / campaign_clicks_by_date",
+				"inputs": {
+					"campaign_spend_by_date": "google_campaigns.campaign_spend",
+					"campaign_clicks_by_date": "google_campaigns.campaign_clicks"
+				}
+			},
+			"aggregate": "formula"
+		},
+		"campaign_average_ctr": {
+			"label": "Google Ads Average CTR",
+			"description": "Average click-through rate for campaigns",
+			"format": "percentage",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.campaign_average_ctr"
+			}
+		},
+		"new_customer_count": {
+			"label": "Google Ads New Customer Count",
+			"description": "Number of new customers from Google campaigns",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.new_customer_count",
+				"over_time": "google_campaigns.data_by_date.campaign_new_customer_count_by_date"
+			}
+		},
+		"cost_per_new_customer": {
+			"label": "Google Ads New Customer Acquisition Cost",
+			"description": "Average cost to acquire a new customer via Google",
+			"format": "currency",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.cost_per_new_customer",
+				"over_time": "google_campaigns.data_by_date.campaign_cost_per_new_customer_by_date"
+			},
+			"formula": {
+				"expression": "campaign_spend_by_date / campaign_new_customer_count_by_date",
+				"inputs": {
+					"campaign_spend_by_date": "google_campaigns.campaign_spend",
+					"campaign_new_customer_count_by_date": "google_campaigns.new_customer_count"
+				}
+			},
+			"aggregate": "formula"
+		},
+		"total_customer_count": {
+			"label": "Google Ads Total Customer Count",
+			"description": "Total number of customers from Google campaigns",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.total_customer_count"
+			}
+		},
+		"cost_per_customer": {
+			"label": "Google Ads Cost per Customer",
+			"description": "Average cost to acquire any customer via Google",
+			"format": "currency",
+			"good": "down",
+			"pro": true,
+			"shapes": {
+				"total": "google_campaigns.totals.cost_per_customer"
+			}
+		},
+		"campaign_add_to_carts_by_date": {
+			"label": "Google Ad Add To Carts",
+			"description": "Total add to cart events reported by the Google API.",
+			"format": "integer",
+			"good": "up",
+			"pro": true,
+			"shapes": {
+				"over_time": "google_campaigns.data_by_date.campaign_add_to_carts_by_date"
+			}
+		}
+	},
+	"dimensions": {},
+	"lists": {
+		"campaigns": {
+			"label": "Google Campaigns",
+			"source": "google_campaigns.data_table.campaigns",
+			"columns": {
+				"post_id": {
+					"label": "Campaign ID",
+					"description": "Unique campaign post ID",
+					"format": "text"
+				},
+				"campaign_id": {
+					"label": "Google Campaign ID",
+					"description": "Google Ads campaign ID",
+					"format": "text"
+				},
+				"campaign_name": {
+					"label": "Campaign Name",
+					"description": "Name of the Google Ads campaign",
+					"format": "text"
+				},
+				"campaign_ad_account_name": {
+					"label": "Account Name",
+					"description": "Google Ads account name",
+					"format": "text"
+				},
+				"campaign_ad_account_id": {
+					"label": "Account ID",
+					"description": "Google Ads account ID",
+					"format": "text"
+				},
+				"campaign_start": {
+					"label": "Start Date",
+					"description": "Campaign start date",
+					"format": "date"
+				},
+				"campaign_stop": {
+					"label": "End Date",
+					"description": "Campaign end date",
+					"format": "date"
+				},
+				"campaign_days_active": {
+					"label": "Days Active",
+					"description": "Number of days campaign has been active",
+					"format": "integer"
+				},
+				"campaign_last_updated_unix": {
+					"label": "Last Updated",
+					"description": "Last update timestamp",
+					"format": "datetime"
+				},
+				"campaign_status": {
+					"label": "Status",
+					"description": "Campaign status (ENABLED, PAUSED, etc.)",
+					"format": "badge"
+				},
+				"campaign_currency": {
+					"label": "Currency",
+					"description": "Campaign currency",
+					"format": "badge"
+				},
+				"campaign_converted": {
+					"label": "Converted",
+					"description": "Whether campaign has conversions",
+					"format": "boolean"
+				},
+				"campaign_spend": {
+					"label": "Spend",
+					"description": "Total campaign spend",
+					"format": "currency"
+				},
+				"campaign_spend_unconverted": {
+					"label": "Spend (Unconverted)",
+					"description": "Campaign spend without conversion tracking",
+					"format": "currency"
+				},
+				"campaign_impressions": {
+					"label": "Impressions",
+					"description": "Total campaign impressions",
+					"format": "integer"
+				},
+				"campaign_clicks": {
+					"label": "Clicks",
+					"description": "Total campaign clicks",
+					"format": "integer"
+				},
+				"campaign_average_cpc": {
+					"label": "Cost Per Click",
+					"description": "Average cost per click",
+					"format": "currency"
+				},
+				"campaign_average_ctr": {
+					"label": "Click Through Rate",
+					"description": "Average click-through rate",
+					"format": "percentage"
+				},
+				"campaign_api_conversions": {
+					"label": "Conversions",
+					"description": "Number of conversions tracked via API",
+					"format": "integer"
+				},
+				"campaign_api_conversion_value": {
+					"label": "Conversion Value",
+					"description": "Total conversion value from API",
+					"format": "currency"
+				},
+				"campaign_api_conversion_rate": {
+					"label": "Conversion Rate",
+					"description": "Conversion rate percentage",
+					"format": "percentage"
+				},
+				"campaign_api_roas": {
+					"label": "ROAS",
+					"description": "Return on ad spend from API data",
+					"format": "decimal"
+				},
+				"campaign_order_revenue": {
+					"label": "Net Sales (Incl. Tax)",
+					"description": "Total net sales from orders attributed to this campaign including tax",
+					"format": "currency"
+				},
+				"campaign_order_costs": {
+					"label": "Order Costs",
+					"description": "Total costs for orders attributed to this campaign",
+					"format": "currency"
+				},
+				"campaign_order_profit": {
+					"label": "Gross Profit",
+					"description": "Total gross profit from orders attributed to this campaign without ad spend subtracted",
+					"format": "currency"
+				},
+				"campaign_order_count": {
+					"label": "Order Count",
+					"description": "Number of orders from campaign",
+					"format": "integer"
+				},
+				"campaign_order_conversion_rate": {
+					"label": "Order Conversion Rate %",
+					"description": "Conversion rate percentage for orders attributed to this campaign",
+					"format": "percentage"
+				},
+				"campaign_cost_per_order": {
+					"label": "Average Cost Per Order",
+					"description": "Average cost per order attributed to this campaign",
+					"format": "currency"
+				},
+				"campaign_total_profit": {
+					"label": "Net Profit",
+					"description": "Total net profit from orders attributed to this campaign with ad spend subtracted",
+					"format": "currency"
+				},
+				"campaign_revenue_roas": {
+					"label": "Net Sales ROAS",
+					"description": "Net sales (including tax) return on ad spend",
+					"format": "decimal"
+				},
+				"campaign_adjusted_roas": {
+					"label": "Net Profit ROAS",
+					"description": "Net profit return on ad spend",
+					"format": "decimal"
+				},
+				"campaign_adjusted_margin": {
+					"label": "Net Profit Margin %",
+					"description": "Net profit margin percentage for orders attributed to this campaign",
+					"format": "percentage"
+				},
+				"campaign_new_customer_count": {
+					"label": "New Customer Count",
+					"description": "Number of new customers from campaign",
+					"format": "integer"
+				},
+				"campaign_cost_per_new_customer": {
+					"label": "Cost Per New Customer",
+					"description": "Average cost per new customer",
+					"format": "currency"
+				},
+				"campaign_customer_count": {
+					"label": "Customer Count",
+					"description": "Number of unique customers attributed to this campaign",
+					"format": "integer"
+				},
+				"cost_per_customer": {
+					"label": "Cost Per Customer",
+					"description": "Average ad spend per unique customer attributed to this campaign",
+					"format": "currency"
+				}
+			}
+		},
+		"orders": {
+			"label": "Google Orders",
+			"source": "google_campaigns.data_table.orders",
+			"columns": {
+				"order_id": {
+					"label": "Order ID",
+					"description": "Unique order identifier",
+					"format": "text"
+				},
+				"billing_email": {
+					"label": "Customer Email",
+					"description": "Customer billing email address",
+					"format": "text"
+				},
+				"billing_phone": {
+					"label": "Phone Number",
+					"description": "Customer billing phone number",
+					"format": "text"
+				},
+				"billing_first_name": {
+					"label": "First Name",
+					"description": "Customer first name",
+					"format": "text"
+				},
+				"billing_last_name": {
+					"label": "Last Name",
+					"description": "Customer last name",
+					"format": "text"
+				},
+				"billing_country": {
+					"label": "Country",
+					"description": "Customer billing country",
+					"format": "text"
+				},
+				"billing_state": {
+					"label": "State/Province",
+					"description": "Customer billing state or province",
+					"format": "text"
+				},
+				"billing_postcode": {
+					"label": "Postal Code",
+					"description": "Customer billing postal code",
+					"format": "text"
+				},
+				"billing_company": {
+					"label": "Company",
+					"description": "Customer billing company name",
+					"format": "text"
+				},
+				"total_order_revenue_inc_tax_and_refunds": {
+					"label": "Gross Sales",
+					"description": "Total order gross sales including tax and refunds",
+					"format": "currency"
+				},
+				"total_order_revenue": {
+					"label": "Net Sales (Incl. Tax)",
+					"description": "Total order net sales including tax",
+					"format": "currency"
+				},
+				"total_order_revenue_excluding_tax": {
+					"label": "Net Sales (Excl. Tax)",
+					"description": "Total order net sales excluding tax",
+					"format": "currency"
+				},
+				"total_order_revenue_before_coupons": {
+					"label": "Net Sales (Before Coupons)",
+					"description": "Total order net sales before coupon discounts",
+					"format": "currency"
+				},
+				"total_order_revenue_before_product_discounts": {
+					"label": "Net Sales (Before Product Discounts)",
+					"description": "Total order net sales before product discounts",
+					"format": "currency"
+				},
+				"total_order_revenue_before_discounts": {
+					"label": "Net Sales (Before All Discounts)",
+					"description": "Total order net sales before all discounts",
+					"format": "currency"
+				},
+				"total_order_revenue_before_refunds": {
+					"label": "Net Sales (Before Refunds)",
+					"description": "Total order net sales before refunds",
+					"format": "currency"
+				},
+				"total_order_cost": {
+					"label": "Total Cost",
+					"description": "Total order cost including all costs",
+					"format": "currency"
+				},
+				"total_product_cost_of_goods": {
+					"label": "Product COGS",
+					"description": "Total product cost of goods sold",
+					"format": "currency"
+				},
+				"total_product_cost": {
+					"label": "Product Cost",
+					"description": "Total product cost including custom costs",
+					"format": "currency"
+				},
+				"total_shipping_cost": {
+					"label": "Shipping Cost",
+					"description": "Total shipping cost",
+					"format": "currency"
+				},
+				"payment_gateway_cost": {
+					"label": "Payment Gateway Cost",
+					"description": "Payment gateway processing cost",
+					"format": "currency"
+				},
+				"total_custom_order_costs": {
+					"label": "Custom Order Costs",
+					"description": "Total custom order costs",
+					"format": "currency"
+				},
+				"total_product_custom_costs": {
+					"label": "Custom Product Costs",
+					"description": "Total custom product costs",
+					"format": "currency"
+				},
+				"total_order_profit": {
+					"label": "Gross Profit",
+					"description": "Total order gross profit",
+					"format": "currency"
+				},
+				"total_order_margin": {
+					"label": "Gross Profit Margin %",
+					"description": "Total order gross profit margin percentage",
+					"format": "percentage"
+				},
+				"total_product_profit": {
+					"label": "Product Gross Profit",
+					"description": "Total product gross profit",
+					"format": "currency"
+				},
+				"total_order_tax": {
+					"label": "Sales Tax",
+					"description": "Total order sales tax amount",
+					"format": "currency"
+				},
+				"total_shipping_charged": {
+					"label": "Shipping Charged",
+					"description": "Total shipping charged to customer",
+					"format": "currency"
+				},
+				"shipping_method_name": {
+					"label": "Shipping Method",
+					"description": "Shipping method used for this order",
+					"format": "text"
+				},
+				"total_product_revenue_at_rrp": {
+					"label": "Gross Sales At RRP",
+					"description": "Total product revenue at recommended retail price",
+					"format": "currency"
+				},
+				"total_product_revenue": {
+					"label": "Net Sales (Incl. Tax)",
+					"description": "Total product net sales including tax",
+					"format": "currency"
+				},
+				"total_product_revenue_ex_tax": {
+					"label": "Net Sales (Excl. Tax)",
+					"description": "Total product net sales excluding tax",
+					"format": "currency"
+				},
+				"total_qty_sold": {
+					"label": "Quantity Sold",
+					"description": "Total quantity of products sold",
+					"format": "integer"
+				},
+				"total_skus_sold": {
+					"label": "SKUs Sold",
+					"description": "Total number of unique SKUs sold",
+					"format": "integer"
+				},
+				"total_coupon_discounts": {
+					"label": "Coupon Discounts",
+					"description": "Total coupon discount amount",
+					"format": "currency"
+				},
+				"total_coupon_discount_percent": {
+					"label": "Coupon Discount %",
+					"description": "Total coupon discount percentage",
+					"format": "percentage"
+				},
+				"total_product_discounts": {
+					"label": "Product Discounts",
+					"description": "Total product discount amount",
+					"format": "currency"
+				},
+				"total_product_discount_percent": {
+					"label": "Product Discount %",
+					"description": "Total product discount percentage",
+					"format": "percentage"
+				},
+				"total_order_discounts": {
+					"label": "Order Discounts",
+					"description": "Total order discount amount",
+					"format": "currency"
+				},
+				"total_order_discount_percent": {
+					"label": "Order Discount %",
+					"description": "Total order discount percentage",
+					"format": "percentage"
+				},
+				"created_via": {
+					"label": "Created Via",
+					"description": "How the order was created",
+					"format": "badge"
+				},
+				"order_type": {
+					"label": "Order Type",
+					"description": "Type of order",
+					"format": "badge"
+				},
+				"order_status": {
+					"label": "Order Status",
+					"description": "Current order status",
+					"format": "badge"
+				},
+				"date_paid": {
+					"label": "Date Paid",
+					"description": "Date when order was paid (UTC unix timestamp)",
+					"format": "datetime"
+				},
+				"date_paid_local": {
+					"label": "Date Paid (Local)",
+					"description": "Date when order was paid in the site timezone",
+					"format": "datetime"
+				},
+				"date_created": {
+					"label": "Date Created",
+					"description": "Date when order was created (UTC unix timestamp)",
+					"format": "datetime"
+				},
+				"date_created_local": {
+					"label": "Date Created (Local)",
+					"description": "Date when order was created in the site timezone",
+					"format": "datetime"
+				},
+				"is_paid": {
+					"label": "Is Paid",
+					"description": "Whether the order is paid",
+					"format": "boolean"
+				},
+				"payment_gateway": {
+					"label": "Payment Gateway",
+					"description": "Payment gateway used",
+					"format": "text"
+				},
+				"landing_page_url": {
+					"label": "Landing Page",
+					"description": "Landing page URL",
+					"format": "url"
+				},
+				"referral_source_url": {
+					"label": "Referral Source URL",
+					"description": "Referral source URL",
+					"format": "url"
+				},
+				"device_type": {
+					"label": "Device Type",
+					"description": "Device type used for order",
+					"format": "badge"
+				},
+				"device_browser": {
+					"label": "Browser",
+					"description": "Browser used for order",
+					"format": "badge"
+				},
+				"campaign_name": {
+					"label": "Campaign Name",
+					"description": "Campaign name",
+					"format": "text"
+				},
+				"traffic_source": {
+					"label": "Traffic Source",
+					"description": "Traffic source",
+					"format": "badge"
+				},
+				"order_currency": {
+					"label": "Currency",
+					"description": "Order currency",
+					"format": "badge"
+				},
+				"is_parent_subscription": {
+					"label": "Parent Subscription",
+					"description": "Whether this is a parent subscription order",
+					"format": "boolean"
+				},
+				"is_renewal_subscription_order": {
+					"label": "Renewal Order",
+					"description": "Whether this is a renewal subscription order",
+					"format": "boolean"
+				},
+				"is_registered_user": {
+					"label": "Registered User",
+					"description": "Whether customer is a registered user",
+					"format": "boolean"
+				},
+				"new_returning_customer": {
+					"label": "Customer Type",
+					"description": "Whether customer is new or returning",
+					"format": "badge"
+				},
+				"customer_id": {
+					"label": "Customer ID",
+					"description": "Customer ID",
+					"format": "text"
+				},
+				"user_id": {
+					"label": "User ID",
+					"description": "User ID",
+					"format": "text"
+				},
+				"refund_order_id": {
+					"label": "Refund Order ID",
+					"description": "ID of refund order",
+					"format": "text"
+				},
+				"total_refund_amount": {
+					"label": "Refund Amount",
+					"description": "Total refund amount",
+					"format": "currency"
+				},
+				"total_refund_quantity": {
+					"label": "Refund Quantity",
+					"description": "Total quantity refunded",
+					"format": "integer"
+				},
+				"total_refund_sku_count": {
+					"label": "Refund SKU Count",
+					"description": "Total number of SKUs refunded",
+					"format": "integer"
+				},
+				"full_refund": {
+					"label": "Full Refund",
+					"description": "Whether this is a full refund",
+					"format": "boolean"
+				},
+				"partial_refund": {
+					"label": "Partial Refund",
+					"description": "Whether this is a partial refund",
+					"format": "boolean"
+				},
+				"coupons_used": {
+					"label": "Coupons Used",
+					"description": "Array of coupons used in this order",
+					"format": "array"
+				},
+				"product_data": {
+					"label": "Product Data",
+					"description": "Detailed product data for this order",
+					"format": "array"
+				},
+				"tax_data": {
+					"label": "Tax Data",
+					"description": "Detailed tax data for this order",
+					"format": "array"
+				}
+			}
+		},
+		"products": {
+			"label": "Google Products Sold",
+			"source": "google_campaigns.data_table.products",
+			"columns": {
+				"product_name": {
+					"label": "Product Name",
+					"description": "Name of the product",
+					"format": "text"
+				},
+				"product_sku": {
+					"label": "SKU",
+					"description": "Product SKU (Stock Keeping Unit)",
+					"format": "text"
+				},
+				"product_id": {
+					"label": "Product ID",
+					"description": "Unique product identifier",
+					"format": "text"
+				},
+				"total_product_revenue": {
+					"label": "Net Sales (Incl. Tax)",
+					"description": "Total net sales from this product including tax",
+					"format": "currency"
+				},
+				"total_product_revenue_excluding_tax": {
+					"label": "Net Sales (Excl. Tax)",
+					"description": "Total net sales from this product excluding tax",
+					"format": "currency"
+				},
+				"total_product_cost": {
+					"label": "Total Cost",
+					"description": "Total product cost",
+					"format": "currency"
+				},
+				"total_product_profit": {
+					"label": "Product Gross Profit",
+					"description": "Total product gross profit",
+					"format": "currency"
+				},
+				"total_qty_sold": {
+					"label": "Quantity Sold",
+					"description": "Total quantity of product sold",
+					"format": "integer"
+				},
+				"total_times_sold": {
+					"label": "Times Sold",
+					"description": "Total number of times product was sold",
+					"format": "integer"
+				},
+				"average_margin": {
+					"label": "Gross Profit Margin %",
+					"description": "Average gross profit margin percentage",
+					"format": "percentage"
+				}
+			}
+		}
+	},
+	"filters": {
+		"campaign": {
+			"label": "Campaign",
+			"description": "Filter by campaign",
+			"type": "multi_select",
+			"data_source": "localized",
+			"localized_key": "google_campaigns.campaigns"
+		}
+	}
+}

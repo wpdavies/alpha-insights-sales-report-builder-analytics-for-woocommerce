@@ -1,0 +1,416 @@
+{
+    "template_id": "customers",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "Renamed from Customer Activity.",
+                "New: returning share, repeat buying, guest vs registered, revenue by state.",
+                "Device and browser moved to Website Overview."
+            ]
+        }
+    ],
+    "schema": 2,
+    "dashboard_id": "customers",
+    "name": "Customers",
+    "menu_order": "30",
+    "filters": {
+        "date_preset": "last_30_days",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": "previous_period",
+        "data_filters": []
+    },
+    "report_category": "customers",
+    "appear_in_menu": true,
+    "realtime_data": false,
+    "icon": "people",
+    "color": "accent",
+    "widgets": [
+        {
+            "id": "tpl_da97dcd49d14",
+            "display": "number",
+            "title": "Customers",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "customers.customer_count_by_email_address",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "customers.orders_per_customer",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_2323e6e93605",
+            "display": "number",
+            "title": "New Customers",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "customers.new_customer_count",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "customers.new_customer_percentage",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_fce4179523ff",
+            "display": "number",
+            "title": "Returning",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "customers.returning_customer_percentage",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "customers.returning_customer_count",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_cd2191a8b120",
+            "display": "number",
+            "title": "Revenue per Customer",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "customers.average_customer_value_revenue",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "customers.average_customer_value_profit",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_1757914282912_g1rwv3r5d",
+            "display": "line",
+            "title": "Orders: New vs Returning",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "customers.unique_customer_orders_by_date",
+                        "shape": "over_time"
+                    },
+                    {
+                        "metric": "customers.new_customer_orders_by_date",
+                        "shape": "over_time",
+                        "label": "New Customers"
+                    },
+                    {
+                        "metric": "customers.returning_customer_orders_by_date",
+                        "shape": "over_time",
+                        "label": "Returning Customers"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 2,
+                    "w": 12,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "tpl_f6205f81fb2f",
+            "display": "table",
+            "title": "New vs Returning",
+            "data": {
+                "metrics": [],
+                "split_by": "customers.new_vs_returning_data",
+                "columns": [
+                    "distinct_count",
+                    "total_order_count",
+                    "total_revenue",
+                    "average_order_value",
+                    "margin_percentage"
+                ]
+            },
+            "options": {
+                "compact": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 8,
+                    "w": 8,
+                    "h": 3
+                }
+            }
+        },
+        {
+            "id": "tpl_2078e20b8853",
+            "display": "metric_list",
+            "title": "Repeat Buying",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "customers.customer_count_purchased_more_than_once",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "customers.orders_per_customer",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "customers.products_purchased_per_customer",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 8,
+                    "y": 8,
+                    "w": 4,
+                    "h": 3
+                }
+            }
+        },
+        {
+            "id": "tpl_f25c97c13b43",
+            "display": "table",
+            "title": "Guest vs Registered",
+            "data": {
+                "metrics": [],
+                "split_by": "customers.guest_vs_registered_data",
+                "columns": [
+                    "distinct_count",
+                    "total_order_count",
+                    "total_revenue",
+                    "average_order_value",
+                    "margin_percentage"
+                ]
+            },
+            "options": {
+                "compact": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 11,
+                    "w": 12,
+                    "h": 3
+                }
+            }
+        },
+        {
+            "id": "tpl_6a8bd810fd82",
+            "display": "heading",
+            "title": "Where They Are",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 14,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "tpl_3db40428c01d",
+            "display": "ranked_bars",
+            "title": "Revenue By Country",
+            "data": {
+                "metrics": [],
+                "split_by": "customers.country_location_data",
+                "columns": [
+                    "total_revenue"
+                ]
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 15,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "tpl_b8bed314ae4d",
+            "display": "ranked_bars",
+            "title": "Revenue By State",
+            "data": {
+                "metrics": [],
+                "split_by": "customers.state_location_data",
+                "columns": [
+                    "total_revenue"
+                ]
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 15,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "tpl_30ece9cb5f8f",
+            "display": "heading",
+            "title": "Top Customers",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 20,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "tpl_28f3e20296cf",
+            "display": "table",
+            "title": "Customers",
+            "data": {
+                "metrics": [],
+                "list": "customers.customers",
+                "columns": [
+                    "billing_first_name",
+                    "billing_last_name",
+                    "billing_email",
+                    "billing_country",
+                    "total_order_count",
+                    "total_revenue",
+                    "total_profit",
+                    "average_order_value"
+                ],
+                "sort": {
+                    "by": "total_revenue",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "compact": true,
+                "searchable": true,
+                "page_size": 25
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 21,
+                    "w": 12,
+                    "h": 8
+                }
+            }
+        },
+        {
+            "id": "tpl_d385a2bf6073",
+            "display": "note",
+            "title": "Do they come back?",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "text": "Repeat rates and customer value by the month customers first bought are in Customer Retention.",
+                "links": [
+                    {
+                        "label": "Customer Retention",
+                        "report": "retention"
+                    },
+                    {
+                        "label": "Marketing Overview",
+                        "report": "marketing-overview"
+                    }
+                ]
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 29,
+                    "w": 12,
+                    "h": 2
+                }
+            }
+        }
+    ],
+    "description": "Who buys: new and returning customers, repeat buying, guest or registered, and where they are."
+}

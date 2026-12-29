@@ -1,0 +1,1148 @@
+{
+	"entity": "orders",
+	"label": "Orders",
+	"group": "sales",
+	"pro": false,
+	"metrics": {
+		"total_order_count": {
+			"label": "Total Order Count",
+			"description": "Total number of orders in the period",
+			"format": "integer",
+			"good": "up",
+			"synonyms": [
+				"orders",
+				"sales count",
+				"transactions"
+			],
+			"popular": true,
+			"shapes": {
+				"total": "orders.totals.total_order_count",
+				"over_time": "orders.data_by_date.order_count_by_date"
+			}
+		},
+		"total_order_revenue_inc_tax_and_refunds": {
+			"label": "Gross Sales",
+			"description": "Total sales revenue including tax and refunds. This is the total revenue before any deductions.",
+			"format": "currency",
+			"good": "up",
+			"synonyms": [
+				"gross revenue",
+				"total sales"
+			],
+			"shapes": {
+				"total": "orders.totals.total_order_revenue_inc_tax_and_refunds",
+				"over_time": "orders.data_by_date.gross_revenue_inc_tax_by_date",
+				"over_time_by": {
+					"acquisition_channel": "orders.data_by_date.revenue_by_traffic_type_by_date"
+				}
+			}
+		},
+		"total_order_revenue": {
+			"label": "Net Sales (Incl. Tax)",
+			"description": "Total sales revenue including tax with refunds subtracted.",
+			"format": "currency",
+			"good": "up",
+			"synonyms": [
+				"sales",
+				"revenue",
+				"turnover",
+				"income",
+				"takings"
+			],
+			"shapes": {
+				"total": "orders.totals.total_order_revenue",
+				"over_time": "orders.data_by_date.revenue_by_date"
+			}
+		},
+		"total_order_revenue_ex_tax": {
+			"label": "Net Sales (Excl. Tax)",
+			"description": "Total sales revenue excluding tax with refunds subtracted.",
+			"format": "currency",
+			"good": "up",
+			"synonyms": [
+				"sales ex tax",
+				"revenue ex gst",
+				"net revenue"
+			],
+			"popular": true,
+			"shapes": {
+				"total": "orders.totals.total_order_revenue_ex_tax",
+				"over_time": "orders.data_by_date.revenue_excluding_tax_by_date"
+			}
+		},
+		"total_order_tax": {
+			"label": "Sales Tax Owed",
+			"description": "Taxes collected, with refunded taxes subtracted.",
+			"format": "currency",
+			"good": "neutral",
+			"shapes": {
+				"total": "orders.totals.total_order_tax"
+			}
+		},
+		"total_tax_collected": {
+			"label": "Total Sales Taxes Collected",
+			"description": "Total tax collected on sales, regardless of whether refunds have been applied.",
+			"format": "currency",
+			"good": "neutral",
+			"shapes": {
+				"total": "orders.totals.total_tax_collected"
+			}
+		},
+		"total_order_cost": {
+			"label": "Total Order Cost",
+			"description": "Total cost of all orders, including cost of goods, shipping costs, payment gateway fees and custom costs.",
+			"format": "currency",
+			"good": "down",
+			"shapes": {
+				"total": "orders.totals.total_order_cost"
+			}
+		},
+		"total_order_profit": {
+			"label": "Gross Profit",
+			"description": "Net Sales minus Total Order Cost.",
+			"format": "currency",
+			"good": "up",
+			"synonyms": [
+				"profit",
+				"margin dollars",
+				"earnings"
+			],
+			"popular": true,
+			"shapes": {
+				"total": "orders.totals.total_order_profit",
+				"over_time": "orders.data_by_date.profit_by_date"
+			}
+		},
+		"total_freight_recovery": {
+			"label": "Total Freight Recovery",
+			"description": "Total freight charges recovered from customers.",
+			"format": "currency",
+			"good": "up",
+			"shapes": {
+				"total": "orders.totals.total_freight_recovery"
+			}
+		},
+		"total_freight_cost": {
+			"label": "Total Freight Cost",
+			"description": "Total freight costs incurred.",
+			"format": "currency",
+			"good": "down",
+			"shapes": {
+				"total": "orders.totals.total_freight_cost"
+			}
+		},
+		"total_payment_gateway_costs": {
+			"label": "Total Payment Gateway Costs",
+			"description": "Total payment gateway transaction fees",
+			"format": "currency",
+			"good": "down",
+			"shapes": {
+				"total": "orders.totals.total_payment_gateway_costs"
+			}
+		},
+		"total_custom_order_costs": {
+			"label": "Total Custom Order Costs",
+			"description": "Total custom order costs if set, e.g. commission fees, fulfillment fees, etc.",
+			"format": "currency",
+			"good": "down",
+			"shapes": {
+				"total": "orders.totals.total_custom_order_costs"
+			}
+		},
+		"total_custom_product_costs": {
+			"label": "Total Custom Product Costs",
+			"description": "Total custom product costs if set, e.g. custom gift wrapping, etc.",
+			"format": "currency",
+			"good": "down",
+			"shapes": {
+				"total": "orders.totals.total_custom_product_costs"
+			}
+		},
+		"total_product_cost_of_goods": {
+			"label": "Total Product Cost of Goods",
+			"description": "Total cost of goods for products",
+			"format": "currency",
+			"good": "down",
+			"synonyms": [
+				"cogs",
+				"cost of sales"
+			],
+			"shapes": {
+				"total": "orders.totals.total_product_cost_of_goods"
+			}
+		},
+		"cost_percentage_of_revenue": {
+			"label": "Cost As a Percentage of Revenue",
+			"description": "Cost as percentage of total revenue",
+			"format": "percentage",
+			"good": "down",
+			"shapes": {
+				"total": "orders.totals.cost_percentage_of_revenue"
+			}
+		},
+		"average_order_margin": {
+			"label": "Gross Profit Margin %",
+			"description": "Average gross profit margin percentage calculated as Gross Profit / Net Sales.",
+			"format": "percentage",
+			"good": "up",
+			"synonyms": [
+				"margin",
+				"profit margin",
+				"gp%"
+			],
+			"popular": true,
+			"shapes": {
+				"total": "orders.totals.average_order_margin",
+				"over_time": "orders.data_by_date.average_order_margin_by_date"
+			},
+			"formula": {
+				"expression": "profit_by_date / revenue_excluding_tax_by_date",
+				"inputs": {
+					"profit_by_date": "orders.total_order_profit",
+					"revenue_excluding_tax_by_date": "orders.total_order_revenue_ex_tax"
+				},
+				"multiply": 100
+			},
+			"aggregate": "formula"
+		},
+		"average_order_revenue": {
+			"label": "Average Order Value (Incl. Tax)",
+			"description": "Average order value calculated as net sales (including tax) divided by order count.",
+			"format": "currency",
+			"good": "up",
+			"synonyms": [
+				"aov",
+				"basket size",
+				"average sale"
+			],
+			"popular": true,
+			"shapes": {
+				"total": "orders.totals.average_order_revenue",
+				"over_time": "orders.data_by_date.average_order_value_by_date"
+			},
+			"formula": {
+				"expression": "revenue_by_date / order_count_by_date",
+				"inputs": {
+					"revenue_by_date": "orders.total_order_revenue",
+					"order_count_by_date": "orders.total_order_count"
+				}
+			},
+			"aggregate": "formula"
+		},
+		"average_order_cost": {
+			"label": "Average Cost Per Order",
+			"description": "Average cost per order",
+			"format": "currency",
+			"good": "down",
+			"shapes": {
+				"total": "orders.totals.average_order_cost"
+			}
+		},
+		"average_line_items_per_order": {
+			"label": "Average Line Items Per Order",
+			"description": "Average number of line items per order",
+			"format": "decimal",
+			"good": "up",
+			"shapes": {
+				"total": "orders.totals.average_line_items_per_order"
+			}
+		},
+		"average_order_profit": {
+			"label": "Average Gross Profit Per Order",
+			"description": "Average gross profit per order, calculated as Gross Profit / Order Count.",
+			"format": "currency",
+			"good": "up",
+			"shapes": {
+				"total": "orders.totals.average_order_profit"
+			}
+		},
+		"daily_average_order_count": {
+			"label": "Daily Average Order Count",
+			"description": "Average number of orders per day",
+			"format": "decimal",
+			"good": "up",
+			"shapes": {
+				"total": "orders.totals.daily_average_order_count"
+			}
+		},
+		"daily_average_order_revenue": {
+			"label": "Daily Average Net Sales (Incl. Tax)",
+			"description": "Average daily net sales (including tax) per order, calculated as Net Sales (including tax) / Order Count.",
+			"format": "currency",
+			"good": "up",
+			"shapes": {
+				"total": "orders.totals.daily_average_order_revenue"
+			}
+		},
+		"daily_average_order_cost": {
+			"label": "Daily Average Cost Per Order",
+			"description": "Average daily order cost",
+			"format": "currency",
+			"good": "down",
+			"shapes": {
+				"total": "orders.totals.daily_average_order_cost"
+			}
+		},
+		"daily_average_order_profit": {
+			"label": "Daily Average Gross Profit Per Order",
+			"description": "Average daily order profit",
+			"format": "currency",
+			"good": "up",
+			"shapes": {
+				"total": "orders.totals.daily_average_order_profit"
+			}
+		},
+		"total_order_revenue_before_coupons": {
+			"label": "Total Revenue Before Coupons",
+			"description": "Total revenue before coupon discounts",
+			"format": "currency",
+			"good": "neutral",
+			"shapes": {
+				"total": "orders.totals.total_order_revenue_before_coupons"
+			}
+		},
+		"total_order_discount_amount": {
+			"label": "Total Order Discount Amount",
+			"description": "Total amount discounted from orders",
+			"format": "currency",
+			"good": "neutral",
+			"shapes": {
+				"total": "orders.totals.total_order_discount_amount"
+			}
+		},
+		"total_order_revenue_before_discounts": {
+			"label": "Total Revenue Before Discounts",
+			"description": "Total revenue before all discounts",
+			"format": "currency",
+			"good": "neutral",
+			"shapes": {
+				"total": "orders.totals.total_order_revenue_before_discounts"
+			}
+		},
+		"average_order_discount_percent": {
+			"label": "Average Order Discount %",
+			"description": "Average discount percentage per order",
+			"format": "percentage",
+			"good": "neutral",
+			"shapes": {
+				"total": "orders.totals.average_order_discount_percent"
+			}
+		},
+		"orders_with_discount": {
+			"label": "Orders with Discount",
+			"description": "Number of orders with discounts applied",
+			"format": "integer",
+			"good": "neutral",
+			"shapes": {
+				"total": "orders.totals.orders_with_discount"
+			}
+		},
+		"discounted_order_percent": {
+			"label": "Discounted Order %",
+			"description": "Percentage of orders with discounts",
+			"format": "percentage",
+			"good": "neutral",
+			"shapes": {
+				"total": "orders.totals.discounted_order_percent"
+			}
+		}
+	},
+	"dimensions": {
+		"order_status_data": {
+			"id": "order_status",
+			"label": "Order status",
+			"description": "A number of sales data fields per order status.",
+			"source": "orders.categorized_data.order_status_data",
+			"fields": {
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "orders.total_order_revenue"
+				},
+				"total_cost": {
+					"label": "Total Cost",
+					"format": "currency",
+					"metric": "orders.total_order_cost"
+				},
+				"total_profit": {
+					"label": "Total Profit",
+					"format": "currency",
+					"metric": "orders.total_order_profit"
+				},
+				"total_order_count": {
+					"label": "Total Order Count",
+					"format": "integer",
+					"metric": "orders.total_order_count"
+				},
+				"margin_percentage": {
+					"label": "Margin %",
+					"format": "percentage",
+					"metric": "orders.average_order_margin"
+				},
+				"average_order_value": {
+					"label": "Average Order Value",
+					"format": "currency",
+					"metric": "orders.average_order_revenue"
+				},
+				"percent_of_revenue": {
+					"label": "Percent Of Revenue",
+					"format": "percentage"
+				},
+				"percent_of_orders": {
+					"label": "Percent Of Orders",
+					"format": "percentage"
+				}
+			}
+		},
+		"custom_order_cost_data": {
+			"id": "custom_order_cost",
+			"label": "Custom order cost",
+			"description": "Breakdown of custom order costs by total amount.",
+			"source": "orders.categorized_data.custom_order_cost_data",
+			"value_metric": "orders.total_custom_order_costs",
+			"value_format": "currency"
+		},
+		"payment_gateway_data": {
+			"id": "payment_gateway",
+			"label": "Payment gateway",
+			"description": "A number of sales data fields per payment gateway.",
+			"source": "orders.categorized_data.payment_gateway_data",
+			"fields": {
+				"order_count": {
+					"label": "Order Count",
+					"format": "integer",
+					"metric": "orders.total_order_count"
+				},
+				"revenue": {
+					"label": "Revenue",
+					"format": "currency",
+					"metric": "orders.total_order_revenue"
+				},
+				"gateway_fees": {
+					"label": "Gateway Fees",
+					"format": "currency",
+					"metric": "orders.total_payment_gateway_costs"
+				},
+				"percent_of_orders": {
+					"label": "Percent Of Orders",
+					"format": "percentage"
+				},
+				"percent_of_revenue": {
+					"label": "Percent Of Revenue",
+					"format": "percentage"
+				},
+				"average_order_value": {
+					"label": "Average Order Value",
+					"format": "currency",
+					"metric": "orders.average_order_revenue"
+				}
+			}
+		},
+		"order_cost_breakdown": {
+			"id": "order_cost_type",
+			"label": "Order cost type",
+			"description": "Breakdown of order costs.",
+			"source": "orders.categorized_data.order_cost_breakdown",
+			"value_metric": "orders.total_order_cost",
+			"value_format": "currency"
+		},
+		"acquisition_traffic_type": {
+			"id": "acquisition_channel",
+			"label": "Acquisition channel",
+			"description": "A number of sales data fields per traffic type, e.g. social, direct etc.",
+			"source": "orders.categorized_data.acquisition_traffic_type",
+			"fields": {
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "orders.total_order_revenue"
+				},
+				"total_cost": {
+					"label": "Total Cost",
+					"format": "currency",
+					"metric": "orders.total_order_cost"
+				},
+				"total_profit": {
+					"label": "Total Profit",
+					"format": "currency",
+					"metric": "orders.total_order_profit"
+				},
+				"total_order_count": {
+					"label": "Total Order Count",
+					"format": "integer",
+					"metric": "orders.total_order_count"
+				},
+				"margin_percentage": {
+					"label": "Margin %",
+					"format": "percentage",
+					"metric": "orders.average_order_margin"
+				},
+				"average_order_value": {
+					"label": "Average Order Value",
+					"format": "currency",
+					"metric": "orders.average_order_revenue"
+				},
+				"percent_of_revenue": {
+					"label": "Percent Of Revenue",
+					"format": "percentage"
+				}
+			}
+		},
+		"acquisition_query_parameter_keys": {
+			"id": "query_parameter_key",
+			"label": "Query parameter",
+			"description": "A number of sales data fields per query parameter key for the landing page of that session.",
+			"source": "orders.categorized_data.acquisition_query_parameter_keys",
+			"overlapping": true,
+			"fields": {
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "orders.total_order_revenue"
+				},
+				"total_cost": {
+					"label": "Total Cost",
+					"format": "currency",
+					"metric": "orders.total_order_cost"
+				},
+				"total_profit": {
+					"label": "Total Profit",
+					"format": "currency",
+					"metric": "orders.total_order_profit"
+				},
+				"total_order_count": {
+					"label": "Total Order Count",
+					"format": "integer",
+					"metric": "orders.total_order_count"
+				},
+				"margin_percentage": {
+					"label": "Margin %",
+					"format": "percentage",
+					"metric": "orders.average_order_margin"
+				},
+				"average_order_value": {
+					"label": "Average Order Value",
+					"format": "currency",
+					"metric": "orders.average_order_revenue"
+				},
+				"percent_of_revenue": {
+					"label": "Percent Of Revenue",
+					"format": "percentage"
+				}
+			}
+		},
+		"acquisition_query_parameter_values": {
+			"id": "query_parameter_value",
+			"label": "Query parameter value",
+			"description": "A number of sales data fields per query parameter value for the landing page of that given session.",
+			"source": "orders.categorized_data.acquisition_query_parameter_values",
+			"overlapping": true,
+			"fields": {
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "orders.total_order_revenue"
+				},
+				"total_cost": {
+					"label": "Total Cost",
+					"format": "currency",
+					"metric": "orders.total_order_cost"
+				},
+				"total_profit": {
+					"label": "Total Profit",
+					"format": "currency",
+					"metric": "orders.total_order_profit"
+				},
+				"total_order_count": {
+					"label": "Total Order Count",
+					"format": "integer",
+					"metric": "orders.total_order_count"
+				},
+				"margin_percentage": {
+					"label": "Margin %",
+					"format": "percentage",
+					"metric": "orders.average_order_margin"
+				},
+				"average_order_value": {
+					"label": "Average Order Value",
+					"format": "currency",
+					"metric": "orders.average_order_revenue"
+				},
+				"percent_of_revenue": {
+					"label": "Percent Of Revenue",
+					"format": "percentage"
+				}
+			}
+		},
+		"acquisition_landing_page": {
+			"id": "landing_page",
+			"label": "Landing page",
+			"description": "A number of sales data fields per landing page of that given session.",
+			"source": "orders.categorized_data.acquisition_landing_page",
+			"fields": {
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "orders.total_order_revenue"
+				},
+				"total_cost": {
+					"label": "Total Cost",
+					"format": "currency",
+					"metric": "orders.total_order_cost"
+				},
+				"total_profit": {
+					"label": "Total Profit",
+					"format": "currency",
+					"metric": "orders.total_order_profit"
+				},
+				"total_order_count": {
+					"label": "Total Order Count",
+					"format": "integer",
+					"metric": "orders.total_order_count"
+				},
+				"margin_percentage": {
+					"label": "Margin %",
+					"format": "percentage",
+					"metric": "orders.average_order_margin"
+				},
+				"average_order_value": {
+					"label": "Average Order Value",
+					"format": "currency",
+					"metric": "orders.average_order_revenue"
+				},
+				"percent_of_revenue": {
+					"label": "Percent Of Revenue",
+					"format": "percentage"
+				}
+			}
+		},
+		"acquisition_referral_source": {
+			"id": "referral_source",
+			"label": "Referral source",
+			"description": "A number of sales data fields per referral source of that given session.",
+			"source": "orders.categorized_data.acquisition_referral_source",
+			"fields": {
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "orders.total_order_revenue"
+				},
+				"total_cost": {
+					"label": "Total Cost",
+					"format": "currency",
+					"metric": "orders.total_order_cost"
+				},
+				"total_profit": {
+					"label": "Total Profit",
+					"format": "currency",
+					"metric": "orders.total_order_profit"
+				},
+				"total_order_count": {
+					"label": "Total Order Count",
+					"format": "integer",
+					"metric": "orders.total_order_count"
+				},
+				"margin_percentage": {
+					"label": "Margin %",
+					"format": "percentage",
+					"metric": "orders.average_order_margin"
+				},
+				"average_order_value": {
+					"label": "Average Order Value",
+					"format": "currency",
+					"metric": "orders.average_order_revenue"
+				},
+				"percent_of_revenue": {
+					"label": "Percent Of Revenue",
+					"format": "percentage"
+				}
+			}
+		},
+		"acquisition_campaign_name": {
+			"id": "campaign_name",
+			"label": "Campaign name",
+			"description": "A number of sales data fields per campaign name of that given session. This will either use the Meta, Google or UTM Campaign Name.",
+			"source": "orders.categorized_data.acquisition_campaign_name",
+			"fields": {
+				"total_revenue": {
+					"label": "Total Revenue",
+					"format": "currency",
+					"metric": "orders.total_order_revenue"
+				},
+				"total_cost": {
+					"label": "Total Cost",
+					"format": "currency",
+					"metric": "orders.total_order_cost"
+				},
+				"total_profit": {
+					"label": "Total Profit",
+					"format": "currency",
+					"metric": "orders.total_order_profit"
+				},
+				"total_order_count": {
+					"label": "Total Order Count",
+					"format": "integer",
+					"metric": "orders.total_order_count"
+				},
+				"margin_percentage": {
+					"label": "Margin %",
+					"format": "percentage",
+					"metric": "orders.average_order_margin"
+				},
+				"average_order_value": {
+					"label": "Average Order Value",
+					"format": "currency",
+					"metric": "orders.average_order_revenue"
+				},
+				"percent_of_revenue": {
+					"label": "Percent Of Revenue",
+					"format": "percentage"
+				}
+			}
+		},
+		"revenue_by_day_of_week": {
+			"id": "day_of_week",
+			"label": "Day of week",
+			"description": "Revenue distribution across days of the week.",
+			"source": "orders.categorized_data.revenue_by_day_of_week",
+			"value_metric": "orders.total_order_revenue",
+			"value_format": "currency"
+		},
+		"profit_by_day_of_week": {
+			"id": "day_of_week",
+			"label": "Day of week",
+			"description": "Profit distribution across days of the week.",
+			"source": "orders.categorized_data.profit_by_day_of_week",
+			"value_metric": "orders.total_order_profit",
+			"value_format": "currency"
+		},
+		"revenue_by_hour_of_day": {
+			"id": "hour_of_day",
+			"label": "Hour of day",
+			"description": "Revenue distribution across hours of the day.",
+			"source": "orders.categorized_data.revenue_by_hour_of_day",
+			"value_metric": "orders.total_order_revenue",
+			"value_format": "currency"
+		},
+		"profit_by_hour_of_day": {
+			"id": "hour_of_day",
+			"label": "Hour of day",
+			"description": "Profit distribution across hours of the day.",
+			"source": "orders.categorized_data.profit_by_hour_of_day",
+			"value_metric": "orders.total_order_profit",
+			"value_format": "currency"
+		}
+	},
+	"lists": {
+		"orders": {
+			"label": "Orders",
+			"source": "orders.data_table.orders",
+			"columns": {
+				"order_id": {
+					"label": "Order ID",
+					"description": "Unique order identifier",
+					"format": "text"
+				},
+				"billing_email": {
+					"label": "Customer Email",
+					"description": "Customer billing email address",
+					"format": "text"
+				},
+				"billing_phone": {
+					"label": "Phone Number",
+					"description": "Customer billing phone number",
+					"format": "text"
+				},
+				"billing_first_name": {
+					"label": "First Name",
+					"description": "Customer first name",
+					"format": "text"
+				},
+				"billing_last_name": {
+					"label": "Last Name",
+					"description": "Customer last name",
+					"format": "text"
+				},
+				"billing_country": {
+					"label": "Country",
+					"description": "Customer billing country",
+					"format": "text"
+				},
+				"billing_state": {
+					"label": "State/Province",
+					"description": "Customer billing state or province",
+					"format": "text"
+				},
+				"billing_postcode": {
+					"label": "Postal Code",
+					"description": "Customer billing postal code",
+					"format": "text"
+				},
+				"billing_company": {
+					"label": "Company",
+					"description": "Customer billing company name",
+					"format": "text"
+				},
+				"total_order_revenue_inc_tax_and_refunds": {
+					"label": "Gross Sales",
+					"description": "Total order gross sales including tax and refunds",
+					"format": "currency"
+				},
+				"total_order_revenue": {
+					"label": "Net Sales (Incl. Tax)",
+					"description": "Total order net sales including tax",
+					"format": "currency"
+				},
+				"total_order_revenue_excluding_tax": {
+					"label": "Net Sales (Excl. Tax)",
+					"description": "Total order net sales excluding tax",
+					"format": "currency"
+				},
+				"total_order_revenue_before_coupons": {
+					"label": "Net Sales (Before Coupons)",
+					"description": "Total order net sales before coupon discounts",
+					"format": "currency"
+				},
+				"total_order_revenue_before_product_discounts": {
+					"label": "Net Sales (Before Product Discounts)",
+					"description": "Total order net sales before product discounts",
+					"format": "currency"
+				},
+				"total_order_revenue_before_discounts": {
+					"label": "Net Sales (Before All Discounts)",
+					"description": "Total order net sales before all discounts",
+					"format": "currency"
+				},
+				"total_order_revenue_before_refunds": {
+					"label": "Net Sales (Before Refunds)",
+					"description": "Total order net sales before refunds",
+					"format": "currency"
+				},
+				"total_order_cost": {
+					"label": "Total Cost",
+					"description": "Total order cost including all costs",
+					"format": "currency"
+				},
+				"total_product_cost_of_goods": {
+					"label": "Product COGS",
+					"description": "Total product cost of goods sold",
+					"format": "currency"
+				},
+				"total_product_cost": {
+					"label": "Product Cost",
+					"description": "Total product cost including custom costs",
+					"format": "currency"
+				},
+				"total_shipping_cost": {
+					"label": "Shipping Cost",
+					"description": "Total shipping cost",
+					"format": "currency"
+				},
+				"payment_gateway_cost": {
+					"label": "Payment Gateway Cost",
+					"description": "Payment gateway processing cost",
+					"format": "currency"
+				},
+				"total_custom_order_costs": {
+					"label": "Custom Order Costs",
+					"description": "Total custom order costs",
+					"format": "currency"
+				},
+				"total_product_custom_costs": {
+					"label": "Custom Product Costs",
+					"description": "Total custom product costs",
+					"format": "currency"
+				},
+				"total_order_profit": {
+					"label": "Gross Profit",
+					"description": "Total order gross profit",
+					"format": "currency"
+				},
+				"total_order_margin": {
+					"label": "Gross Profit Margin %",
+					"description": "Total order gross profit margin percentage",
+					"format": "percentage"
+				},
+				"total_product_profit": {
+					"label": "Product Gross Profit",
+					"description": "Total product gross profit",
+					"format": "currency"
+				},
+				"total_order_tax": {
+					"label": "Sales Tax",
+					"description": "Total order sales tax amount",
+					"format": "currency"
+				},
+				"total_shipping_charged": {
+					"label": "Shipping Charged",
+					"description": "Total shipping charged to customer",
+					"format": "currency"
+				},
+				"shipping_method_name": {
+					"label": "Shipping Method",
+					"description": "Shipping method used for this order",
+					"format": "text"
+				},
+				"total_product_revenue_at_rrp": {
+					"label": "Gross Sales At RRP",
+					"description": "Total product revenue at recommended retail price",
+					"format": "currency"
+				},
+				"total_product_revenue": {
+					"label": "Net Sales (Incl. Tax)",
+					"description": "Total product net sales including tax",
+					"format": "currency"
+				},
+				"total_product_revenue_ex_tax": {
+					"label": "Net Sales (Excl. Tax)",
+					"description": "Total product net sales excluding tax",
+					"format": "currency"
+				},
+				"total_qty_sold": {
+					"label": "Quantity Sold",
+					"description": "Total quantity of products sold",
+					"format": "integer"
+				},
+				"total_skus_sold": {
+					"label": "SKUs Sold",
+					"description": "Total number of unique SKUs sold",
+					"format": "integer"
+				},
+				"total_coupon_discounts": {
+					"label": "Coupon Discounts",
+					"description": "Total coupon discount amount",
+					"format": "currency"
+				},
+				"total_coupon_discount_percent": {
+					"label": "Coupon Discount %",
+					"description": "Total coupon discount percentage",
+					"format": "percentage"
+				},
+				"total_product_discounts": {
+					"label": "Product Discounts",
+					"description": "Total product discount amount",
+					"format": "currency"
+				},
+				"total_product_discount_percent": {
+					"label": "Product Discount %",
+					"description": "Total product discount percentage",
+					"format": "percentage"
+				},
+				"total_order_discounts": {
+					"label": "Order Discounts",
+					"description": "Total order discount amount",
+					"format": "currency"
+				},
+				"total_order_discount_percent": {
+					"label": "Order Discount %",
+					"description": "Total order discount percentage",
+					"format": "percentage"
+				},
+				"created_via": {
+					"label": "Created Via",
+					"description": "How the order was created",
+					"format": "badge"
+				},
+				"order_type": {
+					"label": "Order Type",
+					"description": "Type of order",
+					"format": "badge"
+				},
+				"order_status": {
+					"label": "Order Status",
+					"description": "Current order status",
+					"format": "badge"
+				},
+				"date_paid": {
+					"label": "Date Paid",
+					"description": "Date when order was paid (UTC unix timestamp)",
+					"format": "datetime"
+				},
+				"date_paid_local": {
+					"label": "Date Paid (Local)",
+					"description": "Date when order was paid in the site timezone",
+					"format": "datetime"
+				},
+				"date_created": {
+					"label": "Date Created",
+					"description": "Date when order was created (UTC unix timestamp)",
+					"format": "datetime"
+				},
+				"date_created_local": {
+					"label": "Date Created (Local)",
+					"description": "Date when order was created in the site timezone",
+					"format": "datetime"
+				},
+				"is_paid": {
+					"label": "Is Paid",
+					"description": "Whether the order is paid",
+					"format": "boolean"
+				},
+				"payment_gateway": {
+					"label": "Payment Gateway",
+					"description": "Payment gateway used",
+					"format": "text"
+				},
+				"landing_page_url": {
+					"label": "Landing Page",
+					"description": "Landing page URL",
+					"format": "url"
+				},
+				"referral_source_url": {
+					"label": "Referral Source URL",
+					"description": "Referral source URL",
+					"format": "url"
+				},
+				"device_type": {
+					"label": "Device Type",
+					"description": "Device type used for order",
+					"format": "badge"
+				},
+				"device_browser": {
+					"label": "Browser",
+					"description": "Browser used for order",
+					"format": "badge"
+				},
+				"campaign_name": {
+					"label": "Campaign Name",
+					"description": "Campaign name",
+					"format": "text"
+				},
+				"traffic_source": {
+					"label": "Traffic Source",
+					"description": "Traffic source",
+					"format": "badge"
+				},
+				"order_currency": {
+					"label": "Currency",
+					"description": "Order currency",
+					"format": "badge"
+				},
+				"is_parent_subscription": {
+					"label": "Parent Subscription",
+					"description": "Whether this is a parent subscription order",
+					"format": "boolean"
+				},
+				"is_renewal_subscription_order": {
+					"label": "Renewal Order",
+					"description": "Whether this is a renewal subscription order",
+					"format": "boolean"
+				},
+				"is_registered_user": {
+					"label": "Registered User",
+					"description": "Whether customer is a registered user",
+					"format": "boolean"
+				},
+				"new_returning_customer": {
+					"label": "Customer Type",
+					"description": "Whether customer is new or returning",
+					"format": "badge"
+				},
+				"customer_id": {
+					"label": "Customer ID",
+					"description": "Customer ID",
+					"format": "text"
+				},
+				"user_id": {
+					"label": "User ID",
+					"description": "User ID",
+					"format": "text"
+				},
+				"refund_order_id": {
+					"label": "Refund Order ID",
+					"description": "ID of refund order",
+					"format": "text"
+				},
+				"total_refund_amount": {
+					"label": "Refund Amount",
+					"description": "Total refund amount",
+					"format": "currency"
+				},
+				"total_refund_quantity": {
+					"label": "Refund Quantity",
+					"description": "Total quantity refunded",
+					"format": "integer"
+				},
+				"total_refund_sku_count": {
+					"label": "Refund SKU Count",
+					"description": "Total number of SKUs refunded",
+					"format": "integer"
+				},
+				"full_refund": {
+					"label": "Full Refund",
+					"description": "Whether this is a full refund",
+					"format": "boolean"
+				},
+				"partial_refund": {
+					"label": "Partial Refund",
+					"description": "Whether this is a partial refund",
+					"format": "boolean"
+				},
+				"coupons_used": {
+					"label": "Coupons Used",
+					"description": "Array of coupons used in this order",
+					"format": "array"
+				},
+				"product_data": {
+					"label": "Product Data",
+					"description": "Detailed product data for this order",
+					"format": "array"
+				},
+				"tax_data": {
+					"label": "Tax Data",
+					"description": "Detailed tax data for this order",
+					"format": "array"
+				}
+			}
+		}
+	},
+	"filters": {
+		"order_status": {
+			"label": "Order Status",
+			"description": "Filter by order status. By default we will include all paid order statuses & refunded orders.",
+			"type": "multi_select",
+			"data_source": "localized",
+			"localized_key": "orders.order_statuses"
+		},
+		"traffic_source": {
+			"label": "Traffic Source",
+			"description": "Filter by traffic source",
+			"type": "multi_select",
+			"data_source": "localized",
+			"localized_key": "orders.traffic_sources"
+		},
+		"device_type": {
+			"label": "Device Type",
+			"description": "Filter by device type",
+			"type": "multi_select",
+			"data_source": "static",
+			"options": [
+				{
+					"value": "desktop",
+					"label": "Desktop"
+				},
+				{
+					"value": "mobile",
+					"label": "Mobile"
+				},
+				{
+					"value": "tablet",
+					"label": "Tablet"
+				}
+			]
+		},
+		"query_parameter_values": {
+			"label": "Query Parameters",
+			"description": "Filter by query string key-value pairs (any parameter). Start typing to load suggestions from your orders. Multiple pairs use OR logic.",
+			"type": "query_parameter_key_value",
+			"data_source": "ajax_query_parameters",
+			"ajax_source": "orders",
+			"allow_custom_values": true
+		},
+		"ignore_refunds": {
+			"label": "Ignore refunds",
+			"description": "Treat sales as if refunds did not occur: refund metrics stay empty and orders with partial refunds are recalculated without refund adjustments.",
+			"type": "toggle"
+		}
+	}
+}

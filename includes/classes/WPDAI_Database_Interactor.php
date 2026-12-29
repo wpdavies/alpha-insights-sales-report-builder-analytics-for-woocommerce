@@ -644,7 +644,9 @@ class WPDAI_Database_Interactor {
         $this->add_new_index( $events_table, 'event_type' );
         $this->add_new_index( $events_table, 'session_id' );
         $this->add_new_index( $events_table, 'object_id' ); // Added for faster order tracking lookups
-        $this->add_new_index( $events_table, 'product_id' ); // Added for product filtering in analytics queries
+        // No single product_id index: idx_product_event below starts with product_id and serves those filters.
+        // date_created_gmt stays even though idx_date_event starts with it: its (date, ID) order is what the
+        // analytics reader's batch cursor forces (WPDAI_Analytics_Data_Source::get_events_index_hint()).
         
         // Composite index for most common query pattern: date range + event_type + ORDER BY date
         // This optimizes: WHERE date_created_gmt >= X AND event_type IN (...) ORDER BY date_created_gmt
@@ -659,8 +661,13 @@ class WPDAI_Database_Interactor {
         $this->add_new_index( $session_data_table, 'session_id' ); // Used in WHERE session_id IN (...)
         $this->add_new_index( $session_data_table, 'date_created_gmt' ); // Used for date range queries
         $this->add_new_index( $session_data_table, 'date_updated_gmt' ); // Used for recent-session reuse
-        $this->add_new_index( $session_data_table, 'ip_address' ); // Used in WHERE ip_address IN (...) subqueries
+        // ip_address lookups (WHERE ip_address IN (...), recent-session reuse) use this; no single ip_address index.
         $this->add_composite_index( $session_data_table, 'idx_ip_date_updated', array( 'ip_address', 'date_updated_gmt' ) );
+
+        // Single-column indexes that the composites above make redundant: each one only cost a write per
+        // tracked event or session. Dropped only once the composite is there.
+        $this->drop_index_covered_by( $events_table, 'product_id', 'idx_product_event' );
+        $this->drop_index_covered_by( $session_data_table, 'ip_address', 'idx_ip_date_updated' );
         $this->add_new_index( $session_data_table, 'user_id' ); // Used in WHERE user_id IN (...) subqueries
         $this->add_new_index( $session_data_table, 'device_category' ); // Used in WHERE device_category IN (...) subqueries
         
@@ -678,12 +685,33 @@ class WPDAI_Database_Interactor {
 
         // Add new columns where required
         $this->create_new_column( $session_data_table, 'engaged_session', 'TINYINT(1) DEFAULT NULL' );
+
+        // Stored traffic source per session (see WPDAI_Traffic_Source_Backfill)
+        $this->create_new_column( $session_data_table, 'traffic_source', 'VARCHAR(32) DEFAULT NULL' );
+        $this->add_new_index( $session_data_table, 'traffic_source' );
+        if ( class_exists( 'WPDAI_Traffic_Source_Backfill' ) ) {
+            WPDAI_Traffic_Source_Backfill::mark_column_ready();
+        }
         
         // Finally, return response.
         wpdai_write_log( 'Completed Alpha Insights upgrade to Database version ' . $this->plugin_db_version, 'db_upgrade' );
 
         // Set new db version
+        // A store coming from 5.x sees the one-time "What's new in 6.0" card (WPDAI_Whats_New).
+        if ( ! empty( $this->installed_db_version ) && version_compare( $this->installed_db_version, '6.0.0', '<' ) ) {
+            add_option( 'wpd_ai_upgraded_from_5', (string) $this->installed_db_version, '', false );
+        }
+
         update_option( "wpd_ai_db_version", $this->plugin_db_version );
+
+        /**
+         * Fires after the database is upgraded, so modules can create or update their own tables.
+         *
+         * @since 6.0.0
+         *
+         * @param WPDAI_Database_Interactor $interactor This interactor.
+         */
+        do_action( 'wpd_ai_database_updated', $this );
         
         // Return true response
         return true;
@@ -886,6 +914,49 @@ class WPDAI_Database_Interactor {
     }
 
     /**
+     * Drop an index when another index that starts with the same column exists.
+     *
+     * @since 6.0.0
+     * @param string $table          Table name, with prefix.
+     * @param string $index_name     Index to drop.
+     * @param string $covering_index Index that must exist first.
+     * @return bool True when the index was dropped.
+     */
+    public function drop_index_covered_by( $table, $index_name, $covering_index ) {
+
+        global $wpdb;
+
+        $index_name     = sanitize_key( $index_name );
+        $covering_index = sanitize_key( $covering_index );
+
+        if ( ! in_array( $table, $this->get_managed_tables(), true ) || '' === $index_name || '' === $covering_index ) {
+            wpdai_write_log( 'Invalid table or index name for index removal: ' . $table . ' ' . $index_name, 'db_error' );
+            return false;
+        }
+
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is validated against the managed tables.
+        $has_cover = (bool) $wpdb->get_var( $wpdb->prepare( "SHOW INDEX FROM `{$table}` WHERE Key_name = %s", $covering_index ) );
+        $has_index = (bool) $wpdb->get_var( $wpdb->prepare( "SHOW INDEX FROM `{$table}` WHERE Key_name = %s", $index_name ) );
+
+        if ( ! $has_cover || ! $has_index ) {
+            return false;
+        }
+
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- DDL; identifiers validated above.
+        $dropped = $wpdb->query( "ALTER TABLE `{$table}` DROP INDEX `{$index_name}`" );
+        // phpcs:enable
+
+        if ( false === $dropped ) {
+            wpdai_write_log( 'Error removing index ' . $index_name . ' from ' . $table . ': ' . $wpdb->last_error, 'db_error' );
+            return false;
+        }
+
+        wpdai_write_log( 'Removed index "' . $index_name . '" from ' . $table . ' (covered by ' . $covering_index . ').', 'db_upgrade' );
+        return true;
+
+    }
+
+    /**
      * 
      *  Add a composite index (multiple columns) if it does not already exist
      * 
@@ -1010,7 +1081,7 @@ class WPDAI_Database_Interactor {
 
         // Check if column exists
         // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is validated against whitelist.
-        $query = $wpdb->prepare( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_name = %s AND column_name = %s", $table_name, $column_name );
+        $query = $wpdb->prepare( "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE table_schema = DATABASE() AND table_name = %s AND column_name = %s", $table_name, $column_name );
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Query is prepared above.
         $row = $wpdb->get_results( $query );
 
@@ -1135,7 +1206,7 @@ class WPDAI_Database_Interactor {
      * 
      **/
     public function get_all_table_names() {
-        return array(
+        $tables = array(
             $this->session_data_table,
             $this->events_table,
             $this->product_impressions_table,
@@ -1144,6 +1215,15 @@ class WPDAI_Database_Interactor {
             $this->experiment_variants_table,
             $this->experiment_assignments_table,
         );
+
+        /**
+         * Filter the database tables Alpha Insights owns (removed with the plugin's data).
+         *
+         * @since 6.0.0
+         *
+         * @param array $tables Table names, with the site prefix.
+         */
+        return array_values( array_unique( (array) apply_filters( 'wpd_ai_database_table_names', $tables ) ) );
     }
 
 }

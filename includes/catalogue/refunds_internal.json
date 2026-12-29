@@ -1,0 +1,113 @@
+{
+	"entity": "refunds_internal",
+	"label": "Refunds Internal",
+	"group": "sales",
+	"pro": false,
+	"hidden": true,
+	"metrics": {},
+	"dimensions": {},
+	"lists": {
+		"refunds": {
+			"label": "Refunds",
+			"source": "refunds_internal.data_table.refunds",
+			"columns": {
+				"refund_id": {
+					"label": "Refund ID",
+					"description": "WooCommerce refund (order) ID",
+					"format": "integer"
+				},
+				"parent_order_id": {
+					"label": "Parent Order ID",
+					"description": "ID of the order this refund belongs to",
+					"format": "integer"
+				},
+				"original_amount_paid": {
+					"label": "Original Amount Paid",
+					"description": "Total amount originally paid on the parent order",
+					"format": "currency"
+				},
+				"refund_amount": {
+					"label": "Refund Amount",
+					"description": "Total refund amount (incl. tax)",
+					"format": "currency"
+				},
+				"refund_amount_ex_tax": {
+					"label": "Refund Amount (Ex. Tax)",
+					"description": "Refund amount excluding tax",
+					"format": "currency"
+				},
+				"refund_tax": {
+					"label": "Refund Tax",
+					"description": "Tax amount refunded",
+					"format": "currency"
+				},
+				"refund_quantity": {
+					"label": "Refund Quantity",
+					"description": "Total quantity refunded",
+					"format": "integer"
+				},
+				"refund_date": {
+					"label": "Refund Date",
+					"description": "Refund date (UTC unix timestamp)",
+					"format": "datetime"
+				},
+				"refund_date_local": {
+					"label": "Refund Date (Local)",
+					"description": "Refund date in the site timezone",
+					"format": "datetime"
+				},
+				"is_full_refund": {
+					"label": "Full Refund",
+					"description": "Whether this is a full refund",
+					"format": "boolean"
+				},
+				"is_partial_refund": {
+					"label": "Partial Refund",
+					"description": "Whether this is a partial refund",
+					"format": "boolean"
+				},
+				"refund_reason": {
+					"label": "Refund Reason",
+					"description": "Reason for the refund",
+					"format": "text"
+				},
+				"refunded_by_user_id": {
+					"label": "Refunded By (User ID)",
+					"description": "User ID of who processed the refund",
+					"format": "integer"
+				},
+				"refunded_payment": {
+					"label": "Refunded Payment",
+					"description": "Whether payment was refunded",
+					"format": "boolean"
+				},
+				"refund_currency": {
+					"label": "Currency",
+					"description": "Refund currency code",
+					"format": "text"
+				},
+				"refund_shipping_total": {
+					"label": "Refund Shipping",
+					"description": "Shipping amount refunded",
+					"format": "currency"
+				},
+				"refund_shipping_tax": {
+					"label": "Refund Shipping Tax",
+					"description": "Shipping tax refunded",
+					"format": "currency"
+				},
+				"refunded_product_ids": {
+					"label": "Refunded Product IDs",
+					"description": "Product IDs included in this refund",
+					"format": "array"
+				},
+				"refund_items": {
+					"label": "Refund Items",
+					"description": "Detailed refund line items",
+					"format": "array"
+				}
+			}
+		}
+	},
+	"filters": {}
+}

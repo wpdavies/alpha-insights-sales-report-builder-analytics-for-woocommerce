@@ -1,0 +1,270 @@
+{
+    "template_id": "acquisitions",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "Every breakdown is now orders, revenue and profit by channel, campaign, referrer, landing page or query parameter, each shown once.",
+                "Profit by campaign, not only revenue.",
+                "Removed the query parameter keys chart and the duplicated doughnuts."
+            ]
+        }
+    ],
+    "schema": 2,
+    "dashboard_id": "acquisitions",
+    "name": "Attribution",
+    "menu_order": 50,
+    "filters": {
+        "date_preset": "last_30_days",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": "previous_period",
+        "data_filters": []
+    },
+    "report_category": "marketing",
+    "appear_in_menu": true,
+    "realtime_data": false,
+    "icon": "target",
+    "color": "teal",
+    "widgets": [
+        {
+            "id": "widget_1757932265886_jednurqka",
+            "display": "line",
+            "title": "Revenue By Channel",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.total_order_revenue_inc_tax_and_refunds",
+                        "shape": "over_time_by",
+                        "dimension": "acquisition_channel",
+                        "label": "Revenue By Acquisition Channel"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 12,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "tpl_670117a6f0d8",
+            "display": "table",
+            "title": "Channels",
+            "data": {
+                "metrics": [],
+                "split_by": "orders.acquisition_traffic_type",
+                "columns": [
+                    "total_order_count",
+                    "total_revenue",
+                    "total_profit",
+                    "margin_percentage",
+                    "average_order_value",
+                    "percent_of_revenue"
+                ],
+                "sort": {
+                    "by": "total_revenue",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "compact": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 6,
+                    "w": 12,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "tpl_38e2de09ea1c",
+            "display": "heading",
+            "title": "Campaigns",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 11,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "tpl_c92cc903f5ae",
+            "display": "ranked_bars",
+            "title": "Profit By Campaign",
+            "data": {
+                "metrics": [],
+                "split_by": "orders.acquisition_campaign_name",
+                "columns": [
+                    "total_profit"
+                ]
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 12,
+                    "w": 5,
+                    "h": 8
+                }
+            }
+        },
+        {
+            "id": "tpl_381db2bcca3b",
+            "display": "table",
+            "title": "Campaigns",
+            "data": {
+                "metrics": [],
+                "split_by": "orders.acquisition_campaign_name",
+                "columns": [
+                    "total_order_count",
+                    "total_revenue",
+                    "total_profit",
+                    "margin_percentage"
+                ],
+                "sort": {
+                    "by": "total_revenue",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "compact": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 5,
+                    "y": 12,
+                    "w": 7,
+                    "h": 8
+                }
+            }
+        },
+        {
+            "id": "tpl_3fae117f2f29",
+            "display": "heading",
+            "title": "Referrers & Landing Pages",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 20,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "tpl_6f81212c7adc",
+            "display": "table",
+            "title": "Referral Sources",
+            "data": {
+                "metrics": [],
+                "split_by": "orders.acquisition_referral_source",
+                "columns": [
+                    "total_order_count",
+                    "total_revenue",
+                    "total_profit"
+                ],
+                "sort": {
+                    "by": "total_revenue",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "compact": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 21,
+                    "w": 6,
+                    "h": 8
+                }
+            }
+        },
+        {
+            "id": "tpl_6a6bf7f3f409",
+            "display": "table",
+            "title": "Landing Pages",
+            "data": {
+                "metrics": [],
+                "split_by": "orders.acquisition_landing_page",
+                "columns": [
+                    "total_order_count",
+                    "total_revenue",
+                    "total_profit"
+                ],
+                "sort": {
+                    "by": "total_revenue",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "compact": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 21,
+                    "w": 6,
+                    "h": 8
+                }
+            }
+        },
+        {
+            "id": "tpl_a83a0d3572db",
+            "display": "table",
+            "title": "Query Parameters",
+            "data": {
+                "metrics": [],
+                "split_by": "orders.acquisition_query_parameter_values",
+                "columns": [
+                    "total_order_count",
+                    "total_revenue",
+                    "total_profit"
+                ],
+                "sort": {
+                    "by": "total_revenue",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "compact": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 29,
+                    "w": 12,
+                    "h": 7
+                }
+            }
+        }
+    ],
+    "description": "Which channels and campaigns brought each order and each new customer."
+}

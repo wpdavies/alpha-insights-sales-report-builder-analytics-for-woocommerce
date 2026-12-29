@@ -495,8 +495,10 @@ function wpdai_get_customer_transaction_statistics_by_user_id( $user_id ) {
  *  @author WP Davies - Christopher Davies
  *  @since 2.0.50
  * 
- **/
+ * * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
+*/
 function wpdai_customer_average_order_value_by_user_id( int $user_id ) {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	$order_count = wpdai_customer_order_count_by_user_id( $user_id );
 	$lifetime_value = wpdai_customer_lifetime_value_by_user_id( $user_id );
@@ -513,8 +515,10 @@ function wpdai_customer_average_order_value_by_user_id( int $user_id ) {
  * @param string $session_id
  * @return array with key value pairs e.g. page_views, etc etc or empty array if no data found
  * 
+ * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
  */
 function wpdai_fetch_session_data( $session_id ) {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	// Safety check
 	if ( ! is_string($session_id) || empty($session_id) ) return array();
@@ -1300,8 +1304,10 @@ function wpdai_assign_order_attribution_from_session( $order_id, $session_id ) {
  * 
  * 	@return int The Result, default null on nothing
  * 
+ * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
  */
 function wpdai_get_product_statistic( $event_type, $product_id ) {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	// Convert non-standard event
 	if ( $event_type === 'product_page_view' ) $event_type = 'page_view';
@@ -1905,8 +1911,10 @@ function wpdai_product_meta_keys() {
  *
  *	Collect product IDS from SQL Query
  *
+ * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
  */
 function wpdai_get_product_meta_keys() {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	$cache = get_transient('wpdai_product_meta_keys');
 	$meta_keys = $cache ? $cache : wpdai_product_meta_keys();
@@ -2040,8 +2048,10 @@ function wpdai_query_user_ids_for_analytics_collector( $limit = 25 ) {
  *
  * 	@return array|bool Returns an array of results if succesful, returns false on failure
  *
+ * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
  */
 function wpdai_collect_user_ids() {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	// DB Global
 	global $wpdb;
@@ -2072,8 +2082,10 @@ function wpdai_collect_user_ids() {
  * 
  * 	@return array An array of option keys
  * 
- **/
+ * * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
+*/
 function wpdai_fetch_all_option_keys() {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	global $wpdb;
 
@@ -2098,8 +2110,10 @@ function wpdai_fetch_all_option_keys() {
  *
  * 	@return array An array of product ids
  *
+ * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
  */
 function wpdai_get_all_product_ids( $include_variations = true ) {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	// Args
 	$args = array(
@@ -2210,8 +2224,10 @@ function wpdai_get_all_order_ids() {
  * 
  * 	Fetches all orders, will only include shop_order
  * 
- **/
+ * * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
+*/
 function wpdai_get_all_order_ids_legacy() {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	// Legacy Fetch All
 	$args = array(
@@ -2239,8 +2255,10 @@ function wpdai_get_all_order_ids_legacy() {
  * 
  * 	@return int $order_count A count of all orders found
  * 
- **/
+ * * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
+*/
 function wpdai_get_store_order_count() {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	// Fetch all order IDs
 	$order_ids = wpdai_get_all_order_ids();

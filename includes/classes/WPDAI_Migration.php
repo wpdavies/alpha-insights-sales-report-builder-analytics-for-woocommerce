@@ -69,6 +69,8 @@ class WPDAI_Migration {
         add_action( 'wpd_ai_migration_promote_cache_safe_event_tracking', array( $this, 'promote_cache_safe_event_tracking' ) );
         add_action( 'wpd_ai_migration_retire_legacy_event_tracking', array( $this, 'retire_legacy_event_tracking' ) );
         add_action( 'wpd_ai_migration_backfill_untagged_session_landing_pages', array( $this, 'backfill_untagged_session_landing_pages' ) );
+        add_action( 'wpd_ai_migration_simplify_navigation_5_19', array( $this, 'simplify_navigation_5_19' ) );
+        add_action( 'wpd_ai_migration_report_categories_5_19', array( $this, 'report_categories_5_19' ) );
         
         // Register AJAX actions
         add_action( 'wp_ajax_wpd_run_migration', array( $this, 'run_migration_ajax_handler' ) );
@@ -104,6 +106,18 @@ class WPDAI_Migration {
                 'version' => '5.10.5',
                 'description' => __( 'Upgrade Direct/untagged session landing pages when a later event in the same session includes UTM tags or click IDs', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
                 'name' => __( 'Backfill Tagged Landing Pages', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+            ),
+            'simplify_navigation_5_19' => array(
+                'hook' => 'wpd_ai_migration_simplify_navigation_5_19',
+                'version' => '6.0.0',
+                'description' => __( 'Remove retired admin skin and notice settings, and rename the default Facebook and Google reports to Meta Ads and Google Ads', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+                'name' => __( 'Simplify Navigation', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+            ),
+            'report_categories_5_19' => array(
+                'hook' => 'wpd_ai_migration_report_categories_5_19',
+                'version' => '6.0.0',
+                'description' => __( 'Move reports from the old Sales Reports and Website Traffic categories to the new report groups', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+                'name' => __( 'Update Report Categories', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
             ),
         );
     }
@@ -421,6 +435,145 @@ class WPDAI_Migration {
         $this->mark_migration_completed( 'retire_legacy_event_tracking' );
 
         return true;
+
+    }
+
+    /**
+     * Migration: clean up after the 6.0 navigation changes.
+     *
+     * Deletes two retired settings and renames the default ad reports. A report
+     * is only renamed while it still has its default name, so user edits stay.
+     *
+     * @since 6.0.0
+     * @return bool
+     */
+    public function simplify_navigation_5_19() {
+
+        wpdai_write_log( 'Starting migration: simplify_navigation_5_19', 'migration' );
+
+        delete_option( 'wpd_ai_admin_style_override' );
+        delete_option( 'wpd_ai_prevent_wp_notices' );
+
+        $renames = array(
+            'facebook'   => array(
+                'names'  => array( 'Facebook Campaigns' => 'Meta Ads' ),
+                'prefix' => array( 'Facebook ' => 'Meta ' ),
+            ),
+            'google-ads' => array(
+                'names'  => array( 'Google Campaigns' => 'Google Ads' ),
+                'prefix' => array(),
+            ),
+        );
+
+        foreach ( $renames as $report_id => $rename ) {
+
+            $config = get_option( 'wpd_dashboard_config_' . $report_id );
+            if ( ! is_array( $config ) ) {
+                continue;
+            }
+
+            if ( isset( $config['name'] ) && isset( $rename['names'][ $config['name'] ] ) ) {
+                $config['name'] = $rename['names'][ $config['name'] ];
+            }
+
+            // Widgets sit in rows (current layout) or widgets (older layout).
+            foreach ( array( 'rows', 'widgets' ) as $layout_key ) {
+                if ( ! empty( $rename['prefix'] ) && isset( $config[ $layout_key ] ) && is_array( $config[ $layout_key ] ) ) {
+                    $config[ $layout_key ] = $this->rename_widget_labels( $config[ $layout_key ], $rename['prefix'] );
+                }
+            }
+
+            update_option( 'wpd_dashboard_config_' . $report_id, $config );
+
+        }
+
+        wpdai_write_log( 'Migration simplify_navigation_5_19 completed.', 'migration' );
+
+        $this->mark_migration_completed( 'simplify_navigation_5_19' );
+
+        return true;
+
+    }
+
+    /**
+     * Migration: give every saved report one of the 6.0 categories.
+     *
+     * Built-in reports get their group (Products, Marketing, …); the store's own
+     * reports keep Website if they were Website Traffic, otherwise Sales & Profit.
+     *
+     * @since 6.0.0
+     * @return bool
+     */
+    public function report_categories_5_19() {
+
+        global $wpdb;
+
+        wpdai_write_log( 'Starting migration: report_categories_5_19', 'migration' );
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-off migration.
+        $option_names = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'wpd_dashboard_config_' ) . '%' ) );
+        $updated      = 0;
+
+        foreach ( (array) $option_names as $option_name ) {
+
+            $config = get_option( $option_name );
+            if ( ! is_array( $config ) ) {
+                continue;
+            }
+
+            if ( empty( $config['dashboard_id'] ) ) {
+                $config['dashboard_id'] = substr( $option_name, strlen( 'wpd_dashboard_config_' ) );
+            }
+
+            $category = wpdai_get_report_category( $config );
+            if ( isset( $config['report_category'] ) && $config['report_category'] === $category ) {
+                continue;
+            }
+
+            $config['report_category'] = $category;
+            update_option( $option_name, $config );
+            $updated++;
+
+        }
+
+        wpdai_write_log( sprintf( 'Migration report_categories_5_19 completed. %d report(s) updated.', $updated ), 'migration' );
+
+        $this->mark_migration_completed( 'report_categories_5_19' );
+
+        return true;
+
+    }
+
+    /**
+     * Replace a leading word in widget titles and labels, recursively.
+     *
+     * @param array $data     Widget data.
+     * @param array $prefixes Old prefix => new prefix.
+     * @return array
+     */
+    private function rename_widget_labels( $data, $prefixes ) {
+
+        foreach ( $data as $key => $value ) {
+
+            if ( is_array( $value ) ) {
+                $data[ $key ] = $this->rename_widget_labels( $value, $prefixes );
+                continue;
+            }
+
+            if ( ! is_string( $value ) || ! in_array( $key, array( 'title', 'label' ), true ) ) {
+                continue;
+            }
+
+            foreach ( $prefixes as $old => $new ) {
+                if ( 0 === strpos( $value, $old ) ) {
+                    $data[ $key ] = $new . substr( $value, strlen( $old ) );
+                    break;
+                }
+            }
+
+        }
+
+        return $data;
 
     }
 

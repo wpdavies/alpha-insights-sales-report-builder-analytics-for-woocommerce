@@ -1,6 +1,11 @@
+<!--
+title: Tracking UTM Campaigns
+seo_title: Track UTM Campaigns to WooCommerce Orders & Profit | Alpha Insights
+description: Tag links with UTM parameters and see revenue and profit per campaign, source and medium in Alpha Insights, with naming conventions and examples.
+-->
 <h2>Tracking UTM Campaigns</h2>
 
-<p>UTM parameters are tags you add to URLs to track where your traffic comes from. Alpha Insights automatically detects and reports on UTM-tagged traffic, connecting campaigns directly to profit. This comprehensive guide shows you how to use UTMs effectively, avoid common mistakes, and maximize your tracking accuracy.</p>
+<p>UTM parameters are tags you add to URLs to track where your traffic comes from. <a href="https://wpdavies.dev/plugins/alpha-insights/">Alpha Insights</a> automatically detects and reports on UTM-tagged traffic, connecting campaigns directly to profit. This comprehensive guide shows you how to use UTMs effectively, avoid common mistakes, and maximize your tracking accuracy.</p>
 
 <p><strong>Prerequisites:</strong> Website tracking must be enabled. See <a href='/documentation/alpha-insights/website-traffic/understanding-website-analytics.html'>Understanding Website Analytics</a> for setup instructions.</p>
 
@@ -483,7 +488,7 @@ utm_source=billboard&utm_medium=offline&utm_campaign=summer_2024&utm_content=hig
 <h3>Paid Advertising (REQUIRED)</h3>
 
 <ul>
-<li>Facebook Ads destination URLs (add UTMs + <code>meta_cid={{campaign.id}}</code>)</li>
+<li>Meta Ads destination URLs (add UTMs + <code>meta_cid={{campaign.id}}</code>)</li>
 <li>Instagram Ads</li>
 <li>TikTok Ads</li>
 <li>LinkedIn Ads</li>
@@ -543,7 +548,7 @@ Redirects to: yourstore.com?utm_source=magazine&utm_medium=print&utm_campaign=sp
 <p>The Traffic Channels report shows all your UTM campaign data. To learn about customizing reports and adding filters, see <a href='/documentation/alpha-insights/report-builder/using-report-filters.html'>Using Report Filters</a>.</p>
 
 <ol>
-<li>Go to <strong>Alpha Insights → Website Traffic → Traffic Channels</strong></li>
+<li>Go to <strong>Alpha Insights → Reports → Marketing → Traffic Sources</strong></li>
 <li>Scroll to <strong>"Website Traffic Data By UTM Campaign"</strong> section</li>
 <li>See all campaigns with their performance metrics</li>
 </ol>
@@ -570,7 +575,7 @@ Redirects to: yourstore.com?utm_source=magazine&utm_medium=print&utm_campaign=sp
 <h3>Realtime Dashboard</h3>
 
 <ol>
-<li>Go to <strong>Alpha Insights → Website Traffic → Realtime Dashboard</strong></li>
+<li>Go to <strong>Alpha Insights → Reports → Website → Realtime</strong></li>
 <li>See <strong>"UTM Campaign Performance"</strong> section</li>
 <li>View campaigns as they drive traffic in real-time</li>
 </ol>
@@ -586,7 +591,7 @@ Redirects to: yourstore.com?utm_source=magazine&utm_medium=print&utm_campaign=sp
 <h3>Referral URL Analysis</h3>
 
 <ol>
-<li>Go to <strong>Alpha Insights → Website Traffic → Traffic Channels</strong></li>
+<li>Go to <strong>Alpha Insights → Reports → Marketing → Traffic Sources</strong></li>
 <li>View <strong>"Website Traffic Data By Referral URL"</strong> section</li>
 <li>See detailed breakdown of referring domains with UTM parameters</li>
 </ol>
@@ -597,7 +602,7 @@ Redirects to: yourstore.com?utm_source=magazine&utm_medium=print&utm_campaign=sp
 <h3>Website Sessions Report</h3>
 
 <ol>
-<li>Go to <strong>Alpha Insights → Website Traffic → Website Sessions</strong></li>
+<li>Go to <strong>Alpha Insights → Reports → Website → Sessions</strong></li>
 <li>View <strong>"landing_page_campaign"</strong> column</li>
 <li>See utm_campaign value for each individual session</li>
 <li>Click session to see full landing page URL with all parameters</li>
@@ -813,8 +818,8 @@ utm_campaign=spring_sale&utm_content=email_subscribers</code></pre>
 <p><strong>Problem:</strong> Adding UTMs to navigation links or footer links on your own site → breaks attribution</p>
 
 <p><strong>Example of what NOT to do:</strong></p>
-<pre><code><!-- ❌ Don't do this on internal nav -->
-<a href="/products?utm_source=internal&utm_medium=nav_menu">Products</a></code></pre>
+<pre><code>&lt;!-- ❌ Don't do this on internal nav --&gt;
+&lt;a href="/products?utm_source=internal&amp;utm_medium=nav_menu"&gt;Products&lt;/a&gt;</code></pre>
 
 <p><strong>Why it's bad:</strong> Every page navigation creates a "new session" with source "internal", overwriting the real traffic source.</p>
 
@@ -872,7 +877,7 @@ utm_campaign=spring_sale&utm_content=email_subscribers</code></pre>
 
 <p><strong>Check:</strong></p>
 <ul>
-<li>Website analytics is enabled (Settings → General Settings → Enable WooCommerce Event Tracking = True)</li>
+<li>Website analytics is enabled (Settings → Tracking → Enable WooCommerce Event Tracking = True)</li>
 <li>UTM parameters are in correct format (<code>?utm_source=...</code>)</li>
 <li>Links are actually being clicked (test them yourself)</li>
 <li>You're not excluded from tracking (check "Exclude These Roles From Tracking" setting)</li>

@@ -1,0 +1,353 @@
+{
+    "template_id": "expenses",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "Renamed from Expense Report.",
+                "Each breakdown shown once: categories and suppliers as bars, subcategories as a table, instead of a doughnut and a table of each."
+            ]
+        }
+    ],
+    "schema": 2,
+    "dashboard_id": "expenses",
+    "name": "Expenses",
+    "menu_order": "50",
+    "filters": {
+        "date_preset": "last_30_days",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": "previous_period",
+        "data_filters": []
+    },
+    "report_category": "sales",
+    "appear_in_menu": true,
+    "realtime_data": false,
+    "pro_report": true,
+    "icon": "account_balance_wallet",
+    "color": "red",
+    "widgets": [
+        {
+            "id": "tpl_986c5f923558",
+            "display": "number",
+            "title": "Expenses Paid",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "expenses.total_amount_paid",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "expenses.total_paid_expense_count",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_219699d472fc",
+            "display": "number",
+            "title": "Unpaid",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "expenses.total_amount_unpaid",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "expenses.total_unpaid_expense_count",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_5d5e474451cf",
+            "display": "number",
+            "title": "Share of Gross Profit",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "store_profit.expense_percentage_of_order_profit",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_051641b1768d",
+            "display": "number",
+            "title": "Per Day",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "expenses.average_expenses_per_day",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "expenses.total_recurring_expense_count",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_b05f07070237",
+            "display": "bar",
+            "title": "Paid vs Unpaid",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "expenses.total_amount_paid",
+                        "shape": "over_time"
+                    },
+                    {
+                        "metric": "expenses.total_amount_unpaid",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": false
+            },
+            "options": {
+                "stacked": true,
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 2,
+                    "w": 12,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "tpl_84e4cc3c8666",
+            "display": "ranked_bars",
+            "title": "By Category",
+            "data": {
+                "metrics": [],
+                "split_by": "expenses.parent_expense_type_categories",
+                "columns": [
+                    "total_amount_paid"
+                ]
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 8,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "tpl_e1815197f9dc",
+            "display": "ranked_bars",
+            "title": "By Supplier",
+            "data": {
+                "metrics": [],
+                "split_by": "expenses.supplier_expense_data",
+                "columns": [
+                    "total_amount_paid"
+                ]
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 8,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "tpl_38ff7735c17d",
+            "display": "table",
+            "title": "Subcategories",
+            "data": {
+                "metrics": [],
+                "split_by": "expenses.child_expense_type_categories",
+                "columns": [
+                    "total_amount_paid",
+                    "total_amount_unpaid",
+                    "total_expense_count",
+                    "percent_of_total_expenses"
+                ],
+                "sort": {
+                    "by": "total_amount_paid",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "compact": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 13,
+                    "w": 12,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "tpl_a3b4beba8e8a",
+            "display": "table",
+            "title": "Expenses",
+            "data": {
+                "metrics": [],
+                "list": "expenses.expenses",
+                "columns": [
+                    "title",
+                    "date_paid_local",
+                    "expense_type_string",
+                    "reference",
+                    "amount_paid",
+                    "recurring_expense",
+                    "is_paid"
+                ],
+                "sort": {
+                    "by": "date_paid_unix",
+                    "direction": "desc"
+                },
+                "limit": 25
+            },
+            "options": {
+                "compact": true,
+                "searchable": false,
+                "page_size": 25
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 18,
+                    "w": 12,
+                    "h": 8
+                }
+            }
+        },
+        {
+            "id": "tpl_595e40252250",
+            "display": "heading",
+            "title": "Costs on Orders",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 26,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "tpl_e1d292ca90dd",
+            "display": "doughnut",
+            "title": "Order Costs",
+            "data": {
+                "metrics": [],
+                "split_by": "orders.order_cost_breakdown"
+            },
+            "options": {
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 27,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "tpl_e2cf6b3d5a4c",
+            "display": "table",
+            "title": "Payment Gateway Fees",
+            "data": {
+                "metrics": [],
+                "split_by": "orders.payment_gateway_data",
+                "columns": [
+                    "order_count",
+                    "revenue",
+                    "gateway_fees"
+                ],
+                "sort": {
+                    "by": "gateway_fees",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "compact": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 27,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        }
+    ],
+    "description": "Operating expenses by category, supplier and subcategory, over time."
+}

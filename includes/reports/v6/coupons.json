@@ -1,0 +1,273 @@
+{
+    "template_id": "coupons",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "Renamed from Coupon Usage.",
+                "With vs without coupons is one table (orders, revenue, order value, profit, margin) instead of four charts.",
+                "Adds product and order discounts beside coupon discounts."
+            ]
+        }
+    ],
+    "schema": 2,
+    "dashboard_id": "coupons",
+    "name": "Discounts & Coupons",
+    "menu_order": "100",
+    "filters": {
+        "date_preset": "last_30_days",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": "previous_period",
+        "data_filters": []
+    },
+    "report_category": "sales",
+    "appear_in_menu": true,
+    "realtime_data": false,
+    "icon": "local_offer",
+    "color": "pink",
+    "widgets": [
+        {
+            "id": "tpl_6079fdd3d0e8",
+            "display": "number",
+            "title": "Discounts Given",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "coupons.total_discount_amount",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_60e492d96e5f",
+            "display": "number",
+            "title": "Orders With a Coupon",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "coupons.order_percent_with_coupons",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "coupons.orders_with_coupons",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_56529ad97c93",
+            "display": "number",
+            "title": "Codes Used",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "coupons.unique_coupon_codes_used",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "coupons.total_coupons_used",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_8581ddc08810",
+            "display": "number",
+            "title": "Margin With Coupons",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "coupons.average_margin_with_coupons",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_d549850fa256",
+            "display": "line",
+            "title": "Coupon Use",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "coupons.total_coupon_discount_amount",
+                        "shape": "over_time"
+                    },
+                    {
+                        "metric": "coupons.orders_with_coupons",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 2,
+                    "w": 12,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "tpl_99233b8e1078",
+            "display": "table",
+            "title": "With vs Without Coupons",
+            "data": {
+                "metrics": [],
+                "split_by": "coupons.orders_with_and_without_coupons",
+                "columns": [
+                    "total_order_count",
+                    "total_revenue",
+                    "average_order_value",
+                    "total_profit",
+                    "margin_percentage"
+                ]
+            },
+            "options": {
+                "compact": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 8,
+                    "w": 12,
+                    "h": 3
+                }
+            }
+        },
+        {
+            "id": "tpl_d4280b184aa4",
+            "display": "table",
+            "title": "Coupon Codes",
+            "data": {
+                "metrics": [],
+                "list": "coupons.coupons",
+                "columns": [
+                    "coupon_code",
+                    "total_orders_applied",
+                    "discount_amount",
+                    "total_revenue",
+                    "total_profit",
+                    "average_margin"
+                ],
+                "sort": {
+                    "by": "total_orders_applied",
+                    "direction": "desc"
+                },
+                "limit": 25
+            },
+            "options": {
+                "compact": true,
+                "searchable": false,
+                "page_size": 25
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 11,
+                    "w": 8,
+                    "h": 8
+                }
+            }
+        },
+        {
+            "id": "tpl_aaeeb2ba7002",
+            "display": "metric_list",
+            "title": "All Discounts",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.total_order_discount_amount",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "products.total_product_discount_amount",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "coupons.total_coupon_discount_amount",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "orders.discounted_order_percent",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "orders.average_order_discount_percent",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 8,
+                    "y": 11,
+                    "w": 4,
+                    "h": 8
+                }
+            }
+        }
+    ],
+    "description": "How coupons and discounts change orders, revenue and margin."
+}

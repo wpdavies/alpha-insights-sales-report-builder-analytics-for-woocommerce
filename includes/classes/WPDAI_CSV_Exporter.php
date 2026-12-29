@@ -850,7 +850,8 @@ class WPDAI_CSV_Exporter {
         
         $sanitized_name = sanitize_file_name( $report_name );
         $timestamp = gmdate( 'Y-m-d_H-i-s' );
-        $zip_filename = $sanitized_name . '_export_' . $timestamp . '.zip';
+        // The file is served by link: the random part keeps its URL from being guessed.
+        $zip_filename = $sanitized_name . '_export_' . $timestamp . '_' . bin2hex( random_bytes( 8 ) ) . '.zip';
         $zip_filepath = $this->csv_dir . $zip_filename;
         
         $zip = new ZipArchive();

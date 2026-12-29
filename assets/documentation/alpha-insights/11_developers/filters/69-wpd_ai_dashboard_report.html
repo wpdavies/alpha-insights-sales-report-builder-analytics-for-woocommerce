@@ -1,0 +1,44 @@
+<!--
+title: wpd_ai_dashboard_report
+seo_title: wpd_ai_dashboard_report Filter | Alpha Insights Developer Docs
+description: Use the wpd_ai_dashboard_report filter to replace the Alpha Insights Store Health dashboard with one of your own WooCommerce reports.
+-->
+<h2>Filter: wpd_ai_dashboard_report</h2>
+
+<p>Show one of your reports on the Alpha Insights Dashboard instead of Store Health.</p>
+
+<h3>Description</h3>
+
+<p>The Dashboard shows the fixed <a href="/documentation/alpha-insights/getting-started/the-store-health-dashboard/">Store Health</a> page by default. Return a report slug to open that report there instead, for example a custom dashboard you built for a client.</p>
+
+<h4>Location</h4>
+
+<p><strong>File:</strong> <code>includes/admin/wpd-admin-page-content.php</code></p>
+<p><strong>Function:</strong> <code>wpdai_dashboard_page()</code></p>
+<p><strong>Since:</strong> 6.0.0</p>
+
+<h3>Parameters</h3>
+
+<table>
+    <tr>
+        <th>Parameter</th>
+        <th>Type</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td>$dashboard_report</td>
+        <td>string</td>
+        <td>Report slug, or an empty string for Store Health.</td>
+    </tr>
+</table>
+
+<h3>Return</h3>
+
+<p><strong>string</strong>: a report slug, or empty for Store Health.</p>
+
+<h3>Example</h3>
+
+<pre><code>// Show the Store Overview report on the Dashboard.
+add_filter( 'wpd_ai_dashboard_report', function() {
+    return 'overview';
+} );</code></pre>

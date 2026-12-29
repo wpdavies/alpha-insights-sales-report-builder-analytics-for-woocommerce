@@ -1,3 +1,8 @@
+<!--
+title: How Website Tracking Works
+seo_title: How Alpha Insights Website Tracking Works (Technical)
+description: The technical design of Alpha Insights' first-party WooCommerce tracking: client script, REST endpoint, sessions and events tables, bot filtering and caching.
+-->
 <h2>Technical Architecture: How Website Tracking Works</h2>
 
 <p>This guide explains the technical implementation of Alpha Insights website tracking system. Understanding the architecture helps with troubleshooting, custom development, and advanced optimization. This is a developer-friendly deep dive into how the system works under the hood.</p>
@@ -786,7 +791,7 @@ WpdAiEventTracking({
 
 <h3>3. Exclude Users or Requests From Tracking</h3>
 
-<p>Exclude user roles under <strong>Settings → General Settings → Exclude These Roles From Tracking</strong>. To drop other requests in code, use <code>wpd_ai_event_tracking_block_request_by_data</code>:</p>
+<p>Exclude user roles under <strong>Settings → Tracking → Exclude These Roles From Tracking</strong>. To drop other requests in code, use <code>wpd_ai_event_tracking_block_request_by_data</code>:</p>
 
 <pre><code>add_filter('wpd_ai_event_tracking_block_request_by_data', function($block_request, $data) {
   $user = wp_get_current_user();

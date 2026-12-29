@@ -1,124 +1,48 @@
-﻿<h2>Understanding Alpha Insights</h2>
-<p>Alpha Insights is a powerful profit tracking plugin designed specifically for WooCommerce store owners who want to
-	understand their store's true profitability. Unlike standard WooCommerce reports that only show revenue, Alpha Insights
-	gives you a complete picture by tracking costs, expenses, and advertising spend alongside your sales. It also allows you to create custom reports to answer your specific business questions.</p>
-<h3>What Makes Alpha Insights Different?</h3>
-<p>Traditional WooCommerce reports tell you how much money you're making, but they don't tell you how much you're
-	actually keeping. Alpha Insights changes that by:</p>
+<!--
+title: How Alpha Insights Works
+seo_title: How Alpha Insights Calculates WooCommerce Profit
+description: How Alpha Insights calculates the real profit of every WooCommerce order from product costs, shipping, payment fees, custom costs, refunds, expenses and ad spend, and how the menu is organised.
+-->
+<h2>How Alpha Insights Works</h2>
+<p>WooCommerce tells you what you sold. <a href="https://wpdavies.dev/plugins/alpha-insights/">Alpha Insights</a> tells you what you <em>made</em>. It works out the profit of every order, then builds reports, a dashboard and AI answers on top of that.</p>
+
+<h3>How Profit Is Calculated</h3>
+<p>For every order, Alpha Insights adds up:</p>
 <ul>
-	<li>
-		<strong>Tracking Product Costs:</strong> Add the cost of goods for each product to see real profit margins
-	</li>
-	<li>
-		<strong>Monitoring Order Expenses:</strong> Track shipping costs, payment gateway fees, and custom
-		order-specific expenses
-	</li>
-	<li>
-		<strong>Integrating Ad Spend:</strong> Connect your Facebook Ads and Google Ads accounts to see advertising
-		costs alongside sales
-	</li>
-	<li>
-		<strong>Managing Store Expenses:</strong> Record fixed costs like rent, utilities, software subscriptions, and
-		employee salaries
-	</li>
-	<li>
-		<strong>Analyzing Traffic:</strong> Understand where your customers come from with built-in website analytics
-	</li>
-	<li>
-		<strong>A/B Testing:</strong> Test CSS, JS, and Pro PHP on the storefront and measure conversion lift against a control
-	</li>
+<li><strong>Cost of goods:</strong> what each product cost you, from the Cost Of Goods manager (or your default percentage).</li>
+<li><strong>Shipping costs:</strong> what you paid to ship it.</li>
+<li><strong>Payment fees:</strong> read from Stripe, PayPal or WooPayments, or from the rates you set.</li>
+<li><strong>Custom costs:</strong> packaging, handling, commissions or any other per-order or per-product costs you define.</li>
 </ul>
-<h3>How Does It Calculate Profit?</h3>
-<p>Alpha Insights uses standard accounting formulas to calculate your true profit for each order:</p>
-<pre>
-	<code>Gross Revenue = Revenue before taxes & refunds are subtracted</code>
-</pre>
-<pre>
-	<code>Net Revenue = Gross Revenue - Taxes - Refunds</code>
-</pre>
-<pre>
-	<code>Gross Profit = Net Revenue - (Product Costs + Shipping Costs + Payment Gateway Fees + Custom Order Costs)</code>
-</pre>
-<pre>
-	<code>Gross Profit Margin % = (Gross Profit / Net Revenue) * 100</code>
-</pre>
-<pre>
-	<code>Net Profit = Gross Profit - Operating Expenses</code>
-</pre>
-<pre>
-	<code>Net Profit Margin % = (Net Profit / Net Revenue) * 100</code>
-</pre>
-<p>This gives you an accurate, real-time view of your actual profitability, not just your revenue.</p>
-<h3>Does It Work For Past Orders?</h3>
-<p>Yes! One of the most powerful features of Alpha Insights is that it retroactively calculates profit for all your
-	existing orders. When you add product costs or connect your ad accounts, the plugin will automatically recalculate
-	profit for your historical orders, giving you insights from day one.</p>
-<h4>The Three Pillars of Alpha Insights</h4>
-<h4>1. Cost Tracking</h4>
-<p>Add costs at the product level, order level, or as general store expenses. The plugin tracks:</p>
+<p><strong>Gross profit</strong> = net revenue − those order costs. <strong>Net profit</strong> = gross profit − operating expenses and ad spend (Pro). Refunds adjust revenue and costs on the date they happen. See <a href="/documentation/alpha-insights/faqs/difference-between-gross-and-net-profit/">Gross vs Net Profit</a>.</p>
+<p>Each order is calculated once and stored, so reports stay fast. When you change a cost, only the affected orders are recalculated.</p>
+
+<h3>Past Orders Too</h3>
+<p>Alpha Insights works on your whole order history, not just orders placed after install. Past orders are calculated in the background. See <a href="/documentation/alpha-insights/faqs/does-alpha-insights-work-for-past-orders/">Does It Work for Past Orders?</a></p>
+
+<h3>Where Things Are</h3>
+<table>
+<thead><tr><th>Menu</th><th>What's there</th></tr></thead>
+<tbody>
+<tr><td><strong>Dashboard</strong></td><td>How the store is doing, health by area, and what needs your attention.</td></tr>
+<tr><td><strong>Profit &amp; Loss</strong></td><td>Your P&amp;L statement against the previous period.</td></tr>
+<tr><td><strong>Reports</strong></td><td>Reports grouped as Sales &amp; Profit, Products, Customers, Marketing and Website, plus Manage Reports.</td></tr>
+<tr><td><strong>Costs</strong></td><td>Cost Of Goods, Expenses (Pro) and cost Settings.</td></tr>
+<tr><td><strong>Inventory</strong> (Pro module)</td><td>Stock Planner and Purchasing.</td></tr>
+<tr><td><strong>A/B Tests</strong> (module)</td><td>Your split tests.</td></tr>
+<tr><td><strong>Settings</strong></td><td>General, Tracking, AI, Modules, Emails, Tools and License.</td></tr>
+</tbody>
+</table>
+<p>Optional features are switched on and off in <strong>Settings → Modules</strong>, so you only see what you use.</p>
+
+<h3>Data Stays on Your Site</h3>
+<p>Calculations and website tracking run inside your WordPress database. Alpha Insights doesn't send your sales data to a third-party analytics service. AI features send data to your AI provider only when you ask a question. See <a href="/documentation/alpha-insights/faqs/what-data-does-alpha-insights-collect/">What Data Does Alpha Insights Collect?</a></p>
+
+<h3>Free and Pro</h3>
+<p>The free version includes profit tracking, cost of goods, the built-in reports, custom reports, website analytics, A/B tests and AI app access over MCP. Pro adds expenses, Meta and Google Ads, marketing and retention reports, inventory planning, subscriptions, formula metrics, Ask AI, AI-built reports and scheduled report emails. Compare on the <a href="https://wpdavies.dev/plugins/alpha-insights/">Alpha Insights plugin page</a>.</p>
+
+<h3>Next Steps</h3>
 <ul>
-	<li>Product cost of goods</li>
-	<li>Variable product costs (different costs for different variations)</li>
-	<li>Shipping and fulfillment costs</li>
-	<li>Payment gateway transaction fees</li>
-	<li>Custom costs you define</li>
-	<li>Operating expenses</li>
+<li><a href="/documentation/alpha-insights/getting-started/first-steps-after-installation/">First Steps After Installing</a></li>
+<li><a href="/documentation/alpha-insights/getting-started/the-store-health-dashboard/">The Store Health Dashboard</a></li>
 </ul>
-<h4>2. Report Builder</h4>
-<p>Create custom reports to answer your specific business questions:</p>
-<ul>
-	<li>Which products are most profitable?</li>
-	<li>What's my profit margin by traffic source?</li>
-	<li>How much did I spend on ads vs. how much profit did I make?</li>
-	<li>What's my net profit after all expenses?</li>
-</ul>
-<h4>3. Integration & Automation</h4>
-<p>Connect your marketing platforms and let Alpha Insights automatically sync your data:</p>
-<ul>
-	<li>Facebook Ads integration for automatic ad spend tracking & campaign performance tracking</li>
-	<li>Google Ads integration for search and display campaign costs & campaign performance tracking</li>
-	<li>Built-in website analytics to track visitor behavior & conversion tracking</li>
-	<li>A/B tests to try storefront changes against a control</li>
-	<li>Webhook support to connect with third-party tools</li>
-</ul>
-<h3>What Happens After You Install?</h3>
-<p>Once you install and activate Alpha Insights, here's what happens:</p>
-<ol>
-	<li>
-		<strong>Database Setup:</strong> The plugin creates specialized database tables to store profit data efficiently
-	</li>
-	<li>
-		<strong>Order Scanning:</strong> It scans your existing WooCommerce orders and prepares them for profit
-		calculation
-	</li>
-	<li>
-		<strong>Cost Collection:</strong> As you add product costs and connect integrations, profit is calculated
-		automatically
-	</li>
-	<li>
-		<strong>Real-Time Updates:</strong> Every new order is processed immediately, giving you up-to-the-minute profit
-		insights
-	</li>
-</ol>
-<h3>Ready to Get Started?</h3>
-<p>Now that you understand how Alpha Insights works, you're ready to set it up! Follow these steps:</p>
-<ol>
-	<li>
-		<a href='/documentation/alpha-insights/getting-started/installing-alpha-insights.html'>Install the plugin</a> on
-		your WordPress site
-	</li>
-	<li>
-		<a href='/documentation/alpha-insights/getting-started/activate-your-license.html'>Activate your license key</a>
-		to unlock all features
-	</li>
-	<li>
-		<a href='/documentation/alpha-insights/getting-started/first-steps-after-installation.html'>Complete the initial
-			setup</a> by adding costs and connecting integrations
-	</li>
-	<li>
-		<a href='/documentation/alpha-insights/report-builder/understanding-pre-built-reports.html'>View your first
-			profit report</a> and start making data-driven decisions
-	</li>
-</ol>
-<p>If you have questions at any point, our <a href='https://wpdavies.dev/contact-us/' target='_blank'>support team</a> is
-	here to help!</p>

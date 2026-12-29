@@ -1,0 +1,37 @@
+<!--
+title: Let AI Build Your Reports
+seo_title: Build WooCommerce Reports With AI (Drafts You Approve)
+description: Ask Claude, Cursor or Ask AI to create or change Alpha Insights reports. Every AI change is saved as a draft you review and publish, with a log of what AI changed.
+-->
+<h2>Let AI Build Your Reports</h2>
+<p>With <a href="https://wpdavies.dev/plugins/alpha-insights/">Alpha Insights Pro</a>, AI can build reports for you. Ask for "a report of refunds by product with refund rate over time" and the AI picks the metrics, chooses the charts and lays them out. It works from <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/ask-ai-in-reports/">Ask AI</a> inside a report, or from any <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/setting-up-ai-agents/">AI app connected over MCP</a>.</p>
+
+<h3>AI Saves Drafts, You Publish</h3>
+<p>AI never changes a live report. Every report it creates, and every change it makes, is saved as a <strong>draft</strong>. A person has to open the draft, check it and press <strong>Publish</strong>. Until then, everyone else keeps seeing the published version.</p>
+<ul>
+<li>A draft started by AI says so at the top of the editor ("Started by an AI assistant"), with the AI's note on what it changed.</li>
+<li>Click <strong>Discard changes</strong> to throw a draft away. A new report that was never published is removed completely.</li>
+<li>Every AI change is listed under <strong>Report changes made by AI</strong> in <strong>Settings → AI</strong>, with who asked, when and which report.</li>
+</ul>
+
+<h3>Ask an AI App to Build a Report</h3>
+<p>Once your app is connected, ask in plain words. Mentioning Alpha Insights helps if you have other tools connected:</p>
+<ul>
+<li>"Using Alpha Insights, create a report called Product Margins with gross margin by product, the 10 lowest-margin products and margin over time."</li>
+<li>"Add a chart of net profit over time to my Sales Overview report."</li>
+<li>"Add profit per order as a formula metric to my Store Overview report."</li>
+<li>"Add an AI summary to the top of my Marketing Overview report focused on ad spend."</li>
+</ul>
+<p>The app searches the metric catalogue (<code>find-metrics</code>), reads the report's layout (<code>get-report-layout</code>) and then drafts the report (<code>create-report</code>, <code>update-report</code> or <code>add-widgets</code>). It replies with a link to the draft.</p>
+
+<h3>What AI Can Add</h3>
+<p>The same widgets you can add yourself: numbers, metric lists, line, bar and area charts, ranked bars, doughnuts, tables, the Profit &amp; Loss statement, funnels, waterfalls, headings, notes and AI summaries. It can also create <a href="/documentation/alpha-insights/report-builder/widgets/formula-metrics/">formula metrics</a> such as profit per order. See <a href="/documentation/alpha-insights/report-builder/creating-custom-reports/">Creating Custom Reports</a> for what each widget does.</p>
+
+<h3>Who Can Do This</h3>
+<p>Only people in <strong>Who can use AI</strong> can ask AI to build reports. In the free version, AI apps can read and explain reports but can't create or change them.</p>
+
+<h3>Related Documentation</h3>
+<ul>
+<li><a href="/documentation/alpha-insights/integrations/ai-agents-mcp/what-ai-agents-can-read/">What AI Can See and Do</a></li>
+<li><a href="/documentation/alpha-insights/report-builder/report-manager/working-with-reports/">Managing Reports</a></li>
+</ul>

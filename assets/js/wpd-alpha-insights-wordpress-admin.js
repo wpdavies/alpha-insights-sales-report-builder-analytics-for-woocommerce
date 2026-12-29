@@ -35,7 +35,7 @@
     function initThirdLevelMenus() {
         try {
             // Get menu ID from localized data, fallback to default
-            let menuId = 'toplevel_page_wpd-sales-reports'; // Default fallback
+            let menuId = 'toplevel_page_wpd-dashboard'; // Default fallback
             
             if (typeof wpdAlphaInsightsMenu !== 'undefined' && wpdAlphaInsightsMenu.topLevelMenuId) {
                 menuId = wpdAlphaInsightsMenu.topLevelMenuId;

@@ -64,7 +64,10 @@ class WPDAI_MCP {
 
 		// Pro-only abilities. The free build removes /pro/ folders.
 		if ( file_exists( $dir . 'pro/WPDAI_MCP_Pro_Abilities.php' ) ) {
+			require_once $dir . 'pro/WPDAI_Report_AI.php';
+			require_once $dir . 'pro/WPDAI_AI_Chat.php';
 			require_once $dir . 'pro/WPDAI_MCP_Pro_Abilities.php';
+			WPDAI_AI_Chat::init();
 		}
 
 		WPDAI_MCP_Abilities::init();
@@ -80,7 +83,7 @@ class WPDAI_MCP {
 	/**
 	 * Saved settings with defaults.
 	 *
-	 * @return array{enabled: bool, allowed_users: int[], rate_limit: int}
+	 * @return array{enabled: bool, allowed_users: int[], rate_limit: int, customer_details: bool}
 	 */
 	public static function get_settings() {
 
@@ -91,6 +94,8 @@ class WPDAI_MCP {
 			'enabled'       => ! empty( $settings['enabled'] ),
 			'allowed_users' => isset( $settings['allowed_users'] ) && is_array( $settings['allowed_users'] ) ? array_values( array_filter( array_map( 'absint', $settings['allowed_users'] ) ) ) : array(),
 			'rate_limit'    => isset( $settings['rate_limit'] ) && absint( $settings['rate_limit'] ) > 0 ? absint( $settings['rate_limit'] ) : 60,
+			// Off by default: customer names, emails, phones and addresses are hidden from AI.
+			'customer_details' => ! empty( $settings['customer_details'] ),
 		);
 
 	}
@@ -149,7 +154,7 @@ class WPDAI_MCP {
 	public static function check_permission() {
 
 		if ( ! self::is_enabled() ) {
-			return new WP_Error( 'wpd_ai_mcp_disabled', __( 'AI agent access is turned off. Turn it on in Alpha Insights > Settings > Integrations > AI Agents (MCP).', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ), array( 'status' => 403 ) );
+			return new WP_Error( 'wpd_ai_mcp_disabled', __( 'AI agent access is turned off. Turn it on in Alpha Insights > Settings > AI.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ), array( 'status' => 403 ) );
 		}
 
 		if ( ! is_user_logged_in() ) {
@@ -162,7 +167,7 @@ class WPDAI_MCP {
 
 		$settings = self::get_settings();
 		if ( ! in_array( get_current_user_id(), $settings['allowed_users'], true ) ) {
-			return new WP_Error( 'wpd_ai_mcp_user_not_allowed', __( 'This user has not been given AI agent access. An administrator can add them in Alpha Insights > Settings > Integrations > AI Agents (MCP).', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ), array( 'status' => 403 ) );
+			return new WP_Error( 'wpd_ai_mcp_user_not_allowed', __( 'This user has not been given AI agent access. An administrator can add them in Alpha Insights > Settings > AI.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ), array( 'status' => 403 ) );
 		}
 
 		return true;
@@ -215,6 +220,9 @@ class WPDAI_MCP {
 		$start = microtime( true );
 		try {
 			$result = call_user_func( $callback, $input );
+			if ( ! is_wp_error( $result ) && ! self::get_settings()['customer_details'] && ! in_array( $ability, self::SCHEMA_ABILITIES, true ) ) {
+				$result = self::redact_customer_details( $result );
+			}
 		} catch ( Throwable $e ) {
 			wpdai_write_log( 'MCP ability ' . $ability . ' failed: ' . $e->getMessage(), 'mcp' );
 			$result = new WP_Error( 'wpd_ai_mcp_error', __( 'Alpha Insights could not complete this request. Details are in the Alpha Insights logs.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ), array( 'status' => 500 ) );
@@ -224,6 +232,64 @@ class WPDAI_MCP {
 
 		return $result;
 
+	}
+
+	/**
+	 * Abilities that return field definitions and report layouts, never store data: customer detail
+	 * redaction would hide their column labels.
+	 */
+	const SCHEMA_ABILITIES = array( 'list-entities', 'describe-entity', 'field-schema', 'list-reports', 'find-metrics', 'get-report-layout', 'create-report', 'update-report', 'add-widgets' );
+
+	/**
+	 * Keys whose text is a customer's personal details: names, emails, phones, addresses, IPs.
+	 */
+	const CUSTOMER_DETAIL_KEYS = '/(^|_)(e?mail|email_address|emails|phone|first_name|last_name|full_name|customer_name|display_name|company|address(_1|_2)?|postcode|zip|ip_address|user_agent)(_|$)|^customers_by_email_address$/';
+
+	/**
+	 * Hide customer details in a result sent to AI: text under customer detail keys becomes "[hidden]", and
+	 * email addresses anywhere, keys included, become a stable stand-in (customer_1a2b3c4d), so rows of
+	 * one customer still group together. Numbers and IDs are kept.
+	 *
+	 * @param mixed $value Result.
+	 * @param bool  $hide  Whether this value sits under a customer detail key.
+	 * @return mixed
+	 */
+	public static function redact_customer_details( $value, $hide = false ) {
+		if ( is_array( $value ) ) {
+			$out = array();
+			foreach ( $value as $key => $item ) {
+				$detail = is_string( $key ) && preg_match( self::CUSTOMER_DETAIL_KEYS, strtolower( $key ) );
+				$key    = is_string( $key ) ? self::redact_emails( $key ) : $key;
+				$out[ $key ] = self::redact_customer_details( $item, $hide || $detail );
+			}
+			return $out;
+		}
+		if ( is_object( $value ) ) {
+			return self::redact_customer_details( get_object_vars( $value ), $hide );
+		}
+		if ( is_string( $value ) ) {
+			return $hide && '' !== $value ? '[hidden]' : self::redact_emails( $value );
+		}
+		return $value;
+	}
+
+	/**
+	 * Email addresses in text, replaced with stable stand-ins.
+	 *
+	 * @param string $text Text.
+	 * @return string
+	 */
+	private static function redact_emails( $text ) {
+		if ( false === strpos( $text, '@' ) ) {
+			return $text;
+		}
+		return preg_replace_callback(
+			'/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/',
+			function ( $match ) {
+				return 'customer_' . substr( md5( strtolower( $match[0] ) . wp_salt( 'auth' ) ), 0, 8 );
+			},
+			$text
+		);
 	}
 
 	/**
@@ -299,9 +365,8 @@ class WPDAI_MCP {
 	public static function get_settings_url() {
 		return add_query_arg(
 			array(
-				'page'         => WPDAI_Admin_Menu::$settings_slug,
-				'subpage'      => 'integrations',
-				'integrations' => 'ai-agents',
+				'page'    => WPDAI_Admin_Menu::$settings_slug,
+				'subpage' => 'ai',
 			),
 			admin_url( 'admin.php' )
 		);

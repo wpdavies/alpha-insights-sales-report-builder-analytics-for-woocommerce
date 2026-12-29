@@ -1,15 +1,19 @@
-<h2>Facebook Ads Settings</h2>
-<p>Connect your Facebook Ads account to Alpha Insights for automatic ad spend tracking, campaign performance insights, and profit-based ROAS calculations. This powerful integration eliminates manual data entry and provides campaign-level profitability analysis.</p>
+<!--
+title: Meta Ads Settings
+seo_title: Meta (Facebook) Ads Settings for WooCommerce Profit | Alpha Insights
+description: Configure the Alpha Insights Meta Ads module: connect your Facebook and Instagram ad account, sync schedule, ad spend as expenses and campaign profit tracking with UTMs.
+-->
+<h2>Meta Ads Settings</h2>
+<p><em>Meta Ads was called Meta Ads before Alpha Insights 6.0.</em></p>
+<p>Connect your Meta Ads account to Alpha Insights for automatic ad spend tracking, campaign performance insights, and profit-based ROAS calculations. This powerful integration eliminates manual data entry and provides campaign-level profitability analysis.</p>
 
-<h3>Accessing Facebook Ads Settings</h3>
+<h3>Accessing Meta Ads Settings</h3>
 <ol>
-<li>Go to <strong>Alpha Insights → Settings</strong></li>
-<li>Navigate to the <strong>Facebook</strong> settings page</li>
-<li>You'll see the Facebook API configuration interface</li>
+<li>Go to <strong>Alpha Insights → Settings → Modules</strong>.</li>
+<li>Make sure <strong>Meta Ads</strong> is turned on (it is by default in Pro).</li>
+<li>Click <strong>Go to Meta Ads Settings</strong>.</li>
 </ol>
-
-<h3>Integration Status: Beta</h3>
-<p>The Facebook Ads integration is currently in beta. It's fully functional and production-ready, with ongoing improvements and feature additions.</p>
+<p>Meta Ads is part of <a href="https://wpdavies.dev/plugins/alpha-insights/">Alpha Insights Pro</a>. For a step-by-step connection guide, see <a href="/documentation/alpha-insights/integrations/facebook/connecting-facebook-ads/">Connecting Meta Ads</a>.</p>
 
 <h3>What This Integration Does</h3>
 <ul>
@@ -118,9 +122,9 @@
 
 <h3>Setting Up UTM Tracking</h3>
 
-<h4>Method 1: In Facebook Ads Manager (Recommended)</h4>
+<h4>Method 1: In Meta Ads Manager (Recommended)</h4>
 <ol>
-<li>Go to Facebook Ads Manager</li>
+<li>Go to Meta Ads Manager</li>
 <li>For each ad campaign, edit the ad</li>
 <li>Find the "Website URL" or landing page URL field</li>
 <li>Add the tracking parameter to your URL</li>
@@ -143,7 +147,7 @@ https://yourstore.com/products?color=blue&meta_cid={{campaign.id}}
 
 <h4>Method 2: URL Parameters at Campaign Level</h4>
 <ol>
-<li>In Facebook Ads Manager, go to campaign settings</li>
+<li>In Meta Ads Manager, go to campaign settings</li>
 <li>Find "URL Parameters" section (under "Tracking")</li>
 <li>Enter: <code>meta_cid={{campaign.id}}</code></li>
 <li>This applies to all ads in the campaign automatically</li>
@@ -162,7 +166,7 @@ https://yourstore.com/products?color=blue&meta_cid={{campaign.id}}
 <h3>Viewing Campaign Profit</h3>
 <p>After setting up tracking:</p>
 <ol>
-<li>Wait for orders to come in from your Facebook ads</li>
+<li>Wait for orders to come in from your Meta ads</li>
 <li>Go to Alpha Insights campaign reports</li>
 <li>You'll see profit attributed to each Facebook campaign</li>
 <li>Calculate true ROAS: (Profit ÷ Ad Spend) × 100</li>
@@ -251,7 +255,7 @@ https://yourstore.com/products?color=blue&meta_cid={{campaign.id}}
 
 <p><strong>Why it matters:</strong> Allows you to separate Facebook ad costs from other expenses in reports</p>
 
-<p><strong>Recommendation:</strong> Create a dedicated "Facebook Ads" category for clean reporting</p>
+<p><strong>Recommendation:</strong> Create a dedicated "Meta Ads" category for clean reporting</p>
 
 <h3>Request Timeout</h3>
 <p><strong>Default:</strong> 5 seconds</p>
@@ -435,7 +439,7 @@ https://yourstore.com/products?color=blue&meta_cid={{campaign.id}}
 <li>Connection status is "Healthy"</li>
 <li>"Collect Campaign Insights" is enabled</li>
 <li>Clicked "Refresh All Campaign Data"</li>
-<li>Campaigns are active in Facebook Ads Manager</li>
+<li>Campaigns are active in Meta Ads Manager</li>
 </ul>
 
 <h3>Ad Spend Not Matching Facebook</h3>
@@ -461,7 +465,7 @@ https://yourstore.com/products?color=blue&meta_cid={{campaign.id}}
 <h3>Setup</h3>
 <ul>
 <li>Use a business Facebook account for connection, not personal</li>
-<li>Create dedicated expense category for Facebook ads</li>
+<li>Create dedicated expense category for Meta ads</li>
 <li>Add UTM tracking to all active campaigns immediately</li>
 <li>Run "Refresh All Campaign Data" after initial connection</li>
 <li>Set calendar reminder to reconnect every 55 days</li>
@@ -478,14 +482,14 @@ https://yourstore.com/products?color=blue&meta_cid={{campaign.id}}
 
 <h3>Campaign Tracking</h3>
 <ul>
-<li>Add UTM parameter to ALL Facebook ads for complete tracking</li>
+<li>Add UTM parameter to ALL Meta ads for complete tracking</li>
 <li>Test tracking by clicking your own ads and checking URL</li>
 <li>Name campaigns clearly in Facebook - names appear in Alpha Insights</li>
 <li>Use campaign-level URL parameters to avoid individual ad editing</li>
 </ul>
 
 <h2>Summary</h2>
-<p>The Facebook Ads integration provides:</p>
+<p>The Meta Ads integration provides:</p>
 <ul>
 <li><strong>Automatic tracking:</strong> No manual data entry required</li>
 <li><strong>True profitability:</strong> See which campaigns actually drive profit</li>

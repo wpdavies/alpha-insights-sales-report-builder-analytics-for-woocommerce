@@ -61,6 +61,9 @@ class WPDAI_Integration_Register_MCP extends WPDAI_Integration_Base {
 	 * {@inheritdoc}
 	 */
 	public function get_description() {
+		if ( class_exists( 'WPDAI_Report_AI' ) ) {
+			return __( 'Let AI assistants read your Alpha Insights data and draft reports for you, through a secure MCP server', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' );
+		}
 		return __( 'Let AI assistants read your Alpha Insights data through a secure, read-only MCP server', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' );
 	}
 
@@ -113,247 +116,440 @@ class WPDAI_Integration_Register_MCP extends WPDAI_Integration_Base {
 		$connections    = $this->get_connections( (int) $current_user->ID );
 		$is_allowed     = in_array( (int) $current_user->ID, $settings['allowed_users'], true );
 		$nonce          = wp_create_nonce( WPD_AI_AJAX_NONCE_ACTION );
+		$has_chat       = class_exists( 'WPDAI_AI_Chat' );
+		$failed_checks  = array_values(
+			array_filter(
+				$checks,
+				function( $check ) {
+					return ! $check['ok'];
+				}
+			)
+		);
 		?>
-		<table class="wpd-table fixed widefat">
+		<?php // 1. General: applies to every AI feature. ?>
+		<table class="wpd-table fixed widefat wpd-ai-card" id="wpd-ai-general">
 			<thead>
 				<tr>
-					<th colspan="2"><?php esc_html_e( 'AI Agents (MCP)', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
+					<th colspan="2">
+						<?php esc_html_e( 'General', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?>
+						<span class="wpd-ai-card-sub"><?php esc_html_e( 'Who can use AI, and what it can see. These settings apply to every AI feature in Alpha Insights.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></span>
+					</th>
 				</tr>
 			</thead>
 			<tbody>
 				<tr>
-					<td colspan="2">
-						<p style="margin-top: 0;"><?php esc_html_e( 'AI assistants such as Claude, Cursor and VS Code can read your Alpha Insights data through the Model Context Protocol (MCP): sales, profit and loss, costs, customers, products, traffic, advertising, expenses and your saved reports, with the same figures as your reports.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
-						<p><?php esc_html_e( 'Access is read-only. Agents sign in as a WordPress user with an Application Password, and only the users you allow below can connect. The Alpha Insights tools also appear in the MCP Adapter\'s default server, next to WooCommerce\'s own tools, so one connection can cover both.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
-					</td>
-				</tr>
-
-				<?php // Status ?>
-				<tr>
 					<td>
-						<label><?php esc_html_e( 'Requirements', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
-						<div class="wpd-meta"><?php esc_html_e( 'Everything here needs a green tick before agents can connect.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
-					</td>
-					<td>
-						<ul style="margin: 0;">
-							<?php foreach ( $checks as $check ) : ?>
-								<li style="margin-bottom: 8px;">
-									<span class="dashicons <?php echo esc_attr( $check['ok'] ? 'dashicons-yes-alt' : 'dashicons-warning' ); ?>" style="color: <?php echo esc_attr( $check['ok'] ? '#00a32a' : '#d63638' ); ?>;"></span>
-									<strong><?php echo esc_html( $check['label'] ); ?></strong>
-									<?php if ( ! empty( $check['message'] ) ) : ?>
-										<div class="wpd-meta" style="margin-left: 24px;"><?php echo wp_kses_post( $check['message'] ); ?></div>
-									<?php endif; ?>
-								</li>
-							<?php endforeach; ?>
-						</ul>
-					</td>
-				</tr>
-
-				<?php // Settings ?>
-				<tr>
-					<td>
-						<label><?php esc_html_e( 'Enable AI agent access', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
-						<div class="wpd-meta"><?php esc_html_e( 'Turns the Alpha Insights abilities and MCP server on. When off, every request is refused.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
+						<label><?php esc_html_e( 'Who can use AI', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
+						<div class="wpd-meta"><?php esc_html_e( 'Only these people can ask AI questions or connect an AI app. AI can see your profit, so choose people you trust.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
 					</td>
 					<td>
 						<input type="hidden" name="wpd_ai_mcp_settings[present]" value="1">
-						<?php wpdai_checkbox( 'wpd_ai_mcp_settings[enabled]', $settings['enabled'], __( 'Allow AI agents to read Alpha Insights data', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) ); ?>
-					</td>
-				</tr>
-				<tr>
-					<td>
-						<label><?php esc_html_e( 'Allowed users', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
-						<div class="wpd-meta"><?php esc_html_e( 'Only these users can connect an agent. An agent sees everything Alpha Insights reports, including profit and customer details, so allow only people you trust with that data.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
-						<div class="wpd-meta">
-							<?php
-							/* translators: %s: capability name */
-							printf( esc_html__( 'Users need the %s capability to appear here.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ), '<code>' . esc_html( $capability ) . '</code>' );
-							?>
-						</div>
-					</td>
-					<td>
 						<?php if ( empty( $eligible_users ) ) : ?>
-							<p><?php esc_html_e( 'No users have the required capability.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
+							<p class="wpd-meta"><?php esc_html_e( 'No users can be added yet.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
 						<?php else : ?>
-							<?php foreach ( $eligible_users as $user ) : ?>
-								<?php
-								$field_id = 'wpd_ai_mcp_user_' . (int) $user->ID;
-								$checked  = in_array( (int) $user->ID, $settings['allowed_users'], true );
-								?>
-								<div style="margin-bottom: 6px;">
+							<div class="wpd-ai-users">
+								<?php foreach ( $eligible_users as $user ) : ?>
+									<?php
+									$field_id = 'wpd_ai_mcp_user_' . (int) $user->ID;
+									$checked  = in_array( (int) $user->ID, $settings['allowed_users'], true );
+									?>
 									<label for="<?php echo esc_attr( $field_id ); ?>">
 										<input type="checkbox" id="<?php echo esc_attr( $field_id ); ?>" name="wpd_ai_mcp_settings[allowed_users][]" value="<?php echo esc_attr( $user->ID ); ?>" <?php checked( $checked ); ?>>
 										<?php echo esc_html( $user->display_name ); ?>
 										<span class="wpd-meta">(<?php echo esc_html( $user->user_login ); ?>)</span>
 									</label>
-								</div>
-							<?php endforeach; ?>
+								<?php endforeach; ?>
+							</div>
 						<?php endif; ?>
+						<details class="wpd-ai-more">
+							<summary><?php esc_html_e( 'Why isn\'t someone listed?', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></summary>
+							<p>
+								<?php
+								/* translators: %s: capability name */
+								printf( esc_html__( 'Only users with the %s capability can use AI. Administrators and shop managers have it.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ), '<code>' . esc_html( $capability ) . '</code>' );
+								?>
+							</p>
+						</details>
 					</td>
 				</tr>
 				<tr>
 					<td>
-						<label><?php esc_html_e( 'Rate limit', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
-						<div class="wpd-meta"><?php esc_html_e( 'Most requests one user can make per minute. Large queries are heavy on the server, so keep this modest.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
+						<label><?php esc_html_e( 'Customer details', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
+						<div class="wpd-meta"><?php esc_html_e( 'Kept private by default. Sales, products and order numbers are always shared.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
+					</td>
+					<td>
+						<?php wpdai_checkbox( 'wpd_ai_mcp_settings[customer_details]', $settings['customer_details'], __( 'Share customer names and contact details with AI', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) ); ?>
+						<details class="wpd-ai-more">
+							<summary><?php esc_html_e( 'What stays private?', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></summary>
+							<p><?php esc_html_e( 'While this is off, AI never sees customer names, email addresses, phone numbers, addresses or IP addresses. Each email is swapped for a stand-in such as customer_1a2b3c4d, so AI can still count repeat customers.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
+						</details>
+					</td>
+				</tr>
+				<tr>
+					<td>
+						<label><?php esc_html_e( 'Request limit', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
+						<div class="wpd-meta"><?php esc_html_e( 'How often each person\'s AI can ask for data. Keeps your server fast.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
 					</td>
 					<td>
 						<input class="wpd-input" type="number" min="1" max="1000" step="1" name="wpd_ai_mcp_settings[rate_limit]" value="<?php echo esc_attr( $settings['rate_limit'] ); ?>" style="width: 100px;">
 						<span class="wpd-meta"><?php esc_html_e( 'requests per minute', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></span>
 					</td>
 				</tr>
+				<?php if ( class_exists( 'WPDAI_Report_AI' ) ) : ?>
+					<?php $changes = array_slice( WPDAI_Report_AI::get_log(), 0, 20 ); ?>
+					<tr>
+						<td colspan="2">
+							<details class="wpd-ai-section-toggle">
+								<summary>
+									<?php esc_html_e( 'Report changes made by AI', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?>
+									<span class="wpd-ai-count"><?php echo esc_html( number_format_i18n( count( $changes ) ) ); ?></span>
+								</summary>
+								<p class="wpd-meta"><?php esc_html_e( 'AI saves every change as a draft. Nothing in a live report changes until someone opens it, checks it and presses Publish.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
+								<?php if ( empty( $changes ) ) : ?>
+									<p><?php esc_html_e( 'No changes yet.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
+								<?php else : ?>
+									<div class="wpd-ai-log-wrap">
+										<table class="widefat striped wpd-ai-mcp-log">
+											<thead>
+												<tr>
+													<th><?php esc_html_e( 'Time', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
+													<th><?php esc_html_e( 'User', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
+													<th><?php esc_html_e( 'Report', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
+													<th><?php esc_html_e( 'Request', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
+													<th><?php esc_html_e( 'Changes', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
+												</tr>
+											</thead>
+											<tbody>
+												<?php foreach ( $changes as $entry ) : ?>
+													<?php
+													$report  = WPDAI_Report_Store::get_config( $entry['report'], false );
+													$summary = array();
+													if ( ! empty( $entry['changes']['created'] ) ) {
+														$summary[] = __( 'Created the report', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' );
+													}
+													foreach ( array(
+														'added'   => __( 'Added', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+														'updated' => __( 'Changed', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+														'removed' => __( 'Removed', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+													) as $key => $label ) {
+														if ( ! empty( $entry['changes'][ $key ] ) ) {
+															$summary[] = $label . ': ' . implode( ', ', (array) $entry['changes'][ $key ] );
+														}
+													}
+													if ( ! empty( $entry['changes']['details'] ) ) {
+														$summary[] = __( 'Report details', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) . ': ' . implode( ', ', (array) $entry['changes']['details'] );
+													}
+													?>
+													<tr>
+														<td><?php echo esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $entry['time'] ) ); ?></td>
+														<td><?php echo esc_html( '' !== $entry['user'] ? $entry['user'] : '#' . (int) $entry['user_id'] ); ?><div class="wpd-meta"><?php echo esc_html( 'chat' === $entry['channel'] ? __( 'Ask AI in the report', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) : __( 'AI app (MCP)', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) ); ?></div></td>
+														<td>
+															<?php if ( is_array( $report ) ) : ?>
+																<a href="<?php echo esc_url( add_query_arg( 'edit', '1', WPDAI_Admin_Menu::get_report_url( $entry['report'] ) ) ); ?>"><?php echo esc_html( isset( $report['name'] ) ? $report['name'] : $entry['report'] ); ?></a>
+															<?php else : ?>
+																<?php echo esc_html( $entry['report'] ); ?> <span class="wpd-meta"><?php esc_html_e( '(deleted)', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></span>
+															<?php endif; ?>
+														</td>
+														<td><?php echo esc_html( $entry['prompt'] ); ?></td>
+														<td><?php echo esc_html( implode( '. ', $summary ) ); ?></td>
+													</tr>
+												<?php endforeach; ?>
+											</tbody>
+										</table>
+									</div>
+								<?php endif; ?>
+							</details>
+						</td>
+					</tr>
+				<?php endif; ?>
+			</tbody>
+		</table>
 
-				<?php // Setup guide ?>
+		<?php if ( $has_chat ) : ?>
+			<?php
+			$chat       = WPDAI_AI_Chat::get_settings();
+			$chat_ready = WPDAI_AI_Chat::is_configured();
+			?>
+			<?php // 2. API connection: powers Ask AI and the AI summary widget inside reports. ?>
+			<table class="wpd-table fixed widefat wpd-ai-card" id="wpd-ai-ask">
+				<thead>
+					<tr>
+						<th colspan="2">
+							<?php esc_html_e( 'Ask AI in your reports', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?>
+							<span class="wpd-ai-pill <?php echo esc_attr( $chat_ready ? 'is-ok' : 'is-off' ); ?>"><?php echo esc_html( $chat_ready ? __( 'Connected', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) : __( 'Not connected', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) ); ?></span>
+							<span class="wpd-ai-card-sub"><?php esc_html_e( 'Add an API key to chat with any report, have AI build and edit reports for you, and use the AI summary widget.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></span>
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>
+							<label><?php esc_html_e( 'AI provider', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
+							<div class="wpd-meta"><?php esc_html_e( 'Use your own account. Your provider bills you for what you use.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
+						</td>
+						<td>
+							<select class="wpd-input" name="wpd_ai_mcp_settings[ai_chat][provider]">
+								<option value="anthropic" <?php selected( $chat['provider'], 'anthropic' ); ?>><?php esc_html_e( 'Anthropic (Claude)', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></option>
+								<option value="openai" <?php selected( $chat['provider'], 'openai' ); ?>><?php esc_html_e( 'OpenAI', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></option>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<td>
+							<label><?php esc_html_e( 'API key', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
+							<div class="wpd-meta"><?php esc_html_e( 'Create one in your provider\'s dashboard and paste it here.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
+						</td>
+						<td>
+							<input type="password" class="wpd-input" name="wpd_ai_mcp_settings[ai_chat][api_key]" value="" autocomplete="new-password" style="width: 320px;" placeholder="<?php echo esc_attr( '' !== $chat['api_key'] ? '•••• ' . substr( $chat['api_key'], -4 ) : __( 'Paste your API key', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) ); ?>">
+							<?php if ( defined( 'WPD_AI_AI_API_KEY' ) ) : ?>
+								<p class="wpd-meta"><?php esc_html_e( 'The key comes from WPD_AI_AI_API_KEY in wp-config.php.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
+							<?php elseif ( '' !== $chat['api_key'] ) : ?>
+								<p class="wpd-meta"><?php esc_html_e( 'A key is saved. Leave this empty to keep it.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
+								<p><label><input type="checkbox" name="wpd_ai_mcp_settings[ai_chat][remove_key]" value="1"> <?php esc_html_e( 'Remove the saved key', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label></p>
+							<?php endif; ?>
+						</td>
+					</tr>
+					<tr>
+						<td>
+							<label><?php esc_html_e( 'Model', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
+							<div class="wpd-meta"><?php esc_html_e( 'Better answers cost more. Save after changing the provider to see its models.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
+						</td>
+						<td>
+							<?php if ( 'anthropic' === $chat['provider'] ) : ?>
+								<select class="wpd-input" name="wpd_ai_mcp_settings[ai_chat][model]">
+									<option value="claude-opus-5-5" <?php selected( $chat['model'], 'claude-opus-5-5' ); ?>><?php esc_html_e( 'Claude Opus 5.5 (best answers)', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></option>
+									<option value="claude-sonnet-5-5" <?php selected( $chat['model'], 'claude-sonnet-5-5' ); ?>><?php esc_html_e( 'Claude Sonnet 5.5 (faster, costs less)', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></option>
+									<option value="claude-haiku-5-5" <?php selected( $chat['model'], 'claude-haiku-5-5' ); ?>><?php esc_html_e( 'Claude Haiku 5.5 (fastest, costs least)', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></option>
+								</select>
+							<?php else : ?>
+								<input type="text" class="wpd-input" name="wpd_ai_mcp_settings[ai_chat][model]" value="<?php echo esc_attr( $chat['model'] ); ?>" style="width: 200px;">
+							<?php endif; ?>
+							<details class="wpd-ai-more">
+								<summary><?php esc_html_e( 'What gets sent to the provider?', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></summary>
+								<p><?php esc_html_e( 'Only when someone asks a question: the figures from the report they are looking at. Customer details follow the setting in General. Only the people in Who can use AI see Ask AI.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
+							</details>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		<?php endif; ?>
+
+		<?php // 3. MCP connection: AI apps outside WordPress. ?>
+		<table class="wpd-table fixed widefat wpd-ai-card" id="wpd-ai-mcp">
+			<thead>
+				<tr>
+					<th colspan="2">
+						<?php esc_html_e( 'Connect an AI app (MCP)', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?>
+						<span class="wpd-ai-pill <?php echo esc_attr( $settings['enabled'] ? ( empty( $failed_checks ) ? 'is-ok' : 'is-warn' ) : 'is-off' ); ?>"><?php echo esc_html( $settings['enabled'] ? ( empty( $failed_checks ) ? __( 'On', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) : __( 'Needs attention', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) ) : __( 'Off', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) ); ?></span>
+						<span class="wpd-ai-card-sub"><?php esc_html_e( 'Use your store data in Claude, Cursor, VS Code and other AI apps. They see the same figures as your reports.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></span>
+					</th>
+				</tr>
+			</thead>
+			<tbody>
 				<tr>
 					<td>
-						<label><?php esc_html_e( 'Step 1: Connect an AI client', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
-						<div class="wpd-meta"><?php esc_html_e( 'Click Connect to create a sign-in for your AI client, then copy the setup for your client below. Alpha Insights creates a WordPress Application Password for your user and fills it in for you.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
-						<div class="wpd-meta" style="margin-top: 8px;"><?php esc_html_e( 'Create one connection for each client or computer, so you can revoke each on its own. The agent gets your user\'s access.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
-						<div class="wpd-meta" style="margin-top: 8px;"><strong><?php esc_html_e( 'Alpha Insights server', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></strong><br><code><?php echo esc_html( $server_url ); ?></code></div>
-						<div class="wpd-meta" style="margin-top: 8px;"><strong><?php esc_html_e( 'Default server (Alpha Insights + WooCommerce)', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></strong><br><code><?php echo esc_html( $default_url ); ?></code></div>
+						<label><?php esc_html_e( 'AI app access', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
+						<div class="wpd-meta"><?php esc_html_e( 'When off, every AI app is refused.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
+					</td>
+					<td>
+						<?php wpdai_checkbox( 'wpd_ai_mcp_settings[enabled]', $settings['enabled'], __( 'Allow AI apps to read Alpha Insights data', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) ); ?>
+					</td>
+				</tr>
+				<tr>
+					<td>
+						<label><?php esc_html_e( 'Requirements', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
+						<div class="wpd-meta"><?php esc_html_e( 'What your site needs before an app can connect.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
+					</td>
+					<td>
+						<?php if ( empty( $failed_checks ) ) : ?>
+							<p class="wpd-ai-ready"><span class="dashicons dashicons-yes-alt"></span> <?php esc_html_e( 'Your site is ready.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
+						<?php else : ?>
+							<ul class="wpd-ai-checks">
+								<?php foreach ( $failed_checks as $check ) : ?>
+									<li>
+										<span class="dashicons dashicons-warning"></span>
+										<span>
+											<strong><?php echo esc_html( $check['label'] ); ?></strong>
+											<?php if ( ! empty( $check['message'] ) ) : ?>
+												<span class="wpd-meta"><?php echo wp_kses_post( $check['message'] ); ?></span>
+											<?php endif; ?>
+										</span>
+									</li>
+								<?php endforeach; ?>
+							</ul>
+						<?php endif; ?>
+						<details class="wpd-ai-more">
+							<summary><?php esc_html_e( 'See every check', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></summary>
+							<ul class="wpd-ai-checks wpd-ai-checks--all">
+								<?php foreach ( $checks as $check ) : ?>
+									<li class="<?php echo esc_attr( $check['ok'] ? 'is-ok' : '' ); ?>">
+										<span class="dashicons <?php echo esc_attr( $check['ok'] ? 'dashicons-yes-alt' : 'dashicons-warning' ); ?>"></span>
+										<span><?php echo esc_html( $check['label'] ); ?></span>
+									</li>
+								<?php endforeach; ?>
+							</ul>
+						</details>
+					</td>
+				</tr>
+				<tr>
+					<td>
+						<label><span class="wpd-ai-step">1</span><?php esc_html_e( 'Create a connection', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
+						<div class="wpd-meta"><?php esc_html_e( 'Make one for each app or computer, so you can sign each out on its own. The app gets your access.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
 					</td>
 					<td>
 						<div class="wpd-ai-mcp-setup" data-nonce="<?php echo esc_attr( $nonce ); ?>">
-							<p>
+							<div class="wpd-ai-fields">
 								<label>
-									<?php esc_html_e( 'Connection name', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?><br>
-									<input type="text" class="wpd-input wpd-ai-mcp-name" value="<?php esc_attr_e( 'Claude Code', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?>" maxlength="60" autocomplete="off" form="wpd-ai-mcp-no-form" style="width: 260px;">
+									<span><?php esc_html_e( 'Name', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></span>
+									<input type="text" class="wpd-input wpd-ai-mcp-name" value="<?php esc_attr_e( 'Claude Code', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?>" maxlength="60" autocomplete="off" form="wpd-ai-mcp-no-form">
 								</label>
-							</p>
-							<p>
 								<label>
-									<?php esc_html_e( 'Server', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?><br>
+									<span><?php esc_html_e( 'What the app can use', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></span>
 									<select class="wpd-input wpd-ai-mcp-server" form="wpd-ai-mcp-no-form">
 										<option value="<?php echo esc_attr( $server_url ); ?>"><?php esc_html_e( 'Alpha Insights only', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></option>
-										<option value="<?php echo esc_attr( $default_url ); ?>"><?php esc_html_e( 'Default server: Alpha Insights + WooCommerce', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></option>
+										<option value="<?php echo esc_attr( $default_url ); ?>"><?php esc_html_e( 'Alpha Insights and WooCommerce', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></option>
 									</select>
 								</label>
-							</p>
+							</div>
 							<p>
-								<button type="button" class="button button-primary wpd-ai-mcp-connect" <?php disabled( '' !== $blocker ); ?>><?php esc_html_e( 'Connect an AI client', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></button>
+								<button type="button" class="button button-primary wpd-ai-mcp-connect" <?php disabled( '' !== $blocker ); ?>><?php esc_html_e( 'Create connection', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></button>
 							</p>
 							<?php if ( '' !== $blocker ) : ?>
-								<p class="wpd-meta" style="color: #d63638;"><?php echo esc_html( $blocker ); ?></p>
+								<p class="wpd-meta wpd-ai-blocker"><?php echo esc_html( $blocker ); ?></p>
 							<?php elseif ( ! $is_allowed ) : ?>
-								<p class="wpd-meta"><?php esc_html_e( 'Connecting adds you to Allowed users.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
+								<p class="wpd-meta"><?php esc_html_e( 'Connecting adds you to Who can use AI.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
 							<?php endif; ?>
-							<div class="wpd-ai-mcp-connect-status" style="display: none; margin: 10px 0; padding: 10px 12px; border-left: 4px solid #00a32a; background: #f0f6f0;"></div>
+							<div class="wpd-ai-mcp-connect-status" style="display: none;"></div>
 
-							<details class="wpd-ai-mcp-manual" style="margin-top: 10px;">
-								<summary class="wpd-meta" style="cursor: pointer;"><?php esc_html_e( 'Use an existing Application Password instead', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></summary>
-								<p class="wpd-meta"><?php esc_html_e( 'Paste an Application Password you created in your WordPress profile. It stays in this browser tab and is never saved or sent.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
-								<p>
+							<details class="wpd-ai-more wpd-ai-mcp-manual">
+								<summary><?php esc_html_e( 'Use an existing Application Password instead', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></summary>
+								<p><?php esc_html_e( 'Paste an Application Password from your WordPress profile. It stays in this browser tab and is never saved.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
+								<div class="wpd-ai-fields">
 									<label>
-										<?php esc_html_e( 'Username', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?><br>
-										<input type="text" class="wpd-input wpd-ai-mcp-username" value="<?php echo esc_attr( $current_user->user_login ); ?>" autocomplete="off" form="wpd-ai-mcp-no-form" style="width: 260px;">
+										<span><?php esc_html_e( 'Username', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></span>
+										<input type="text" class="wpd-input wpd-ai-mcp-username" value="<?php echo esc_attr( $current_user->user_login ); ?>" autocomplete="off" form="wpd-ai-mcp-no-form">
 									</label>
-								</p>
-								<p>
 									<label>
-										<?php esc_html_e( 'Application Password', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?><br>
-										<input type="password" class="wpd-input wpd-ai-mcp-password" value="" autocomplete="new-password" form="wpd-ai-mcp-no-form" placeholder="xxxx xxxx xxxx xxxx xxxx xxxx" style="width: 260px;">
+										<span><?php esc_html_e( 'Application Password', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></span>
+										<input type="password" class="wpd-input wpd-ai-mcp-password" value="" autocomplete="new-password" form="wpd-ai-mcp-no-form" placeholder="xxxx xxxx xxxx xxxx xxxx xxxx">
 									</label>
-								</p>
+								</div>
 							</details>
 
-							<?php foreach ( $this->get_client_snippets() as $snippet ) : ?>
-								<div style="margin-top: 16px;">
-									<strong><?php echo esc_html( $snippet['label'] ); ?></strong>
-									<div class="wpd-meta"><?php echo wp_kses_post( $snippet['help'] ); ?></div>
-									<textarea class="wpd-input wpd-ai-mcp-snippet" readonly rows="<?php echo esc_attr( $snippet['rows'] ); ?>" style="width: 100%; font-family: monospace; font-size: 12px;" form="wpd-ai-mcp-no-form" data-template="<?php echo esc_attr( $snippet['template'] ); ?>"></textarea>
-									<button type="button" class="button button-small wpd-ai-mcp-copy"><?php esc_html_e( 'Copy', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></button>
+							<div class="wpd-ai-step-row">
+								<label class="wpd-ai-step-label"><span class="wpd-ai-step">2</span><?php esc_html_e( 'Add it to your app', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
+								<?php $snippets = $this->get_client_snippets(); ?>
+								<div class="wpd-ai-tabs" role="tablist">
+									<?php foreach ( $snippets as $index => $snippet ) : ?>
+										<button type="button" role="tab" class="wpd-ai-tab<?php echo 0 === $index ? ' is-active' : ''; ?>" data-client="<?php echo esc_attr( $index ); ?>" aria-selected="<?php echo 0 === $index ? 'true' : 'false'; ?>"><?php echo esc_html( $snippet['label'] ); ?></button>
+									<?php endforeach; ?>
 								</div>
-							<?php endforeach; ?>
+								<?php foreach ( $snippets as $index => $snippet ) : ?>
+									<div class="wpd-ai-snippet" data-client="<?php echo esc_attr( $index ); ?>" <?php echo 0 === $index ? '' : 'hidden'; ?>>
+										<div class="wpd-meta"><?php echo wp_kses_post( $snippet['help'] ); ?></div>
+										<textarea class="wpd-input wpd-ai-mcp-snippet" readonly rows="<?php echo esc_attr( $snippet['rows'] ); ?>" form="wpd-ai-mcp-no-form" data-template="<?php echo esc_attr( $snippet['template'] ); ?>"></textarea>
+										<button type="button" class="button button-small wpd-ai-mcp-copy"><?php esc_html_e( 'Copy', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></button>
+									</div>
+								<?php endforeach; ?>
+								<details class="wpd-ai-more">
+									<summary><?php esc_html_e( 'Server addresses', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></summary>
+									<p><strong><?php esc_html_e( 'Alpha Insights only', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></strong><br><code><?php echo esc_html( $server_url ); ?></code></p>
+									<p><strong><?php esc_html_e( 'Alpha Insights and WooCommerce', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></strong><br><code><?php echo esc_html( $default_url ); ?></code></p>
+									<p><?php esc_html_e( 'Apps sign in as your WordPress user with an Application Password.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
+								</details>
+							</div>
 						</div>
 					</td>
 				</tr>
 				<tr>
 					<td>
-						<label><?php esc_html_e( 'Your connections', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
-						<div class="wpd-meta"><?php esc_html_e( 'AI clients connected with your user. Revoke one to sign that client out straight away.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
-					</td>
-					<td>
-						<p class="wpd-ai-mcp-no-connections" <?php echo empty( $connections ) ? '' : 'style="display: none;"'; ?>><?php esc_html_e( 'No connections yet.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
-						<table class="widefat striped wpd-ai-mcp-log wpd-ai-mcp-connections" <?php echo empty( $connections ) ? 'style="display: none;"' : ''; ?>>
-							<thead>
-								<tr>
-									<th><?php esc_html_e( 'Name', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
-									<th><?php esc_html_e( 'Created', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
-									<th><?php esc_html_e( 'Last used', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
-									<th></th>
-								</tr>
-							</thead>
-							<tbody>
-								<?php foreach ( $connections as $connection ) : ?>
-									<tr data-uuid="<?php echo esc_attr( $connection['uuid'] ); ?>">
-										<td><?php echo esc_html( $connection['name'] ); ?></td>
-										<td><?php echo esc_html( $connection['created'] ); ?></td>
-										<td><?php echo esc_html( $connection['last_used'] ); ?></td>
-										<td><button type="button" class="button button-small wpd-ai-mcp-revoke"><?php esc_html_e( 'Revoke', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></button></td>
-									</tr>
-								<?php endforeach; ?>
-							</tbody>
-						</table>
-						<p class="wpd-meta"><?php esc_html_e( 'You can also see and revoke Application Passwords in your WordPress profile.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
-					</td>
-				</tr>
-				<tr>
-					<td>
-						<label><?php esc_html_e( 'Step 2: Test', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
-						<div class="wpd-meta"><?php esc_html_e( 'This runs the Alpha Insights tools as you, on this server, and checks the MCP endpoints exist.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
+						<label><span class="wpd-ai-step">3</span><?php esc_html_e( 'Test it', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
+						<div class="wpd-meta"><?php esc_html_e( 'Checks everything works on this site.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
 					</td>
 					<td>
 						<button type="button" class="button button-secondary wpd-ai-mcp-test" data-nonce="<?php echo esc_attr( $nonce ); ?>"><?php esc_html_e( 'Test connection', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></button>
-						<ul class="wpd-ai-mcp-test-results" style="margin-top: 10px;"></ul>
-						<p class="wpd-meta"><?php esc_html_e( 'Then ask your agent something like: "Using Alpha Insights, what was my net profit last month, and how does it compare with the month before?"', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
+						<ul class="wpd-ai-mcp-test-results"></ul>
+						<p class="wpd-meta"><?php esc_html_e( 'Then try asking your app: "Using Alpha Insights, what was my net profit last month?"', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
 					</td>
 				</tr>
-
-				<?php // Access log ?>
 				<tr>
-					<td colspan="2">
-						<label><?php esc_html_e( 'Recent agent requests', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
-						<?php
-						/* translators: %d: number of requests kept */
-						echo '<div class="wpd-meta">' . esc_html( sprintf( __( 'The last %d requests made through the Alpha Insights abilities.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ), 20 ) ) . '</div>';
-						?>
-						<?php if ( empty( $log ) ) : ?>
-							<p><?php esc_html_e( 'No requests yet.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
-						<?php else : ?>
-							<style>.wpd-ai-mcp-log th, .wpd-ai-mcp-log td { padding: 6px 8px !important; line-height: 1.4; }</style>
-							<table class="widefat striped wpd-ai-mcp-log" style="margin-top: 8px;">
+					<td>
+						<label><?php esc_html_e( 'Your connections', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></label>
+						<div class="wpd-meta"><?php esc_html_e( 'Revoke one to sign that app out straight away.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></div>
+					</td>
+					<td>
+						<p class="wpd-ai-mcp-no-connections" <?php echo empty( $connections ) ? '' : 'style="display: none;"'; ?>><?php esc_html_e( 'No connections yet.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
+						<div class="wpd-ai-log-wrap">
+							<table class="widefat striped wpd-ai-mcp-log wpd-ai-mcp-connections" <?php echo empty( $connections ) ? 'style="display: none;"' : ''; ?>>
 								<thead>
 									<tr>
-										<th><?php esc_html_e( 'Time', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
-										<th><?php esc_html_e( 'User', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
-										<th><?php esc_html_e( 'Tool', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
-										<th><?php esc_html_e( 'Details', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
-										<th><?php esc_html_e( 'Seconds', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
-										<th><?php esc_html_e( 'Result', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
+										<th><?php esc_html_e( 'Name', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
+										<th><?php esc_html_e( 'Created', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
+										<th><?php esc_html_e( 'Last used', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
+										<th></th>
 									</tr>
 								</thead>
 								<tbody>
-									<?php foreach ( $log as $entry ) : ?>
-										<?php
-										$user    = ! empty( $entry['user_id'] ) ? get_userdata( (int) $entry['user_id'] ) : false;
-										$details = array();
-										if ( ! empty( $entry['detail'] ) && is_array( $entry['detail'] ) ) {
-											foreach ( $entry['detail'] as $key => $value ) {
-												$details[] = $key . ': ' . $value;
-											}
-										}
-										?>
-										<tr>
-											<td><?php echo esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $entry['time'] ) ); ?></td>
-											<td><?php echo esc_html( $user ? $user->user_login : '#' . (int) $entry['user_id'] ); ?></td>
-											<td><code><?php echo esc_html( $entry['ability'] ); ?></code></td>
-											<td><?php echo esc_html( implode( ', ', $details ) ); ?></td>
-											<td><?php echo esc_html( $entry['duration'] ); ?></td>
-											<td><?php echo esc_html( 'ok' === $entry['status'] ? __( 'OK', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) : $entry['status'] ); ?></td>
+									<?php foreach ( $connections as $connection ) : ?>
+										<tr data-uuid="<?php echo esc_attr( $connection['uuid'] ); ?>">
+											<td><?php echo esc_html( $connection['name'] ); ?></td>
+											<td><?php echo esc_html( $connection['created'] ); ?></td>
+											<td><?php echo esc_html( $connection['last_used'] ); ?></td>
+											<td><button type="button" class="button button-small wpd-ai-mcp-revoke"><?php esc_html_e( 'Revoke', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></button></td>
 										</tr>
 									<?php endforeach; ?>
 								</tbody>
 							</table>
-						<?php endif; ?>
+						</div>
+					</td>
+				</tr>
+				<tr>
+					<td colspan="2">
+						<details class="wpd-ai-section-toggle">
+							<summary>
+								<?php esc_html_e( 'Recent app requests', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?>
+								<span class="wpd-ai-count"><?php echo esc_html( number_format_i18n( count( $log ) ) ); ?></span>
+							</summary>
+							<?php if ( empty( $log ) ) : ?>
+								<p><?php esc_html_e( 'No requests yet.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></p>
+							<?php else : ?>
+								<div class="wpd-ai-log-wrap">
+									<table class="widefat striped wpd-ai-mcp-log">
+										<thead>
+											<tr>
+												<th><?php esc_html_e( 'Time', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
+												<th><?php esc_html_e( 'User', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
+												<th><?php esc_html_e( 'Tool', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
+												<th><?php esc_html_e( 'Details', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
+												<th><?php esc_html_e( 'Seconds', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
+												<th><?php esc_html_e( 'Result', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ); ?></th>
+											</tr>
+										</thead>
+										<tbody>
+											<?php foreach ( $log as $entry ) : ?>
+												<?php
+												$user    = ! empty( $entry['user_id'] ) ? get_userdata( (int) $entry['user_id'] ) : false;
+												$details = array();
+												if ( ! empty( $entry['detail'] ) && is_array( $entry['detail'] ) ) {
+													foreach ( $entry['detail'] as $key => $value ) {
+														$details[] = $key . ': ' . $value;
+													}
+												}
+												?>
+												<tr>
+													<td><?php echo esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $entry['time'] ) ); ?></td>
+													<td><?php echo esc_html( $user ? $user->user_login : '#' . (int) $entry['user_id'] ); ?></td>
+													<td><code><?php echo esc_html( $entry['ability'] ); ?></code></td>
+													<td><?php echo esc_html( implode( ', ', $details ) ); ?></td>
+													<td><?php echo esc_html( $entry['duration'] ); ?></td>
+													<td><?php echo esc_html( 'ok' === $entry['status'] ? __( 'OK', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) : $entry['status'] ); ?></td>
+												</tr>
+											<?php endforeach; ?>
+										</tbody>
+									</table>
+								</div>
+							<?php endif; ?>
+						</details>
 					</td>
 				</tr>
 			</tbody>
@@ -415,7 +611,7 @@ class WPDAI_Integration_Register_MCP extends WPDAI_Integration_Base {
 		$checks[] = array(
 			'label'   => __( 'HTTPS', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 			'ok'      => $https,
-			'message' => $https ? '' : esc_html__( 'Application Passwords are sent with every request, so use HTTPS. WordPress turns Application Passwords off on sites without it, unless the site is in local development mode.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+			'message' => $https ? '' : esc_html__( 'Apps sign in securely, so your site needs HTTPS. Local development sites are fine.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 		);
 
 		// Turned on, with at least one user
@@ -423,7 +619,7 @@ class WPDAI_Integration_Register_MCP extends WPDAI_Integration_Base {
 		$checks[] = array(
 			'label'   => __( 'Access turned on', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 			'ok'      => $settings['enabled'] && ! empty( $settings['allowed_users'] ),
-			'message' => $settings['enabled'] ? ( empty( $settings['allowed_users'] ) ? esc_html__( 'Allow at least one user below.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) : '' ) : esc_html__( 'Tick "Allow AI agents to read Alpha Insights data" below and save.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+			'message' => $settings['enabled'] ? ( empty( $settings['allowed_users'] ) ? esc_html__( 'Add at least one person under Who can use AI.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ) : '' ) : esc_html__( 'Tick "Allow AI apps to read Alpha Insights data" and save.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 		);
 
 		return $checks;
@@ -441,7 +637,7 @@ class WPDAI_Integration_Register_MCP extends WPDAI_Integration_Base {
 		$user     = wp_get_current_user();
 
 		if ( ! $settings['enabled'] ) {
-			return __( 'Tick "Allow AI agents to read Alpha Insights data" above and save, then connect.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' );
+			return __( 'Tick "Allow AI apps to read Alpha Insights data" above and save first.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' );
 		}
 
 		if ( ! current_user_can( WPDAI_MCP::get_required_capability() ) ) {
@@ -589,7 +785,7 @@ class WPDAI_Integration_Register_MCP extends WPDAI_Integration_Base {
 					'running'  => __( 'Testing…', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'failed'   => __( 'The test request failed. Check that you are still signed in, then try again.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'connecting' => __( 'Connecting…', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
-					'connect'  => __( 'Connect an AI client', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+					'connect'  => __( 'Create connection', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'connectFailed' => __( 'The connection could not be created. Refresh the page and try again.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'revoke'   => __( 'Revoke', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 					'revokeConfirm' => __( 'Revoke this connection? The AI client using it will be signed out straight away.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
@@ -642,10 +838,24 @@ class WPDAI_Integration_Register_MCP extends WPDAI_Integration_Base {
 
 				function showStatus( message, ok ) {
 					status.style.display = 'block';
-					status.style.borderLeftColor = ok ? '#00a32a' : '#d63638';
-					status.style.background = ok ? '#f0f6f0' : '#fcf0f1';
+					status.className = 'wpd-ai-mcp-connect-status ' + ( ok ? 'is-ok' : 'is-error' );
 					status.textContent = message;
 				}
+
+				// Client tabs: show one app's setup at a time.
+				root.querySelectorAll( '.wpd-ai-tab' ).forEach( function( tab ) {
+					tab.addEventListener( 'click', function() {
+						var client = tab.getAttribute( 'data-client' );
+						root.querySelectorAll( '.wpd-ai-tab' ).forEach( function( other ) {
+							var active = other === tab;
+							other.classList.toggle( 'is-active', active );
+							other.setAttribute( 'aria-selected', active ? 'true' : 'false' );
+						} );
+						root.querySelectorAll( '.wpd-ai-snippet' ).forEach( function( panel ) {
+							panel.hidden = panel.getAttribute( 'data-client' ) !== client;
+						} );
+					} );
+				} );
 
 				function addConnectionRow( connection ) {
 					if ( ! connectionsTable ) return;
@@ -683,7 +893,7 @@ class WPDAI_Integration_Register_MCP extends WPDAI_Integration_Base {
 								render();
 								showStatus( response.data.message, true );
 								addConnectionRow( response.data.connection );
-								var first = root.querySelector( '.wpd-ai-mcp-snippet' );
+								var first = root.querySelector( '.wpd-ai-snippet:not([hidden]) .wpd-ai-mcp-snippet' );
 								if ( first ) first.scrollIntoView( { behavior: 'smooth', block: 'center' } );
 							} )
 							.catch( function() { showStatus( strings.connectFailed, false ); } )
@@ -760,7 +970,7 @@ class WPDAI_Integration_Register_MCP extends WPDAI_Integration_Base {
 									var li = document.createElement( 'li' );
 									var icon = document.createElement( 'span' );
 									icon.className = 'dashicons ' + ( check.ok ? 'dashicons-yes-alt' : 'dashicons-warning' );
-									icon.style.color = check.ok ? '#00a32a' : '#d63638';
+									li.className = check.ok ? 'is-ok' : 'is-error';
 									li.appendChild( icon );
 									li.appendChild( document.createTextNode( ' ' + check.label ) );
 									results.appendChild( li );
@@ -985,9 +1195,14 @@ class WPDAI_Integration_Register_MCP extends WPDAI_Integration_Base {
 			'enabled'       => ! empty( $posted['enabled'] ),
 			'allowed_users' => $allowed,
 			'rate_limit'    => isset( $posted['rate_limit'] ) ? max( 1, min( 1000, absint( $posted['rate_limit'] ) ) ) : 60,
+			'customer_details' => ! empty( $posted['customer_details'] ),
 		);
 
 		$saved['AI Agents (MCP)'] = update_option( WPDAI_MCP::OPTION, $settings );
+
+		if ( class_exists( 'WPDAI_AI_Chat' ) && isset( $posted['ai_chat'] ) && is_array( $posted['ai_chat'] ) ) {
+			$saved['Ask AI in reports'] = WPDAI_AI_Chat::save_settings( $posted['ai_chat'] );
+		}
 
 		return $saved;
 

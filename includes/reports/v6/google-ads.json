@@ -1,0 +1,510 @@
+{
+    "template_id": "google-ads",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "Cut from 23 widgets to 17: headline figures, spend vs profit, acquisition cost, the campaigns table, ROAS and profit by campaign, and products sold.",
+                "ROAS By Campaign ranks by final ROAS from store orders, not the ROAS Google reports."
+            ]
+        }
+    ],
+    "schema": 2,
+    "dashboard_id": "google-ads",
+    "name": "Google Ads",
+    "description": "Google ad spend against the orders and profit it brought: ROAS, acquisition cost and campaigns.",
+    "filters": {
+        "date_preset": "last_30_days",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": "previous_period",
+        "data_filters": []
+    },
+    "menu_order": "70",
+    "report_category": "marketing",
+    "appear_in_menu": true,
+    "realtime_data": false,
+    "pro_report": true,
+    "icon": "google",
+    "color": "green",
+    "widgets": [
+        {
+            "id": "widget_1758103009178_4y73p1k7x",
+            "display": "number",
+            "title": "Google Ad Spend",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "google_campaigns.campaign_spend",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true,
+                "icon": "trending_up"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_1758103019292_wqjmdsjou",
+            "display": "number",
+            "title": "Google Ads Revenue",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "google_campaigns.campaign_order_revenue",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "google_campaigns.campaign_order_profit",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "icon": "trending_up",
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_1758103042897_iuw8xhq70",
+            "display": "number",
+            "title": "Google Ads Final Profit",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "google_campaigns.campaign_total_profit",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true,
+                "icon": "trending_up"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_1758103030176_pom81cd3j",
+            "display": "number",
+            "title": "Google Ads Final ROAS",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "google_campaigns.campaign_adjusted_roas",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true,
+                "icon": "trending_up"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_1758172069443_gawymv8ke",
+            "display": "line",
+            "title": "Spend, Revenue & Profit",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "google_campaigns.campaign_spend",
+                        "shape": "over_time"
+                    },
+                    {
+                        "metric": "google_campaigns.campaign_order_revenue",
+                        "shape": "over_time",
+                        "label": "Google Ad Revenue"
+                    },
+                    {
+                        "metric": "google_campaigns.campaign_order_profit",
+                        "shape": "over_time",
+                        "label": "Google Ads Profit"
+                    },
+                    {
+                        "metric": "google_campaigns.campaign_total_profit",
+                        "shape": "over_time",
+                        "label": "Google Ads Final Profit"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 2,
+                    "w": 8,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "widget_1758169333123_2lxnz3kuv",
+            "display": "line",
+            "title": "Final ROAS",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "google_campaigns.campaign_adjusted_roas",
+                        "shape": "over_time",
+                        "label": "Google Ads Actual ROAS"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": false
+            },
+            "layout": {
+                "desktop": {
+                    "x": 8,
+                    "y": 2,
+                    "w": 4,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "widget_1758170182246_41yezs0zl",
+            "display": "number",
+            "title": "Google Ads Order Count",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "google_campaigns.campaign_order_count",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true,
+                "icon": "trending_up"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 8,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_1758170197243_62rdrzrmy",
+            "display": "number",
+            "title": "Google Ads Cost per Order",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "google_campaigns.campaign_cost_per_order",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true,
+                "icon": "trending_up"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 8,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_1758170212660_mi5fxtsz7",
+            "display": "number",
+            "title": "Google Ads New Customer Count",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "google_campaigns.new_customer_count",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true,
+                "icon": "trending_up"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 8,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_1758170240985_y78jfew7x",
+            "display": "number",
+            "title": "Google Ads New Customer Acquisition Cost",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "google_campaigns.cost_per_new_customer",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "show_previous": true,
+                "icon": "trending_up"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 8,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_9f3006ee475d",
+            "display": "heading",
+            "title": "Campaigns",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 10,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "widget_1758104033478_cjp2u8q3v",
+            "display": "table",
+            "title": "Campaigns",
+            "data": {
+                "metrics": [],
+                "list": "google_campaigns.campaigns",
+                "columns": [
+                    "campaign_name",
+                    "campaign_start",
+                    "campaign_days_active",
+                    "campaign_spend",
+                    "campaign_clicks",
+                    "campaign_impressions",
+                    "campaign_average_cpc",
+                    "campaign_average_ctr",
+                    "campaign_order_revenue",
+                    "campaign_order_profit",
+                    "campaign_order_count",
+                    "campaign_order_conversion_rate",
+                    "campaign_total_profit",
+                    "campaign_adjusted_roas"
+                ],
+                "sort": {
+                    "by": "campaign_spend",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "page_size": 50,
+                "searchable": true,
+                "sortable": true,
+                "max_height": 360
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 11,
+                    "w": 12,
+                    "h": 9
+                }
+            }
+        },
+        {
+            "id": "tpl_bd23f4c5ec85",
+            "display": "ranked_bars",
+            "title": "Final ROAS By Campaign",
+            "data": {
+                "metrics": [],
+                "list": "google_campaigns.campaigns",
+                "columns": [
+                    "campaign_adjusted_roas"
+                ],
+                "sort": {
+                    "by": "campaign_adjusted_roas",
+                    "direction": "desc"
+                },
+                "limit": 10
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 20,
+                    "w": 6,
+                    "h": 7
+                }
+            }
+        },
+        {
+            "id": "tpl_9b49fa412706",
+            "display": "ranked_bars",
+            "title": "Profit By Campaign",
+            "data": {
+                "metrics": [],
+                "list": "google_campaigns.campaigns",
+                "columns": [
+                    "campaign_total_profit"
+                ],
+                "sort": {
+                    "by": "campaign_total_profit",
+                    "direction": "desc"
+                },
+                "limit": 10
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 20,
+                    "w": 6,
+                    "h": 7
+                }
+            }
+        },
+        {
+            "id": "tpl_0bdc1983b74c",
+            "display": "heading",
+            "title": "What It Sold",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 27,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "tpl_847ff335fc32",
+            "display": "table",
+            "title": "Products From These Ads",
+            "data": {
+                "metrics": [],
+                "list": "google_campaigns.products",
+                "columns": [
+                    "product_name",
+                    "total_qty_sold",
+                    "total_product_revenue",
+                    "total_product_profit",
+                    "average_margin"
+                ],
+                "sort": {
+                    "by": "total_product_revenue",
+                    "direction": "desc"
+                },
+                "limit": 25
+            },
+            "options": {
+                "compact": true,
+                "searchable": false,
+                "page_size": 25
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 28,
+                    "w": 12,
+                    "h": 8
+                }
+            }
+        },
+        {
+            "id": "tpl_3848b42dea2a",
+            "display": "note",
+            "title": "Across channels",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "text": "Compare every channel, paid and unpaid, on orders and profit in Attribution.",
+                "links": [
+                    {
+                        "label": "Attribution",
+                        "report": "acquisitions"
+                    },
+                    {
+                        "label": "Traffic Sources",
+                        "report": "acquisition-sources"
+                    }
+                ]
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 36,
+                    "w": 12,
+                    "h": 2
+                }
+            }
+        }
+    ]
+}

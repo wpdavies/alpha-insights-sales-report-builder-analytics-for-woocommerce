@@ -59,6 +59,7 @@ if ( ! isset($inventory_report_settings['frequency']['monthly']) ) $inventory_re
 		</tbody>
 	</table>
 </div>
+<?php if ( function_exists( 'wpdai_output_report_email_settings' ) ) wpdai_output_report_email_settings(); ?>
 <div class="wpd-wrapper">
 	<table class="wpd-table fixed widefat">
 		<thead>

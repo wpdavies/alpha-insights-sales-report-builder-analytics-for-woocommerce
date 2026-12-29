@@ -7,7 +7,7 @@
  * Author:              WP Davies
  * Author URI:          https://wpdavies.dev/
  *
- * Version:             	2.5.0
+ * Version:             	3.0.0
  * Requires at least:   	5.0
  * Tested up to:        	7.2
  * Requires PHP: 			7.4
@@ -39,7 +39,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Pro-owned version (not shared with Free). Used when Free has already claimed WPD_AI_VER this request.
 if ( ! defined( 'WPD_AI_PRO_PACKAGE_VERSION' ) ) {
-	define( 'WPD_AI_PRO_PACKAGE_VERSION', '5.18.4' );
+	define( 'WPD_AI_PRO_PACKAGE_VERSION', '6.0.0' );
 }
 
 class WPD_Alpha_Insights_Free_Plugin {
@@ -193,7 +193,7 @@ class WPD_Alpha_Insights_Free_Plugin {
 		// or product analytics. A product reset makes reports and the products list rebuild product data as
 		// they read it, which is real work on a large catalog, so don't bump it for order calculation fixes.
 		if ( ! defined('WPD_AI_PRODUCT_CACHE_UPDATE_REQUIRED_VER') ) define( 'WPD_AI_PRODUCT_CACHE_UPDATE_REQUIRED_VER', '5.8.0' );
-		if ( ! defined('WPD_AI_DB_VERSION') ) define( 'WPD_AI_DB_VERSION', '5.15.0' );
+		if ( ! defined('WPD_AI_DB_VERSION') ) define( 'WPD_AI_DB_VERSION', '6.0.0' );
 		if ( ! defined('WPD_AI_PRODUCT_ID') ) define( 'WPD_AI_PRODUCT_ID', 8330 );
 		
 		// Security Constants
@@ -738,7 +738,7 @@ class WPD_Alpha_Insights_Free_Plugin {
 	 */
 	private function ensure_log_directory() {
 
-		$log_directory = WPD_AI_UPLOADS_FOLDER_SYSTEM . 'log';
+		$log_directory = self::get_log_directory();
 		
 		if ( ! is_dir( $log_directory ) ) {
 			wp_mkdir_p( $log_directory );
@@ -924,7 +924,7 @@ class WPD_Alpha_Insights_Free_Plugin {
 	 */
 	private function log( $data, $log = 'plugin_loader' ) {
 
-		$log_directory = WPD_AI_UPLOADS_FOLDER_SYSTEM . 'log';
+		$log_directory = self::get_log_directory();
 		
 		// Ensure directory exists
 		if ( ! is_dir( $log_directory ) ) {
@@ -991,6 +991,7 @@ class WPD_Alpha_Insights_Free_Plugin {
 		require_once( WPD_AI_PATH . 'includes/functions/wpd-recurring-event-functions.php' );
 		require_once( WPD_AI_PATH . 'includes/functions/wpd-report-functions.php' );
 		require_once( WPD_AI_PATH . 'includes/functions/wpd-settings-functions.php' );
+		require_once( WPD_AI_PATH . 'includes/functions/wpd-module-functions.php' );
 		require_once( WPD_AI_PATH . 'includes/functions/wpd-deprecated.php');
 		require_once( WPD_AI_PATH . 'includes/analytics/wpd-analytics-functions.php' );
 		require_once( WPD_AI_PATH . 'includes/analytics/WPDAI_Analytics_Loader.php' );
@@ -1016,6 +1017,7 @@ class WPD_Alpha_Insights_Free_Plugin {
 		require_once( WPD_AI_PATH . 'includes/classes/WPDAI_Action_Scheduler.php');
 		require_once( WPD_AI_PATH . 'includes/classes/WPDAI_User_Agent_Classification.php');
 		require_once( WPD_AI_PATH . 'includes/classes/WPDAI_Traffic_Type_Detection.php');
+		require_once( WPD_AI_PATH . 'includes/classes/WPDAI_Traffic_Source_Backfill.php');
 		require_once( WPD_AI_PATH . 'includes/classes/WPDAI_CSV_Exporter.php');
 		require_once( WPD_AI_PATH . 'includes/classes/WPDAI_Session_Tracking.php');
 		require_once( WPD_AI_PATH . 'includes/classes/WPDAI_Task_Runner.php');
@@ -1029,10 +1031,24 @@ class WPD_Alpha_Insights_Free_Plugin {
 		require_once( WPD_AI_PATH . 'includes/classes/WPDAI_Custom_Data_Source_Base.php');
 		require_once( WPD_AI_PATH . 'includes/classes/WPDAI_Custom_Data_Source_Registry.php');
 		require_once( WPD_AI_PATH . 'includes/classes/WPDAI_Data_Warehouse.php');
+		require_once( WPD_AI_PATH . 'includes/classes/reports/WPDAI_Report_Data_Service.php');
+		require_once( WPD_AI_PATH . 'includes/classes/reports/WPDAI_Report_Store.php');
+		require_once( WPD_AI_PATH . 'includes/classes/reports/WPDAI_Report_Schema.php');
+		require_once( WPD_AI_PATH . 'includes/classes/reports/WPDAI_Report_Tools.php');
+		require_once( WPD_AI_PATH . 'includes/classes/reports/WPDAI_Report_Templates.php');
+		require_once( WPD_AI_PATH . 'includes/classes/reports/WPDAI_Formula.php');
+		require_once( WPD_AI_PATH . 'includes/classes/reports/WPDAI_Report_Widget_Data.php');
+		require_once( WPD_AI_PATH . 'includes/classes/reports/WPDAI_Report_Editor.php');
+		require_once( WPD_AI_PATH . 'includes/classes/reports/WPDAI_Report_Live_Share.php');
+		require_once( WPD_AI_PATH . 'includes/classes/reports/WPDAI_Report_Ajax.php');
 		require_once( WPD_AI_PATH . 'includes/classes/WPDAI_Report_Builder.php');
 		require_once( WPD_AI_PATH . 'includes/classes/WPDAI_Report_Filters.php');
 		require_once( WPD_AI_PATH . 'includes/classes/WPDAI_Woocommerce_Event_Tracking.php');
 		require_once( WPD_AI_PATH . 'includes/classes/WPDAI_Cost_Of_Goods_Manager.php');
+		require_once( WPD_AI_PATH . 'includes/classes/WPDAI_Metric_Catalogue.php');
+		require_once( WPD_AI_PATH . 'includes/classes/WPDAI_Setup_Health.php');
+		require_once( WPD_AI_PATH . 'includes/classes/WPDAI_Store_Health.php');
+		require_once( WPD_AI_PATH . 'includes/classes/WPDAI_Whats_New.php');
 
 		// Integrations framework
 		require_once( WPD_AI_PATH . 'includes/integrations/WPDAI_Integration_Base.php' );
@@ -1061,10 +1077,15 @@ class WPD_Alpha_Insights_Free_Plugin {
 		require_once( WPD_AI_PATH . 'includes/classes/data-sources/WPDAI_Store_Profit_Data_Source.php' );
 		require_once( WPD_AI_PATH . 'includes/classes/data-sources/WPDAI_Analytics_Data_Source.php' );
 		require_once( WPD_AI_PATH . 'includes/classes/data-sources/WPDAI_Refunds_Internal_Data_Source.php' );
-		require_once( WPD_AI_PATH . 'includes/classes/data-sources/WPDAI_Experiments_Data_Source.php' );
+		if ( wpdai_is_module_enabled( 'ab_testing' ) ) {
+			require_once( WPD_AI_PATH . 'includes/classes/data-sources/WPDAI_Experiments_Data_Source.php' );
+		}
 
-		require_once( WPD_AI_PATH . 'includes/experiments/WPDAI_Experiments_Loader.php' );
-		WPDAI_Experiments_Loader::init();
+		// A/B Testing is an optional module (Settings → Modules)
+		if ( wpdai_is_module_enabled( 'ab_testing' ) ) {
+			require_once( WPD_AI_PATH . 'includes/experiments/WPDAI_Experiments_Loader.php' );
+			WPDAI_Experiments_Loader::init();
+		}
 
 		// AI agent access: read-only abilities (Abilities API) and the Alpha Insights MCP server
 		require_once( WPD_AI_PATH . 'includes/mcp/WPDAI_MCP.php' );
@@ -1073,38 +1094,102 @@ class WPD_Alpha_Insights_Free_Plugin {
 	}
 
 	/**
-	 * Create directory for uploads
+	 * The private log folder, without a trailing slash. Usable before the function files load.
+	 * Same folder as wpdai_debug_log_directory().
+	 *
+	 * @return string
+	 */
+	private static function get_log_directory() {
+
+		$token = get_option( 'wpd_ai_private_folder_token' );
+
+		if ( ! is_string( $token ) || ! preg_match( '/^[a-f0-9]{20}$/', $token ) ) {
+			if ( function_exists( 'wpdai_get_private_folder_token' ) ) {
+				$token = wpdai_get_private_folder_token();
+			} else {
+				$token = bin2hex( random_bytes( 10 ) );
+				update_option( 'wpd_ai_private_folder_token', $token, true );
+			}
+		}
+
+		return WPD_AI_UPLOADS_FOLDER_SYSTEM . 'log-' . $token;
+
+	}
+
+	/**
+	 * Create the upload folders and keep them out of public reach.
+	 *
+	 * Logs and temporary files are in folders the web server is told not to serve (.htaccess for
+	 * Apache), and logs sit in a randomly named folder for servers that ignore .htaccess. Every
+	 * folder gets an index.php so it can't be listed. Export files are served by link, so their
+	 * names carry a random part instead (see WPDAI_CSV_Exporter and wpd-pdf-functions.php).
+	 *
+	 * Runs on every request, so it returns after one check once the folders are set up.
 	 */
 	private function create_uploads_folders() {
 
-		$alpha_insights_directory = WPD_AI_UPLOADS_FOLDER_SYSTEM;
-		if ( ! is_dir($alpha_insights_directory) ) {
-			wp_mkdir_p( $alpha_insights_directory );
+		$log_directory = self::get_log_directory();
+		$setup_version = '2';
+
+		if ( get_option( 'wpd_ai_uploads_folders_version' ) === $setup_version && is_dir( $log_directory ) ) {
+			return;
 		}
 
-		$exports_directory = WPD_AI_UPLOADS_FOLDER_SYSTEM . 'exports';
-		if ( ! is_dir($exports_directory) ) {
-			wp_mkdir_p( $exports_directory );
+		$base    = WPD_AI_UPLOADS_FOLDER_SYSTEM;
+		$folders = array(
+			$base,
+			$base . 'exports',
+			$base . 'exports/csv_files',
+			$base . 'exports/pdf_files',
+			$base . 'tmp',
+			$log_directory,
+		);
+
+		foreach ( $folders as $folder ) {
+			if ( ! is_dir( $folder ) ) {
+				wp_mkdir_p( $folder );
+			}
+			$index = trailingslashit( $folder ) . 'index.php';
+			if ( is_dir( $folder ) && ! file_exists( $index ) ) {
+				file_put_contents( $index, "<?php\n// Silence is golden.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			}
 		}
 
-		$csv_directory = WPD_AI_UPLOADS_FOLDER_SYSTEM . 'exports/csv_files';
-		if ( ! is_dir($csv_directory) ) {
-			wp_mkdir_p( $csv_directory );
-		}
-	
-		$pdf_directory = WPD_AI_UPLOADS_FOLDER_SYSTEM . 'exports/pdf_files';
-		if ( ! is_dir($pdf_directory) ) {
-			wp_mkdir_p( $pdf_directory );
-		}
-
-		$tmp_directory = WPD_AI_UPLOADS_FOLDER_SYSTEM . 'tmp';
-		if ( ! is_dir($tmp_directory) ) {
-			wp_mkdir_p( $tmp_directory );
+		// Never served: logs and temporary export files.
+		$deny = "# Alpha Insights: these files are not for the web.\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n";
+		foreach ( array( $log_directory, $base . 'tmp' ) as $folder ) {
+			$htaccess = trailingslashit( $folder ) . '.htaccess';
+			if ( is_dir( $folder ) && ! file_exists( $htaccess ) ) {
+				file_put_contents( $htaccess, $deny ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			}
 		}
 
-		$log_directory = WPD_AI_UPLOADS_FOLDER_SYSTEM . 'log';
-		if ( ! is_dir($log_directory) ) {
-			wp_mkdir_p( $log_directory );
+		// Move logs out of the old, guessable log folder.
+		$old_log_directory = $base . 'log';
+		if ( is_dir( $old_log_directory ) ) {
+			foreach ( (array) glob( $old_log_directory . '/*.txt' ) as $file ) {
+				if ( ! is_file( $file ) ) {
+					continue;
+				}
+				$target = $log_directory . '/' . basename( $file );
+				if ( file_exists( $target ) ) {
+					// Written to the new folder already this request: keep the old lines first.
+					file_put_contents( $target, file_get_contents( $file ) . file_get_contents( $target ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+					wp_delete_file( $file );
+				} elseif ( ! @rename( $file, $target ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+					wp_delete_file( $file );
+				}
+			}
+			foreach ( (array) scandir( $old_log_directory ) as $name ) {
+				if ( is_file( $old_log_directory . '/' . $name ) ) {
+					wp_delete_file( $old_log_directory . '/' . $name );
+				}
+			}
+			@rmdir( $old_log_directory ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+		}
+
+		if ( is_dir( $log_directory ) ) {
+			update_option( 'wpd_ai_uploads_folders_version', $setup_version, true );
 		}
 
 	}

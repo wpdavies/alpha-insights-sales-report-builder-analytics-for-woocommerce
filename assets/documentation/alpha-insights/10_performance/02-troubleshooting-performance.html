@@ -1,38 +1,25 @@
-﻿<h2>Troubleshooting Performance Issues</h2>
-<p>Having slow reports or performance issues? This comprehensive troubleshooting guide helps you diagnose and fix common
-    performance problems.</p>
-<h3>Common Performance Issues</h3>
-<h3>Issue: Reports Take Long to Load</h3>
-<p>
-    <strong>Symptoms:</strong> Reports take 15+ seconds to load
-</p>
-<p>
-    <strong>Diagnostic steps:</strong>
-</p>
+<!--
+title: Troubleshooting Performance
+seo_title: Slow WooCommerce Reports? Performance Troubleshooting | Alpha Insights
+description: Fix slow Alpha Insights reports, timeouts, PHP memory errors, incomplete figures and stuck background calculations on your WooCommerce store.
+-->
+<h2>Troubleshooting Performance</h2>
+<p>Reports slow, timing out or showing incomplete figures? Work through the issue that matches. For background on how <a href="https://wpdavies.dev/plugins/alpha-insights/">Alpha Insights</a> stays fast, see <a href="/documentation/alpha-insights/performance/optimizing-report-performance/">Optimizing Report Performance</a>.</p>
+
+<h3>Issue: Reports Take a Long Time to Load</h3>
+<p><strong>First, check:</strong> is the <strong>Setting up your profit data</strong> notice showing? Just after install or a cost change, orders are being calculated, and reports are slower until it finishes. Let it run.</p>
+<p><strong>Otherwise:</strong></p>
 <ol>
-    <li>Check date range - is it "All Time"?</li>
-    <li>Count widgets - more than 10?</li>
-    <li>Check data table row limits - unlimited?</li>
-    <li>View system status - low memory?</li>
+<li>Click "Updated … ago" in the report header to see how long the report took and how much memory it used.</li>
+<li>Use a shorter date range. All time on a large store is the slowest option.</li>
+<li>Turn off the comparison period if you don't need it.</li>
+<li>Limit session tables, or move them to their own report.</li>
+<li>Check the site isn't short of PHP workers: opening many reports at once queues requests on small hosting plans.</li>
 </ol>
-<p>
-    <strong>Solutions (in order of impact):</strong>
-</p>
-<ol>
-    <li>Reduce date range to Last 30 Days (biggest impact)</li>
-    <li>Limit data tables to 500 records max</li>
-    <li>Remove unnecessary widgets (keep 5-8)</li>
-    <li>Optimize database tables</li>
-</ol>
-<h3>Issue: Dashboard Very Slow</h3>
-<p>
-    <strong>Solutions:</strong>
-</p>
-<ol>
-    <li>Settings → General → Dashboard Widgets</li>
-    <li>Disable widgets you don't use daily</li>
-    <li>Set default date range to Last 7 Days</li>
-</ol>
+
+<h3>Issue: The Dashboard Is Slow</h3>
+<p>The Dashboard reads two periods of sales, website and marketing data. Its figures are cached for 15 minutes, so only the first load is slow. If it is always slow, apply the report tips above to your server: more PHP memory and a faster database help most.</p>
+
 <h3>Issue: Timeout Errors</h3>
 <p>
     <strong>Error message:</strong>"Request timeout" or "Maximum execution time exceeded"
@@ -51,8 +38,7 @@
 <ol>
     <li>Contact host to increase PHP max_execution_time to 120-300 seconds</li>
     <li>Reduce report complexity</li>
-    <li>Enable background processing</li>
-    <li>Upgrade hosting if consistently timing out</li>
+        <li>Upgrade hosting if consistently timing out</li>
 </ol>
 <h3>Issue: Memory Limit Errors</h3>
 <p>
@@ -67,10 +53,10 @@
     <li>Contact host to increase memory limit</li>
     <li>Or add to wp-config.php:<code>define('WP_MAX_MEMORY_LIMIT', '512M');</code> (admin screens, where reports run, use <code>WP_MAX_MEMORY_LIMIT</code> rather than <code>WP_MEMORY_LIMIT</code>). Your host's PHP limit still caps this.</li>
 </ol>
-<p>Alpha Insights already raises the PHP memory limit to 512M while it builds a report or the Expense Manager dashboard, if your server allows it, and puts it back afterwards.</p>
+<p>Alpha Insights already raises the PHP memory limit to 512M while it builds a report or the Expenses dashboard, if your server allows it, and puts it back afterwards.</p>
 <h3>Issue: "Report Stopped Early" or Incomplete Figures</h3>
 <p>
-    <strong>Symptoms:</strong> A report shows an error saying it stopped early or some data could not be loaded, or the Expense Manager dashboard shows a notice that figures may be incomplete.
+    <strong>Symptoms:</strong> A report shows an error saying it stopped early or some data could not be loaded, or the Expenses dashboard shows a notice that figures may be incomplete.
 </p>
 <p>
     <strong>Why:</strong> Before PHP runs out of memory, Alpha Insights stops reading more data and shows what it has collected so far, with a warning, instead of crashing or showing partial totals as if they were complete. Comparison data is skipped in that case.
@@ -84,221 +70,24 @@
     <li>Keep Profit &amp; Loss and expense reports separate from order, product and customer tables. Reports that only use Profit &amp; Loss or expense widgets load much less data.</li>
     <li>Ask your host to raise the PHP memory limit.</li>
 </ol>
-<p>If a report still runs out of memory or time, the error is written to the Alpha Insights logs (<strong>Settings → Debug Settings</strong>) and the PHP error log.</p>
-<h3>Issue: Background Tasks Not Processing</h3>
-<p>
-    <strong>Symptoms:</strong> Historical data not processing, tasks queued but not completing
-</p>
-<p>
-    <strong>Check:</strong>
-</p>
+<p>If a report still runs out of memory or time, the error is written to the Alpha Insights logs (<strong>Settings → Tools</strong>) and the PHP error log.</p>
+<h3>Issue: Background Calculation Not Finishing</h3>
+<p><strong>Symptoms:</strong> the <strong>Setting up your profit data</strong> notice stays for hours, or past orders show no profit.</p>
 <ol>
-    <li>Tools → Scheduled Actions (WP Davies group)</li>
-    <li>See task queue status</li>
-    <li>Check last processed time</li>
+<li>Go to <strong>WooCommerce → Status → Scheduled Actions</strong> and search for <code>wpd</code>. Look for failed or overdue actions.</li>
+<li>Make sure WP-Cron runs. On quiet sites, set up a real server cron that calls <code>wp-cron.php</code> every minute or two.</li>
+<li>Lower <strong>Cache Build Batch Size</strong> in <strong>Alpha Insights → Settings → General</strong> if batches time out.</li>
+<li>Keep a report open: the notice also calculates orders in short batches while you view reports.</li>
 </ol>
-<p>
-    <strong>Solutions:</strong>
-</p>
-<ol>
-    <li>Verify WP-Cron is enabled</li>
-    <li>Check server can make loopback requests</li>
-    <li>Contact host to enable system cron</li>
-    <li>Try manual trigger: Tools → Force Process Background Tasks</li>
-</ol>
-<h4>Diagnostic Tools</h4>
-<h3>System Status Check</h3>
-<ol>
-    <li>WooCommerce → Status</li>
-    <li>
-        <ul>
-            <li>PHP version and settings</li>
-            <li>WordPress environment</li>
-            <li>Database information</li>
-            <li>Active plugins</li>
-            <li>Server configuration</li>
-        </ul>
-    </li>
-    <li>Look for red X marks (issues)</li>
-</ol>
-<h3>Performance Test</h3>
-<ol>
-    <li>Tools → Performance Test</li>
-    <li>Click <strong>Run Test</strong>
-    </li>
-    <li>
-        <ul>
-            <li>Database query speed</li>
-            <li>Report generation time</li>
-            <li>Widget rendering speed</li>
-        </ul>
-    </li>
-    <li>See results and recommendations</li>
-</ol>
-<h4>Slow Query Log</h4>
-<ol>
-    <li>Tools → Debug → Slow Query Log</li>
-    <li>See which queries take longest</li>
-    <li>Identify problematic reports or widgets</li>
-</ol>
-<h3>Server-Level Issues</h3>
-<h3>Shared Hosting Limitations</h3>
-<p>
-    <strong>Common problems:</strong>
-</p>
+
+<h3>Diagnosing One Order</h3>
+<p>If one order's profit looks wrong, use <strong>Debug Order Calculations</strong> in <strong>Settings → Tools</strong> to see every cost behind it.</p>
+
+<h3>Logs</h3>
+<p>Errors are written to the Alpha Insights logs, which you can download from <strong>Settings → Tools</strong>, and to the PHP error log. Send both to support with the report name and date range if a problem continues.</p>
+
+<h3>Related Documentation</h3>
 <ul>
-    <li>Limited CPU resources</li>
-    <li>Low memory limits</li>
-    <li>Restricted execution time</li>
-</ul>
-<p>
-    <strong>Solutions:</strong>
-</p>
-<ul>
-    <li>Optimize aggressively (reduce date ranges, limit data)</li>
-    <li>Or upgrade to VPS/managed WordPress hosting</li>
-</ul>
-<h3>Resource Conflicts</h3>
-<p>
-    <strong>Other plugins using resources:</strong>
-</p>
-<ol>
-    <li>Disable other plugins temporarily</li>
-    <li>Test Alpha Insights performance</li>
-    <li>Re-enable plugins one at a time</li>
-    <li>Identify conflicting plugin</li>
-</ol>
-<h4>Database Server Performance</h4>
-<p>
-    <strong>If database itself is slow:</strong>
-</p>
-<ul>
-    <li>Contact host about MySQL/MariaDB optimization</li>
-    <li>Consider dedicated database server</li>
-</ul>
-<h3>Plugin-Specific Solutions</h3>
-<h3>Background Processing</h3>
-<p>
-    <strong>If server has limited resources:</strong>
-</p>
-<ul>
-    <li>Set to "Conservative" mode</li>
-    <li>Reduces simultaneous tasks</li>
-    <li>Slower but more stable</li>
-</ul>
-<h4>Disable Unnecessary Features</h4>
-<p>
-    <strong>If you don't use certain features:</strong>
-</p>
-<ul>
-    <li>Disable real-time analytics</li>
-    <li>Disable unused integrations</li>
-    <li>Turn off features you don't need</li>
-</ul>
-<h3>Fixing Specific Slow Reports</h3>
-<h3>Slow Product Report</h3>
-<p>
-    <strong>If Products report very slow:</strong>
-</p>
-<ol>
-    <li>Filter to specific category</li>
-    <li>Limit to top 100 products</li>
-    <li>Remove complex calculated columns</li>
-    <li>Use simpler widgets</li>
-</ol>
-<h4>Slow Customer Report</h4>
-<p>
-    <strong>Solutions:</strong>
-</p>
-<ul>
-    <li>Limit to customers with orders in date range</li>
-    <li>Don't calculate LTV for all customers (only top customers)</li>
-    <li>Set max records to 500</li>
-</ul>
-<h3>Slow Campaign Report</h3>
-<p>
-    <strong>Solutions:</strong>
-</p>
-<ul>
-    <li>Filter to active campaigns only</li>
-    <li>Exclude ended campaigns older than 90 days</li>
-    <li>Reduce date range</li>
-</ul>
-<h4>Network and API Issues</h4>
-<h3>Slow Ad Integration Syncs</h3>
-<p>
-    <strong>If Facebook/Google sync very slow:</strong>
-</p>
-<ul>
-    <li>Reduce sync frequency (hourly → every 6 hours)</li>
-    <li>Limit campaigns being synced</li>
-    <li>Check API quota usage</li>
-</ul>
-<h4>External API Timeouts</h4>
-<p>
-    <strong>Solutions:</strong>
-</p>
-<ul>
-    <li>Verify server can make outbound HTTPS requests</li>
-    <li>Check firewall not blocking API calls</li>
-    <li>Temporarily disable and re-enable integration</li>
-</ul>
-<h3>Browser-Side Performance</h3>
-<h3>Slow Dashboard Rendering</h3>
-<p>
-    <strong>If dashboard loads but displays slowly:</strong>
-</p>
-<ul>
-    <li>Clear browser cache</li>
-    <li>Disable browser extensions</li>
-    <li>Try different browser</li>
-    <li>Update to latest browser version</li>
-</ul>
-<h4>Charts Not Rendering</h4>
-<p>
-    <strong>Solutions:</strong>
-</p>
-<ul>
-    <li>Disable ad blockers (they can interfere)</li>
-    <li>Allow JavaScript for your site</li>
-    <li>Check browser console for errors (F12)</li>
-</ul>
-<h3>Getting Help</h3>
-<h3>Before Contacting Support</h3>
-<p>
-    <strong>Gather this information:</strong>
-</p>
-<ol>
-    <li>Screenshot of System Status page</li>
-    <li>Which specific reports are slow</li>
-    <li>Approximate number of orders in store</li>
-    <li>Hosting provider name</li>
-    <li>What you've tried already</li>
-</ol>
-<h3>Enable Debug Mode</h3>
-<ol>
-    <li>Settings → Advanced → Debug Mode</li>
-    <li>Enable debug logging</li>
-    <li>Reproduce slow issue</li>
-    <li>Check debug logs (Tools → Logs)</li>
-    <li>Include log excerpt when contacting support</li>
-</ol>
-<h3>Contact Support</h3>
-<p>
-    <a href='https://wpdavies.dev/contact-us/' target='_blank'>Open support ticket</a> with:
-</p>
-<ul>
-    <li>Detailed description of issue</li>
-    <li>System status screenshot</li>
-    <li>Steps to reproduce</li>
-    <li>Any error messages</li>
-</ul>
-<h3>Prevention Tips</h3>
-<ul>
-    <li>Start with reasonable date ranges</li>
-    <li>Don't create overly complex reports</li>
-    <li>Optimize database monthly</li>
-    <li>Monitor performance trends</li>
-    <li>Keep hosting resources adequate for store size</li>
-    <li>Clean up data regularly</li>
+<li><a href="/documentation/alpha-insights/report-builder/performance-optimization-tips/">Report Performance Tips</a></li>
+<li><a href="/documentation/alpha-insights/settings/debug-settings/">Tools</a></li>
 </ul>

@@ -49,7 +49,9 @@ function wpdai_fetch_and_store_last_n_uncached_orders_cron() {
  *  @return bool|int Will return false on failure, true if cache is complete and order count representing number of updates
  *
  **/
-function wpdai_build_order_calculation_cache_batch() {
+function wpdai_build_order_calculation_cache_batch( $args = array() ) {
+
+    $args = wp_parse_args( $args, array( 'time_budget' => null, 'max_per_run' => null, 'force' => false, 'followup' => true ) );
 
     // Start timer
 	$start = microtime( true );
@@ -60,7 +62,7 @@ function wpdai_build_order_calculation_cache_batch() {
 
     // Check if cache is complete
     $order_cache_complete = get_option( 'wpd_ai_all_orders_cached', 0 );
-    if ( $order_cache_complete == 1 ) {
+    if ( $order_cache_complete == 1 && empty( $args['force'] ) ) {
 
         wpdai_write_log( 'Order cache has already been determined as complete, not continuing.', 'cron' );
         wpdai_write_log( 'Completed wpd_schedule_order_calculation_cache_collector.', 'cron' );
@@ -77,8 +79,8 @@ function wpdai_build_order_calculation_cache_batch() {
      * a budget keeps each run short and safe while getting through far more on a fast server.
      */
     $batch_size     = (int) apply_filters( 'wpd_ai_order_cache_collector_batch_size', 250 );
-    $time_budget    = (float) apply_filters( 'wpd_ai_order_cache_collector_time_budget', 20 ); // Seconds
-    $max_per_run    = (int) apply_filters( 'wpd_ai_order_cache_collector_max_per_run', 2500 );
+    $time_budget    = null !== $args['time_budget'] ? (float) $args['time_budget'] : (float) apply_filters( 'wpd_ai_order_cache_collector_time_budget', 20 ); // Seconds
+    $max_per_run    = null !== $args['max_per_run'] ? (int) $args['max_per_run'] : (int) apply_filters( 'wpd_ai_order_cache_collector_max_per_run', 2500 );
     $batch_size     = $batch_size > 0 ? $batch_size : 250;
     $time_budget    = $time_budget > 0 ? $time_budget : 20;
     $max_per_run    = $max_per_run > 0 ? $max_per_run : 2500;
@@ -164,7 +166,7 @@ function wpdai_build_order_calculation_cache_batch() {
         wpdai_write_log( 'Completed wpd_schedule_order_calculation_cache_collector. Cached ' . $processed . ' orders (stopped: ' . $stop_reason . '). Process took ' . $total_time_elapsed . ' seconds and ' . $memory_usage . ' memory usage.', 'cache' );
 
         // Orders still waiting: book the next run rather than wait for the 5 minute schedule
-        if ( in_array( $stop_reason, array( 'time_budget', 'max_per_run', 'memory_budget' ), true ) && function_exists( 'wpdai_schedule_order_cache_followup' ) ) {
+        if ( ! empty( $args['followup'] ) && in_array( $stop_reason, array( 'time_budget', 'max_per_run', 'memory_budget' ), true ) && function_exists( 'wpdai_schedule_order_cache_followup' ) ) {
             wpdai_schedule_order_cache_followup();
         }
 
@@ -399,8 +401,10 @@ function wpdai_schedule_database_upgrade_function() {
  * 
  *  This is for once off tasks, usually minor migration related things
  * 
- **/
+ * * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
+*/
 function wpdai_schedule_daily_task_runner_once_off_function() {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
     // Run the task runner class
     $task_runner = new WPDAI_Task_Runner();
@@ -580,6 +584,58 @@ function wpdai_cleanup_analytics_data( $days_ago = 30 ) {
 }
 
 /**
+ * Delete export and temporary files older than the given age: CSV/ZIP and PDF exports, and the
+ * CSV exporter's temporary files. Empty PDF folders are removed too. index.php and .htaccess stay.
+ *
+ * @since 6.0.0
+ * @param int $max_age Seconds.
+ * @return int Number of files deleted.
+ */
+function wpdai_delete_old_export_files( $max_age = DAY_IN_SECONDS ) {
+
+    $cutoff  = time() - max( 0, (int) $max_age );
+    $deleted = 0;
+    $keep    = array( 'index.php', '.htaccess' );
+    $roots   = array(
+        WPD_AI_UPLOADS_FOLDER_SYSTEM . 'exports/csv_files',
+        WPD_AI_UPLOADS_FOLDER_SYSTEM . 'exports/pdf_files',
+        WPD_AI_UPLOADS_FOLDER_SYSTEM . 'tmp',
+    );
+
+    foreach ( $roots as $root ) {
+
+        if ( ! is_dir( $root ) ) {
+            continue;
+        }
+
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator( $root, FilesystemIterator::SKIP_DOTS ),
+            RecursiveIteratorIterator::CHILD_FIRST
+        );
+
+        foreach ( $iterator as $item ) {
+            $path = $item->getPathname();
+            if ( $item->isDir() ) {
+                if ( $item->getMTime() < $cutoff ) {
+                    @rmdir( $path ); // phpcs:ignore -- Only removes empty folders; a new one may be in use.
+                }
+                continue;
+            }
+            if ( in_array( $item->getFilename(), $keep, true ) && dirname( $path ) === $root ) {
+                continue;
+            }
+            if ( $item->getMTime() < $cutoff ) {
+                wp_delete_file( $path );
+                $deleted++;
+            }
+        }
+    }
+
+    return $deleted;
+
+}
+
+/**
  * 
  *  Deletes any log files that are larger than 10mb - daily
  * 
@@ -594,6 +650,10 @@ function wpdai_schedule_log_cleanup_function() {
 
     // Log count
     wpdai_write_log( $deletion_count . ' Log files were deleted.', 'cron' );
+
+    // Exports are served by link: don't leave them there.
+    $export_count = wpdai_delete_old_export_files( DAY_IN_SECONDS );
+    wpdai_write_log( $export_count . ' old export files were deleted.', 'cron' );
 
     // Log completion
     wpdai_write_log( 'Completed wpd_schedule_log_cleanup', 'cron' );

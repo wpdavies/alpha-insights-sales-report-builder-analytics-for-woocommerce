@@ -1,3 +1,8 @@
+<!--
+title: wpd_ai_default_product_cost_price_meta_keys
+seo_title: wpd_ai_default_product_cost_price_meta_keys
+description: Alpha Insights wpd_ai_default_product_cost_price_meta_keys filter: configure the product post meta keys Alpha Insights checks when resolving a default…
+-->
 <h2>Filter: wpd_ai_default_product_cost_price_meta_keys</h2>
 
 <p>Configure the product post meta keys Alpha Insights checks when resolving a default per-unit cost price—after Alpha Insights' own <code>_wpd_ai_product_cost</code> field is empty.</p>
@@ -93,7 +98,7 @@
     <li><strong>This filter</strong> — <code>wpd_ai_default_product_cost_price_meta_keys</code> on the product/variation — <strong>first</strong> numeric value wins (defaults include Woo native and common plugin keys; see table above)</li>
     <li>If the product is a <strong>variation</strong> and still no cost: parent <code>_wpd_ai_product_cost</code></li>
     <li>If the product is a <strong>variation</strong> and still no cost: same default meta keys from this filter, checked on the parent variable product</li>
-    <li>General settings default — percentage of regular price (e.g. 30% of RRP) from <strong>Settings → Cost Defaults</strong></li>
+    <li>General settings default — percentage of regular price (e.g. 30% of RRP) from <strong>Costs → Settings</strong></li>
     <li><code>0</code> if nothing else applies</li>
 </ol>
 

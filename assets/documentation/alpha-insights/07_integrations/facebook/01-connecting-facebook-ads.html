@@ -1,6 +1,11 @@
-﻿<h2>Connecting Facebook Ads to Alpha Insights</h2>
-<p>Connecting your Facebook Ads account allows Alpha Insights to automatically track your ad spend and calculate true Return on Ad Spend (ROAS). This guide walks you through the complete setup process using Facebook Marketing API v22.0.</p>
-<h3>Why Connect Facebook Ads?</h3>
+<!--
+title: Connecting Meta Ads
+seo_title: Connect Meta (Facebook) Ads to WooCommerce | Alpha Insights
+description: Connect your Meta ad account to Alpha Insights Pro to import Facebook and Instagram ad spend and see profit-based ROAS per campaign for your WooCommerce store.
+-->
+<h2>Connecting Meta Ads to Alpha Insights</h2>
+<p>Connecting your Meta Ads account allows <a href="https://wpdavies.dev/plugins/alpha-insights/">Alpha Insights</a> to automatically track your ad spend and calculate true Return on Ad Spend (ROAS). This guide walks you through the complete setup process using Facebook Marketing API v22.0.</p>
+<h3>Why Connect Meta Ads?</h3>
 <ul>
 <li>
 <strong>Automatic ad spend tracking</strong>- No manual data entry needed
@@ -20,7 +25,7 @@
 </ul>
 <h3>Before You Begin</h3>
 <h4>Requirements</h4>
-<p>Active Facebook Ads account with running or past campaigns</p>
+<p>Active Meta Ads account with running or past campaigns</p>
 <p>Admin access to the Facebook Ad Account you want to connect</p>
 <p>Facebook Business Manager account (recommended but not required)</p>
 <p>Alpha Insights Pro license activated</p>
@@ -40,7 +45,7 @@
 </ol>
 <h4>Step 2: Start Connection</h4>
 <ol>
-<li>Click the <strong>Connect Facebook Ads</strong> button</li>
+<li>Click the <strong>Connect Meta Ads</strong> button</li>
 <li>A popup window will appear</li>
 </ol>
 <h4>Step 3: Log In to Facebook</h4>
@@ -210,21 +215,21 @@
 <h3>Verifying Everything Works</h3>
 <h4>Check Campaign List</h4>
 <ol>
-<li>Go to <strong>Alpha Insights → Facebook Campaigns</strong>
+<li>Go to <strong>Alpha Insights → Reports → Marketing → Meta Ads</strong>
 </li>
 <li>You should see a list of your campaigns</li>
-<li>Verify campaign names match your Facebook Ads Manager</li>
+<li>Verify campaign names match your Meta Ads Manager</li>
 <li>Check that ad spend amounts look correct</li>
 <li>Each campaign should show: Ad Spend, Website Views (Outbound Clicks), Leads, Orders, Conversion Rate, Revenue, and ROAS</li>
 </ol>
 <h4>Check Expenses</h4>
 <ol>
-<li>Go to <strong>Alpha Insights → Expenses</strong>
+<li>Go to <strong>Alpha Insights → Costs → Expenses</strong>
 </li>
-<li>Filter by "Facebook Ads" category</li>
+<li>Filter by "Meta Ads" category</li>
 <li>You should see daily ad spend entries</li>
-<li>Each entry titled "Facebook Ads | [Account Name] | [Date]"</li>
-<li>Verify amounts match your daily spend in Facebook Ads Manager</li>
+<li>Each entry titled "Meta Ads | [Account Name] | [Date]"</li>
+<li>Verify amounts match your daily spend in Meta Ads Manager</li>
 </ol>
 <h4>Check Dashboard</h4>
 <ol>
@@ -294,7 +299,7 @@
 <li>Wait 1-5 minutes for data to load</li>
 </ul>
 </li>
-<li>Verify campaigns are active and have spend in Facebook Ads Manager</li>
+<li>Verify campaigns are active and have spend in Meta Ads Manager</li>
 <li>Check date range in Alpha Insights includes days with ad spend</li>
 <li>Data fetch can take 5-30 minutes depending on account size</li>
 </ol>
@@ -417,7 +422,7 @@
 <ul>
 <li>All data stored locally in your WordPress database (not on external servers)</li>
 <li>Campaign data stored as custom post type: <code>facebook_campaign</code></li>
-<li>Daily ad spend stored as expenses with "Facebook Ads" category</li>
+<li>Daily ad spend stored as expenses with "Meta Ads" category</li>
 <li>Access tokens stored in WordPress options table</li>
 <li>No ad creative content is stored</li>
 <li>No personal customer data from Facebook is stored</li>

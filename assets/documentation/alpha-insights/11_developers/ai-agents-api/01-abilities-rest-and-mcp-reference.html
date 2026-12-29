@@ -1,24 +1,30 @@
+<!--
+title: Abilities, REST and MCP Reference
+seo_title: WooCommerce MCP & WordPress Abilities API Reference | Alpha Insights
+description: Developer reference for the Alpha Insights WordPress abilities: inputs and outputs for query, profit-loss, reports and report-drafting tools over PHP, REST and the MCP Adapter.
+-->
 <h2>Abilities, REST and MCP Reference</h2>
-<p>Alpha Insights registers its read-only data tools as WordPress <strong>abilities</strong>, through the Abilities API in WordPress 6.9 and later. The same abilities are available three ways:</p>
+<p><a href="https://wpdavies.dev/plugins/alpha-insights/">Alpha Insights</a> registers its WooCommerce analytics tools as WordPress <strong>abilities</strong>, through the Abilities API in WordPress 6.9 and later. The same abilities are available three ways:</p>
 <ul>
 <li><strong>In PHP</strong>, with <code>wp_get_ability()</code>.</li>
 <li><strong>Over REST</strong>, through the core <code>wp-abilities/v1</code> endpoints.</li>
 <li><strong>Over MCP</strong>, through the MCP Adapter plugin: a dedicated Alpha Insights server, and the adapter's default server.</li>
 </ul>
-<p>This page is for developers who want to call them directly. For setup in an AI client, see <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/01-setting-up-ai-agents.html">Setting Up AI Agents</a>. Available since version 5.18.0, in the free and Pro versions.</p>
+<p>This page is for developers who want to call them directly. For setup in an AI client, see <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/setting-up-ai-agents/">Connect an AI App to WooCommerce</a>. Read abilities are available since 5.18.0 in the free and Pro versions; report abilities since 6.0.0 in Pro.</p>
 
 <h3>Access Rules</h3>
 <p>Every ability uses the same permission check. A request is allowed only when all of these are true:</p>
 <ol>
-<li>Access is turned on under <strong>Settings → Integrations → AI Agents (MCP)</strong> (option <code>wpd_ai_mcp_settings</code>, key <code>enabled</code>).</li>
-<li>The current user has the <code>manage_woocommerce</code> capability. Change it with the <a href="/documentation/alpha-insights/developers/filters/63-wpd_ai_mcp_capability.html">wpd_ai_mcp_capability</a> filter.</li>
-<li>The user is on the integration's <strong>Allowed users</strong> list.</li>
+<li>Access is turned on under <strong>Settings → AI</strong> (option <code>wpd_ai_mcp_settings</code>, key <code>enabled</code>).</li>
+<li>The current user has the <code>manage_woocommerce</code> capability. Change it with the <a href="/documentation/alpha-insights/developers/filters/wpd-ai-mcp-capability/">wpd_ai_mcp_capability</a> filter.</li>
+<li>The user is in <strong>Who can use AI</strong> (Settings → AI).</li>
 <li>The user is under the per-minute rate limit (60 by default).</li>
 </ol>
-<p>Each call is recorded in the request log on the integration screen. The abilities are not registered on WordPress versions without the Abilities API.</p>
+<p>Each call is recorded under <strong>Recent app requests</strong> in Settings → AI. The abilities are not registered on WordPress versions without the Abilities API.</p>
+<p><strong>Customer details:</strong> unless <strong>Share customer names and contact details with AI</strong> is on (option <code>wpd_ai_mcp_settings</code>, key <code>customer_details</code>), results are passed through a redaction step: names, emails, phones, addresses, IPs and user agents become <code>[hidden]</code>, and email addresses anywhere in the result become stable stand-ins such as <code>customer_1a2b3c4d</code>, so rows for the same customer still group together.</p>
 
 <h3>Abilities</h3>
-<p>All abilities are in the <code>alpha-insights</code> category, and are annotated as read-only, idempotent and non-destructive.</p>
+<p>All abilities are in the <code>alpha-insights</code> category. The read abilities below are annotated as read-only, idempotent and non-destructive.</p>
 <table>
 <thead>
 <tr><th>Ability</th><th>Input</th><th>Returns</th></tr>
@@ -35,6 +41,22 @@
 <tr><td><code>alpha-insights/field-schema</code></td><td>None</td><td>The full field glossary as JSON. Served as the MCP resource <code>alpha-insights://schema/fields</code>.</td></tr>
 </tbody>
 </table>
+
+<h3>Report Abilities (Pro)</h3>
+<p>These let an AI build reports. They never change a live report: every write is saved as the report's draft (option <code>wpd_ai_report_draft_{slug}</code>, source <code>ai</code>) until a person presses Publish, and each is logged in <code>wpd_ai_report_ai_log</code> (shown under <strong>Report changes made by AI</strong>). Every write ability takes <code>prompt</code>: the store owner's request in their words, shown with the draft. If any widget is invalid, nothing is saved and every problem is listed.</p>
+<table>
+<thead>
+<tr><th>Ability</th><th>Input</th><th>Returns</th></tr>
+</thead>
+<tbody>
+<tr><td><code>alpha-insights/find-metrics</code></td><td><code>query</code> (words such as "profit margin"; empty lists popular metrics); <code>entity</code></td><td>Metric IDs with the shapes they come in (<code>total</code>, <code>over_time</code>, <code>over_time_by</code>), dimensions to split by with their fields, and lists with their columns.</td></tr>
+<tr><td><code>alpha-insights/get-report-layout</code></td><td><code>report_id</code> (required)</td><td>The report's widgets as <code>update-report</code> takes them: ids, displays, metrics, columns and sizes. Reads the draft when there is one.</td></tr>
+<tr><td><code>alpha-insights/create-report</code></td><td><code>name</code>, <code>description</code>, <code>report_category</code>, <code>widgets</code>, <code>prompt</code></td><td>The new draft report's id and <code>edit_url</code>. Not in the menu until published.</td></tr>
+<tr><td><code>alpha-insights/update-report</code></td><td><code>report_id</code>, <code>prompt</code>; any of <code>name</code>, <code>description</code>, <code>report_category</code>, dates, <code>add_widgets</code>, <code>update_widgets</code> (by widget <code>id</code>, changed fields only), <code>remove_widget_ids</code></td><td>The draft's <code>edit_url</code> and a summary of changes.</td></tr>
+<tr><td><code>alpha-insights/add-widgets</code></td><td><code>report_id</code>, <code>widgets</code>, <code>prompt</code></td><td>Widgets added below the existing ones, in the draft.</td></tr>
+</tbody>
+</table>
+<p>A widget has a <code>display</code> (<code>number</code>, <code>metric_list</code>, <code>line</code>, <code>bar</code>, <code>area</code>, <code>ranked_bars</code>, <code>doughnut</code>, <code>table</code>, <code>pnl</code>, <code>funnel</code>, <code>waterfall</code>, <code>heading</code>, <code>note</code> or <code>ai_summary</code>) and one kind of data: <code>metrics</code> (<code>[{ metric, shape, dimension? }]</code>), a <code>formula</code> (<code>{ expression, inputs: { a..d }, label, format, over_time }</code>), <code>split_by</code> with <code>columns</code>, or a <code>list</code> with <code>columns</code>. Optional: <code>title</code>, <code>compare</code>, <code>sort</code>, <code>limit</code>, <code>target</code>, <code>options</code>, <code>w</code> (columns of 12) and <code>h</code> (rows of 80px). Up to 30 widgets per call and 120 per report.</p>
 
 <h3 id="query-input">Query Input</h3>
 <table>
@@ -118,7 +140,7 @@ if ( $ability ) {
 
 <h3>Hooks</h3>
 <ul>
-<li><a href="/documentation/alpha-insights/developers/filters/63-wpd_ai_mcp_capability.html">wpd_ai_mcp_capability</a>: the capability users need.</li>
+<li><a href="/documentation/alpha-insights/developers/filters/wpd-ai-mcp-capability/">wpd_ai_mcp_capability</a>: the capability users need.</li>
 <li><a href="/documentation/alpha-insights/developers/filters/64-wpd_ai_mcp_tool_abilities.html">wpd_ai_mcp_tool_abilities</a>: the abilities the Alpha Insights MCP server lists as tools.</li>
 <li><a href="/documentation/alpha-insights/developers/filters/65-wpd_ai_mcp_server_instructions.html">wpd_ai_mcp_server_instructions</a>: the instructions sent to agents.</li>
 <li><a href="/documentation/alpha-insights/developers/filters/66-wpd_ai_mcp_register_abilities.html">wpd_ai_mcp_register_abilities</a>: action for registering more abilities.</li>

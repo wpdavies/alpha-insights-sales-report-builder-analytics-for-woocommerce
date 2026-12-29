@@ -2,9 +2,9 @@
 /**
  * Field glossary for AI agents: what each warehouse entity contains and what its fields mean.
  *
- * Built from includes/mcp/schema/field-schema.json (generated from the React dashboard mappings by
- * scripts/build-mcp-schema.mjs), merged with mappings that registered data sources provide through
- * get_data_mapping(). Only entities registered on this site are described.
+ * Read from the metric catalogue (WPDAI_Metric_Catalogue), which also covers registered custom data
+ * sources. Only entities registered on this site are described. Sections are keyed by the warehouse key
+ * names that alpha-insights/query returns and accepts in fields.
  *
  * @package Alpha Insights
  * @since 5.18.0
@@ -31,13 +31,6 @@ class WPDAI_MCP_Schema {
 	const FILTER_KEY_ALIASES = array( 'analytics' => 'website_traffic' );
 
 	/**
-	 * Decoded field-schema.json.
-	 *
-	 * @var array|null
-	 */
-	private static $schema = null;
-
-	/**
 	 * Short plain-language summaries, so an agent can pick the right entity.
 	 *
 	 * @return array<string, string>
@@ -59,23 +52,6 @@ class WPDAI_MCP_Schema {
 			'analytics'          => __( 'Website analytics tracked by Alpha Insights: sessions, page views, traffic sources, product views, add to carts, conversion rates and funnels.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 			'experiments'        => __( 'A/B tests: visitors assigned and exposed per variant, conversions and conversion rates.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
 		);
-	}
-
-	/**
-	 * The generated field schema.
-	 *
-	 * @return array
-	 */
-	private static function get_schema() {
-
-		if ( null === self::$schema ) {
-			$file         = WPD_AI_PATH . 'includes/mcp/schema/field-schema.json';
-			$decoded      = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local plugin file.
-			self::$schema = is_array( $decoded ) && isset( $decoded['entities'] ) && is_array( $decoded['entities'] ) ? $decoded : array( 'entities' => array() );
-		}
-
-		return self::$schema;
-
 	}
 
 	/**
@@ -158,49 +134,126 @@ class WPDAI_MCP_Schema {
 	 */
 	public static function describe_entity( $entity ) {
 
-		$schema    = self::get_schema();
-		$generated = isset( $schema['entities'][ $entity ] ) && is_array( $schema['entities'][ $entity ] ) ? $schema['entities'][ $entity ] : array();
-		$summaries = self::get_entity_summaries();
+		$catalogue  = WPDAI_Metric_Catalogue::get_entity( $entity );
+		$summaries  = self::get_entity_summaries();
 		$filter_key = self::get_filter_key( $entity );
+		$is_pro     = defined( 'WPD_AI_PRO' ) && WPD_AI_PRO;
 
 		$description = array(
 			'entity'           => $entity,
-			'label'            => ! empty( $generated['label'] ) ? $generated['label'] : wpdai_clean_string( $entity ),
+			'label'            => ! empty( $catalogue['label'] ) ? $catalogue['label'] : wpdai_clean_string( $entity ),
 			'summary'          => isset( $summaries[ $entity ] ) ? $summaries[ $entity ] : '',
-			'totals'           => isset( $generated['totals'] ) && is_array( $generated['totals'] ) ? $generated['totals'] : array(),
-			'data_by_date'     => isset( $generated['data_by_date'] ) && is_array( $generated['data_by_date'] ) ? $generated['data_by_date'] : array(),
-			'categorized_data' => isset( $generated['categorized_data'] ) && is_array( $generated['categorized_data'] ) ? $generated['categorized_data'] : array(),
-			'data_tables'      => isset( $generated['data_tables'] ) && is_array( $generated['data_tables'] ) ? $generated['data_tables'] : array(),
+			'totals'           => array(),
+			'data_by_date'     => array(),
+			'categorized_data' => array(),
+			'data_tables'      => array(),
 			'filters'          => array(),
 			'filters_key'      => $filter_key,
 		);
 
-		// Filters can live under an alias (analytics reads website_traffic filters).
-		foreach ( array( $entity, $filter_key ) as $key ) {
-			if ( isset( $schema['entities'][ $key ]['filters'] ) && is_array( $schema['entities'][ $key ]['filters'] ) ) {
-				$description['filters'] = array_merge( $description['filters'], $schema['entities'][ $key ]['filters'] );
+		if ( ! is_array( $catalogue ) ) {
+			return $description;
+		}
+
+		foreach ( $catalogue['metrics'] as $key => $metric ) {
+			// A Pro metric in a free entity has no data in the free version.
+			if ( ! $is_pro && ! empty( $metric['pro'] ) ) {
+				continue;
+			}
+			$field = self::describe_metric( $entity . '.' . $key, $metric );
+
+			foreach ( $metric['shapes'] as $shape => $paths ) {
+				foreach ( (array) $paths as $dimension => $path ) {
+					$parts = explode( '.', (string) $path, 3 );
+					if ( 3 !== count( $parts ) || $parts[0] !== $entity ) {
+						continue;
+					}
+					if ( 'totals' === $parts[1] ) {
+						$description['totals'][ $parts[2] ] = $field;
+					} elseif ( 'data_by_date' === $parts[1] ) {
+						$series = $field;
+						if ( 'over_time_by' === $shape ) {
+							$series['split_by'] = (string) $dimension;
+						}
+						$description['data_by_date'][ $parts[2] ] = $series;
+					}
+				}
 			}
 		}
 
-		// Mappings from registered data sources (third-party sources, experiments) fill in or extend.
-		$mappings = WPDAI_Custom_Data_Source_Registry::get_all_mappings();
-		if ( isset( $mappings[ $entity ] ) && is_array( $mappings[ $entity ] ) ) {
-			$mapping = $mappings[ $entity ];
-			if ( isset( $mapping['totals']['totals'] ) && is_array( $mapping['totals']['totals'] ) ) {
-				$description['totals'] = array_merge( self::clean_fields( $mapping['totals']['totals'] ), $description['totals'] );
-				if ( ! empty( $mapping['totals']['label'] ) && empty( $generated['label'] ) ) {
-					$description['label'] = $mapping['totals']['label'];
-				}
+		foreach ( $catalogue['dimensions'] as $key => $dimension ) {
+			$group = array_filter(
+				array(
+					'label'        => isset( $dimension['label'] ) ? $dimension['label'] : '',
+					'description'  => isset( $dimension['description'] ) ? $dimension['description'] : '',
+					'grouped_by'   => isset( $dimension['id'] ) ? $dimension['id'] : '',
+					'value_format' => isset( $dimension['value_format'] ) ? $dimension['value_format'] : '',
+					'value_metric' => isset( $dimension['value_metric'] ) ? $dimension['value_metric'] : '',
+				)
+			);
+			if ( ! empty( $dimension['overlapping'] ) ) {
+				$group['overlapping'] = true;
+				$group['note']        = __( 'An item can belong to several groups, so the groups do not add up to the total.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' );
 			}
-			foreach ( array( 'data_by_date', 'categorized_data' ) as $section ) {
-				if ( isset( $mapping[ $section ] ) && is_array( $mapping[ $section ] ) ) {
-					$description[ $section ] = array_merge( self::clean_fields( $mapping[ $section ] ), $description[ $section ] );
-				}
+			if ( ! empty( $dimension['statement'] ) ) {
+				$group['statement'] = true;
+				$group['note']      = __( 'A statement: one value per line listed in fields, not a split by some value.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' );
+			}
+			if ( ! empty( $dimension['fields'] ) && is_array( $dimension['fields'] ) ) {
+				$group['fields'] = $dimension['fields'];
+			}
+			$description['categorized_data'][ $key ] = $group;
+		}
+
+		foreach ( $catalogue['lists'] as $key => $list ) {
+			if ( ! $is_pro && ! empty( $list['pro'] ) ) {
+				continue;
+			}
+			$description['data_tables'][ $key ] = array(
+				'label'   => isset( $list['label'] ) ? $list['label'] : $key,
+				'columns' => isset( $list['columns'] ) && is_array( $list['columns'] ) ? $list['columns'] : array(),
+			);
+		}
+
+		// Filters can live under an alias (analytics reads website_traffic filters).
+		foreach ( array_unique( array( $entity, $filter_key ) ) as $source ) {
+			$source_catalogue = $source === $entity ? $catalogue : WPDAI_Metric_Catalogue::get_entity( $source );
+			if ( is_array( $source_catalogue ) ) {
+				$description['filters'] = array_merge( $description['filters'], $source_catalogue['filters'] );
 			}
 		}
 
 		return $description;
 
+	}
+
+	/**
+	 * What an agent needs to know about one metric.
+	 *
+	 * @param string $id     Metric ID.
+	 * @param array  $metric Catalogue metric.
+	 * @return array
+	 */
+	private static function describe_metric( $id, array $metric ) {
+		$field = array(
+			'label'  => $metric['label'],
+			'format' => $metric['format'],
+			'metric' => $id,
+			'good'   => $metric['good'],
+		);
+		if ( ! empty( $metric['description'] ) ) {
+			$field['description'] = $metric['description'];
+		}
+		if ( ! empty( $metric['formula']['expression'] ) ) {
+			// A ratio: recalculate it from its inputs for a different period, never average it.
+			$field['formula'] = $metric['formula'];
+		} elseif ( ! empty( $metric['aggregate'] ) && 'average' === $metric['aggregate'] ) {
+			$field['aggregate'] = 'average';
+		}
+		if ( ! empty( $metric['hidden'] ) ) {
+			$field['deprecated'] = true;
+		}
+		return $field;
 	}
 
 	/**
@@ -213,21 +266,6 @@ class WPDAI_MCP_Schema {
 	public static function get_filter( $entity, $filter ) {
 		$description = self::describe_entity( $entity );
 		return isset( $description['filters'][ $filter ] ) ? $description['filters'][ $filter ] : null;
-	}
-
-	/**
-	 * Keep only the keys an agent needs from a field map.
-	 *
-	 * @param array $fields Field key => definition.
-	 * @return array
-	 */
-	private static function clean_fields( array $fields ) {
-		$clean = array();
-		foreach ( $fields as $key => $field ) {
-			if ( ! is_array( $field ) ) continue;
-			$clean[ $key ] = array_intersect_key( $field, array_flip( array( 'label', 'description', 'type', 'format', 'chart_calculation', 'metric_fields' ) ) );
-		}
-		return $clean;
 	}
 
 }

@@ -454,8 +454,10 @@ function wpdai_choose_first_touch_referral_url( $existing, $incoming ) {
  * 		
  * 	@return string $url Current URL path and all query params at that time of code execution or "/" if nothing found
  * 
- **/
+ * * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
+*/
 function wpdai_get_current_url_path_raw() {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	if ( isset($_SERVER['REQUEST_URI']) ) {
 

@@ -27,11 +27,9 @@ function wpdai_admin_enqueue() {
 	 */
 	wp_register_style( 'wpd-alpha-insights-admin', plugins_url( 'assets/css/wpd-alpha-insights-admin.css', dirname(__FILE__)), array(), WPD_AI_VER );
 	wp_register_style( 'wpd-alpha-insights-wordpress-admin', plugins_url( 'assets/css/wpd-alpha-insights-wordpress-admin.css', dirname(__FILE__)), array(), WPD_AI_VER );
-	wp_register_style( 'wpd-core-style-override', plugins_url( 'assets/css/wpd-style-override-admin.css', dirname(__FILE__)), array(), WPD_AI_VER );
 	wp_register_style( 'wpd-jquery-ui', plugins_url( 'assets/css/jquery-ui.css' , dirname(__FILE__)) );
 	wp_register_style( 'wpd-fonts', 'https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
 	wp_register_style( 'wpd-easy-select', WPD_AI_URL_PATH . 'assets/css/js-easy-select-style.css' );
-	wp_register_style( 'wpd-settings-about-us', WPD_AI_URL_PATH . 'assets/css/wpd-settings-about-us.css', array( 'wpd-alpha-insights-admin' ), WPD_AI_VER );
 	wp_register_style( 'wpd-settings-responsive', WPD_AI_URL_PATH . 'assets/css/wpd-settings-responsive.css', array( 'wpd-alpha-insights-admin' ), WPD_AI_VER );
 
 	/**
@@ -95,20 +93,15 @@ function wpdai_admin_enqueue() {
 		wp_enqueue_style( 'wpd-alpha-insights-admin' );
 	}
 
-	// Needed on all pages
+	// Needed on all pages: the WordPress menu, dashboard widget and order screen styles.
 	wp_enqueue_style( 'wpd-alpha-insights-wordpress-admin' );
-	wp_enqueue_style( 'wpd-jquery-ui' );
-	wp_enqueue_style( 'wpd-fonts' );
-	wp_enqueue_style( 'wpd-easy-select' );
 
-	// Conditional check for override
-	if ( get_option('wpd_ai_admin_style_override') == 1 ) {
-		wp_enqueue_style( 'wpd-core-style-override' );
-	}
-
-	// About Us settings subpage
-	if ( is_wpdai_page() && isset( $_GET['page'] ) && isset( $_GET['subpage'] ) && sanitize_text_field( wp_unslash( $_GET['page'] ) ) === WPDAI_Admin_Menu::$settings_slug && sanitize_text_field( wp_unslash( $_GET['subpage'] ) ) === 'about-us' ) {
-		wp_enqueue_style( 'wpd-settings-about-us' );
+	// Only our pages use Poppins, jQuery UI (datepicker, dialog) and easy-select (all from
+	// wpd-alpha-insights-admin.js). Elsewhere they'd be a Google Fonts request and unused files.
+	if ( is_wpdai_page() ) {
+		wp_enqueue_style( 'wpd-jquery-ui' );
+		wp_enqueue_style( 'wpd-fonts' );
+		wp_enqueue_style( 'wpd-easy-select' );
 	}
 
 	// Responsive layout for all settings subpages
@@ -121,13 +114,13 @@ function wpdai_admin_enqueue() {
 	 *	Enqueue Scripts
 	 *
 	 */
-	wp_enqueue_script( 'jquery-ui-datepicker' );
-	wp_enqueue_script( 'jquery-ui-dialog' );
-	
 	// Always enqueue WordPress admin JS for global menu enhancements
 	wp_enqueue_script( 'wpd-alpha-insights-wordpress-admin' );
 	
 	if ( is_wpdai_page() ) {
+		wp_enqueue_script( 'jquery-ui-datepicker' );
+		wp_enqueue_script( 'jquery-ui-dialog' );
+		wp_enqueue_script( 'wpd-easy-select' );
 		wp_enqueue_script( 'wpd-alpha-insights-admin' );
 		wp_enqueue_script( 'wpd-submenu-scroll' );
 		wp_enqueue_script( 'wpd-mobile-nav' );
@@ -144,29 +137,7 @@ function wpdai_admin_enqueue() {
 	if ( is_wpdai_page() && $settings_page === WPDAI_Admin_Menu::$settings_slug && ( $settings_sub === 'general-settings' || $settings_sub === '' ) ) {
 		wp_enqueue_media();
 	}
-	wp_enqueue_script( 'wpd-easy-select' );
 
-	$prevent_notices = get_option( 'wpd_ai_prevent_wp_notices' );
-
-	if ( $prevent_notices ) {
-		// Enqueue the WordPress admin style first
-		wp_enqueue_style( 'wpd-alpha-insights-wordpress-admin' );
-		
-		// Add inline style to hide notices
-		$hide_notices_css = "
-		/* Hide admin notices on my pages */
-		.notice, .updated, .update-nag {
-		    display: none !important;
-		}
-		.woocommerce-embed-page .woocommerce-store-alerts {
-		    display: none;
-		}
-		.notice.wpd-notice, .plugin-update .notice {
-		    display: block !important;
-		}";
-		
-		wp_add_inline_style( 'wpd-alpha-insights-wordpress-admin', $hide_notices_css );
-	}
 
 	/**
 	 *

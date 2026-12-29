@@ -13,13 +13,28 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  *	Handle default options and saving of options
- *	@link https://wpdavies.dev/docs/wpd-alpha-insights/settings/
+ *	@link https://wpdavies.dev/documentation/alpha-insights/settings/general-settings-overview/
  *	@author WPDavies
  *	@link https://wpdavies.dev/
  * 	@since 1.0.0
  * 	@version 5.0.0
  * 	@todo Convert this into a static class
  */
+/**
+ * The AI Agents module moved to Settings > AI in 6.0: send old links there.
+ *
+ * @since 6.0.0
+ */
+add_action( 'admin_init', 'wpdai_redirect_old_ai_settings_url' );
+function wpdai_redirect_old_ai_settings_url() {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only redirect.
+	if ( isset( $_GET['page'], $_GET['integrations'] ) && class_exists( 'WPDAI_Admin_Menu' ) && WPDAI_Admin_Menu::$settings_slug === $_GET['page'] && 'ai-agents' === $_GET['integrations'] && 'GET' === $_SERVER['REQUEST_METHOD'] ) {
+		wp_safe_redirect( wpdai_admin_page_url( 'settings-ai' ) );
+		exit;
+	}
+	// phpcs:enable
+}
+
 add_action( 'admin_init', 'wpdai_register_settings' );
 function wpdai_register_settings() {
 
@@ -109,14 +124,6 @@ function wpdai_register_settings() {
 
 	);
 	add_option( 'wpd_ai_refunded_order_costs', $refunded_order_costs );
-
-	/**
-	 *
-	 *	Admin Style Settings
-	 *
-	 */
-	add_option( 'wpd_ai_admin_style_override', 0 );
-	add_option( 'wpd_ai_prevent_wp_notices', 0 );
 
 	/**
 	 *
@@ -516,22 +523,6 @@ function wpdai_save_settings() {
 		$saved['Plugin Visibility'] = update_option( 'wpd_ai_plugin_visibility',  $authorized_roles );
 	}
 
-	// Override WP CSS
-	if ( isset( $_POST['wpd_ai_admin_style_override'] ) ) {
-		$admin_override = absint( wp_unslash( $_POST['wpd_ai_admin_style_override'] ) );
-		if ( is_numeric( $admin_override ) ) {
-			$saved['Admin Override'] = update_option( 'wpd_ai_admin_style_override',  $admin_override );
-		}
-	}
-
-	// Prevent WP Notices
-	if ( isset( $_POST['wpd_ai_prevent_wp_notices'] ) ) {
-		$prevent_notices = absint( wp_unslash( $_POST['wpd_ai_prevent_wp_notices'] ) );
-		if ( is_numeric($prevent_notices) ) {
-			$saved['Prevent WP Notices'] = update_option( 'wpd_ai_prevent_wp_notices',  $prevent_notices );
-		}
-	}
-
 	if ( isset( $_POST['wpd-email'] ) ) {
 
 		$emails = map_deep( $_POST['wpd-email'], 'sanitize_text_field' );
@@ -594,7 +585,7 @@ function wpdai_save_settings() {
 			);
 		} else {
 			wpdai_notice(
-				__( 'We were unable to rebuild your reports cache, try using the cache refresh buttons at the bottom of this page to reflect your new settings.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' )
+				__( 'We were unable to rebuild your reports cache. Use Delete Cache in Settings → Tools to show your new settings.', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' )
 			);
 		}
 	}
@@ -644,9 +635,17 @@ function wpdai_output_settings_page_content( $subpage, $wpd_action ) {
 
 		require_once( WPD_AI_PATH . 'includes/admin/wpd-settings-general_settings.php');
 
-	} elseif ( $subpage == 'about-us' ) {
+	} elseif ( $subpage == 'costs' ) {
 
-		require_once( WPD_AI_PATH . 'includes/admin/wpd-settings-about-us.php');
+		require_once( WPD_AI_PATH . 'includes/admin/wpd-settings-costs.php');
+
+	} elseif ( $subpage == 'ai' ) {
+
+		require_once( WPD_AI_PATH . 'includes/admin/wpd-settings-ai.php');
+
+	} elseif ( $subpage == 'tracking' ) {
+
+		require_once( WPD_AI_PATH . 'includes/admin/wpd-settings-tracking.php');
 
 	} elseif ( ! $subpage ) {
 

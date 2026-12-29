@@ -1,3 +1,8 @@
+<!--
+title: Sessions and Attribution
+seo_title: WooCommerce Session Tracking & Attribution | Alpha Insights
+description: How Alpha Insights starts, extends and ends visitor sessions, and how it attributes WooCommerce orders to the session and traffic source that brought them.
+-->
 <h2>Session Management & Attribution</h2>
 
 <p>Understanding how Alpha Insights manages sessions is crucial for accurate attribution and data analysis. This guide explains session lifecycle, cookie management, timeout handling, and how orders are attributed to traffic sources.</p>
@@ -430,7 +435,7 @@ add_filter('wpd_session_timeout_seconds', function($timeout) {
 <p>Alpha Insights supports a configurable <strong>attribution window</strong> (Session Only, or 1–30 days). Referral URL and landing page are stored when the visitor first arrives and expire after that period from first set. Multi-day options can extend beyond a single session. Session Only resets them whenever a new session starts.</p>
 
 <ul>
-<li><strong>Setting:</strong> <strong>Alpha Insights → Settings → General Settings</strong> → <strong>Attribution Window</strong> (under Alpha Analytics &amp; Event Tracking)</li>
+<li><strong>Setting:</strong> <strong>Alpha Insights → Settings → Tracking</strong> → <strong>Attribution Window</strong></li>
 <li><strong>Default:</strong> 3 days</li>
 <li><strong>Override Attribution on New UTM Visit:</strong> True by default. A new session with UTM tags or click IDs replaces stored landing page and referral even if the window has not expired.</li>
 <li><strong>Effect:</strong> Orders and sessions are attributed to the stored traffic source and landing page until the window expires or a reset rule applies.</li>
@@ -517,7 +522,7 @@ Reality: Facebook awareness → Google consideration → Direct conversion</code
 
 <h3>Only track engaged sessions</h3>
 
-<p>When <strong>Only Track &amp; Report On Engaged Sessions</strong> is enabled (<strong>Alpha Insights → Settings → General Settings</strong> → Alpha Analytics &amp; Event Tracking), Alpha Insights treats a session as “engaged” only after the visitor has interacted with the page (e.g. click, touch, or scroll). This reduces noise from bots and accidental page loads.</p>
+<p>When <strong>Only Track &amp; Report On Engaged Sessions</strong> is enabled (<strong>Alpha Insights → Settings → Tracking</strong>), Alpha Insights treats a session as “engaged” only after the visitor has interacted with the page (e.g. click, touch, or scroll). This reduces noise from bots and accidental page loads.</p>
 
 <h4>What “engaged” means</h4>
 

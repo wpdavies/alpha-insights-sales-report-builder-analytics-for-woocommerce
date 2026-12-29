@@ -1,0 +1,458 @@
+{
+    "template_id": "analytics-overview",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "Renamed from Traffic Overview, and absorbs eCommerce Activity (checkout errors).",
+                "New: add to cart, checkout and conversion rates up top, a shopping funnel, sessions by device.",
+                "Removed the event-count and shopping activity charts and the funnel steps table, which repeated the funnel; product traffic moved to Products."
+            ]
+        }
+    ],
+    "schema": 2,
+    "dashboard_id": "analytics-overview",
+    "name": "Website Overview",
+    "menu_order": 0,
+    "report_category": "website",
+    "appear_in_menu": true,
+    "filters": {
+        "date_preset": "last_30_days",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": "previous_period",
+        "data_filters": []
+    },
+    "realtime_data": false,
+    "icon": "trending_up",
+    "color": "purple",
+    "live_share_links": [],
+    "widgets": [
+        {
+            "id": "widget_1758923710070_49dswba8p",
+            "display": "number",
+            "title": "Total Session Count",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "analytics.sessions",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "analytics.average_session_duration",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "icon": "trending_up",
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_ef84f6a9505a",
+            "display": "number",
+            "title": "Add to Cart Rate",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "analytics.percent_sessions_with_add_to_cart",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "analytics.sessions_with_add_to_cart",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_16c8e28a380f",
+            "display": "number",
+            "title": "Checkout Rate",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "analytics.percent_sessions_with_initiate_checkout",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "analytics.sessions_with_initiate_checkout",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_debe1684ff3b",
+            "display": "number",
+            "title": "Conversion Rate",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "analytics.conversion_rate",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "analytics.sessions_with_transaction",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "widget_1758924796014_gta8msqca",
+            "display": "line",
+            "title": "Website Visitors",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "analytics.users",
+                        "shape": "over_time",
+                        "label": "Unique Website Users"
+                    },
+                    {
+                        "metric": "analytics.sessions",
+                        "shape": "over_time",
+                        "label": "Unique Website Sessions"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 2,
+                    "w": 8,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "tpl_894f4c15996a",
+            "display": "funnel",
+            "title": "Shopping Funnel",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "analytics.sessions",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "analytics.sessions_with_product_page_views",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "analytics.sessions_with_add_to_cart",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "analytics.sessions_with_initiate_checkout",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "analytics.sessions_with_transaction",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 8,
+                    "y": 2,
+                    "w": 4,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "widget_1758924374247_ysvtx1kb0",
+            "display": "line",
+            "title": "Conversion Rate",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "analytics.conversion_rate",
+                        "shape": "over_time",
+                        "label": "Website Conversion Rate"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": false
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 8,
+                    "w": 8,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "tpl_af8d868c4fd1",
+            "display": "doughnut",
+            "title": "Sessions By Device",
+            "data": {
+                "metrics": [],
+                "split_by": "analytics.device_category_summary",
+                "columns": [
+                    "session_count"
+                ]
+            },
+            "options": {
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 8,
+                    "y": 8,
+                    "w": 4,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "tpl_f8e92b666111",
+            "display": "heading",
+            "title": "Pages",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 14,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "widget_1758925044275_qbzzv0qha",
+            "display": "table",
+            "title": "Top Pages",
+            "data": {
+                "metrics": [],
+                "split_by": "analytics.page_view_summary",
+                "columns": [
+                    "session_count",
+                    "user_count",
+                    "views",
+                    "transactions",
+                    "revenue"
+                ],
+                "limit": 50,
+                "sort": {
+                    "by": "session_count",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "compact": true,
+                "max_height": 490
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 15,
+                    "w": 6,
+                    "h": 8
+                }
+            }
+        },
+        {
+            "id": "widget_1761013931448_qro44uhou",
+            "display": "table",
+            "title": "Events",
+            "data": {
+                "metrics": [],
+                "split_by": "analytics.event_summary",
+                "columns": [
+                    "total_count",
+                    "user_count",
+                    "session_count",
+                    "total_value"
+                ],
+                "limit": 50,
+                "sort": {
+                    "by": "total_count",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "compact": true,
+                "max_height": 490
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 15,
+                    "w": 6,
+                    "h": 8
+                }
+            }
+        },
+        {
+            "id": "tpl_4e2ac1b35425",
+            "display": "heading",
+            "title": "Checkout Errors",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 23,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "widget_1759187944751_wzt5cff7a",
+            "display": "line",
+            "title": "Checkout Errors Over Time",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "analytics.checkout_error_count",
+                        "shape": "over_time",
+                        "label": "Website Checkout Errors"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 24,
+                    "w": 6,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "widget_1759188214948_a20o09z3b",
+            "display": "table",
+            "title": "Error Messages",
+            "data": {
+                "metrics": [],
+                "split_by": "analytics.checkout_errors_summary",
+                "limit": 50
+            },
+            "options": {
+                "compact": true,
+                "max_height": 490
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 24,
+                    "w": 6,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "tpl_ddf6ec245040",
+            "display": "note",
+            "title": "More reports",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "text": "Where visitors come from is in Traffic Sources; product views and sales are in Products.",
+                "links": [
+                    {
+                        "label": "Traffic Sources",
+                        "report": "acquisition-sources"
+                    },
+                    {
+                        "label": "Products",
+                        "report": "products"
+                    },
+                    {
+                        "label": "Sessions",
+                        "report": "website-sessions"
+                    }
+                ]
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 30,
+                    "w": 12,
+                    "h": 2
+                }
+            }
+        }
+    ],
+    "description": "Sessions, conversion rates, the shopping funnel and devices."
+}

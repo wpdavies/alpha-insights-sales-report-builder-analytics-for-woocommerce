@@ -2,7 +2,7 @@
   "dashboard_id": "campaigns",
   "name": "UTM Campaign Traffic",
   "menu_order": "40",
-  "report_category": "website_traffic",
+  "report_category": "marketing",
   "version_number": "1.0",
   "appear_in_menu": true,
   "filters": {

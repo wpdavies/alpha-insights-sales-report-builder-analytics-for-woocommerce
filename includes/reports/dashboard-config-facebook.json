@@ -1,6 +1,6 @@
 {
   "dashboard_id": "facebook",
-  "name": "Facebook Campaigns",
+  "name": "Meta Ads",
   "menu_order": "60",
   "widgets": [],
   "filters": {
@@ -28,7 +28,7 @@
               "id": "widget_1758103009178_4y73p1k7x",
               "type": "metric_card",
               "config": {
-                "title": "Facebook Ad Spend",
+                "title": "Meta Ad Spend",
                 "metric": "facebook_campaigns.totals.campaign_spend",
                 "change_indicator": "previous_period",
                 "sub_value": "previous_period",
@@ -59,7 +59,7 @@
               "id": "widget_1758103019292_wqjmdsjou",
               "type": "metric_card",
               "config": {
-                "title": "Facebook Ads Revenue",
+                "title": "Meta Ads Revenue",
                 "metric": "facebook_campaigns.totals.campaign_order_revenue",
                 "change_indicator": "previous_period",
                 "sub_value": "facebook_campaigns.totals.campaign_order_profit",
@@ -86,7 +86,7 @@
               "id": "widget_1758103042897_iuw8xhq70",
               "type": "metric_card",
               "config": {
-                "title": "Facebook Ads Final Profit",
+                "title": "Meta Ads Final Profit",
                 "metric": "facebook_campaigns.totals.campaign_total_profit",
                 "change_indicator": "previous_period",
                 "sub_value": "previous_period",
@@ -116,7 +116,7 @@
               "id": "widget_1758103030176_pom81cd3j",
               "type": "metric_card",
               "config": {
-                "title": "Facebook Ads Final ROAS",
+                "title": "Meta Ads Final ROAS",
                 "metric": "facebook_campaigns.totals.campaign_adjusted_roas",
                 "change_indicator": "previous_period",
                 "sub_value": "previous_period",
@@ -220,7 +220,7 @@
                 "metrics": [
                   {
                     "metric": "facebook_campaigns.data_by_date.campaign_actual_roas_by_date",
-                    "label": "Facebook Ads Actual ROAS",
+                    "label": "Meta Ads Actual ROAS",
                     "icon": "facebook",
                     "color": "blue",
                     "data_source": "facebook_campaigns",
@@ -288,7 +288,7 @@
               "id": "widget_1758170182246_41yezs0zl",
               "type": "metric_card",
               "config": {
-                "title": "Facebook Ads Order Count",
+                "title": "Meta Ads Order Count",
                 "metric": "facebook_campaigns.totals.campaign_order_count",
                 "change_indicator": "previous_period",
                 "sub_value": "previous_period",
@@ -318,7 +318,7 @@
               "id": "widget_1758170197243_62rdrzrmy",
               "type": "metric_card",
               "config": {
-                "title": "Facebook Ads Cost per Order",
+                "title": "Meta Ads Cost per Order",
                 "metric": "facebook_campaigns.totals.campaign_cost_per_order",
                 "change_indicator": "previous_period",
                 "sub_value": "previous_period",
@@ -348,7 +348,7 @@
               "id": "widget_1758170212660_mi5fxtsz7",
               "type": "metric_card",
               "config": {
-                "title": "Facebook Ads New Customer Count",
+                "title": "Meta Ads New Customer Count",
                 "metric": "facebook_campaigns.totals.new_customer_count",
                 "change_indicator": "previous_period",
                 "sub_value": "previous_period",
@@ -379,7 +379,7 @@
               "id": "widget_1758170240985_y78jfew7x",
               "type": "metric_card",
               "config": {
-                "title": "Facebook Ads New Customer Acquisition Cost",
+                "title": "Meta Ads New Customer Acquisition Cost",
                 "metric": "facebook_campaigns.totals.cost_per_new_customer",
                 "change_indicator": "previous_period",
                 "sub_value": "previous_period",
@@ -420,7 +420,7 @@
                 "metrics": [
                   {
                     "metric": "facebook_campaigns.data_by_date.campaign_order_count_by_date",
-                    "label": "Facebook Ads Order Count",
+                    "label": "Meta Ads Order Count",
                     "icon": "facebook",
                     "color": "blue",
                     "data_source": "facebook_campaigns",
@@ -428,7 +428,7 @@
                   },
                   {
                     "metric": "facebook_campaigns.data_by_date.campaign_cost_per_order_placed_by_date",
-                    "label": "Facebook Ads Cost Per Order Placed",
+                    "label": "Meta Ads Cost Per Order Placed",
                     "icon": "facebook",
                     "color": "blue",
                     "data_source": "facebook_campaigns",
@@ -468,7 +468,7 @@
                 "metrics": [
                   {
                     "metric": "facebook_campaigns.data_by_date.campaign_new_customer_count_by_date",
-                    "label": "Facebook Ads New Customer Count",
+                    "label": "Meta Ads New Customer Count",
                     "icon": "facebook",
                     "color": "blue",
                     "data_source": "facebook_campaigns",
@@ -476,7 +476,7 @@
                   },
                   {
                     "metric": "facebook_campaigns.data_by_date.campaign_cost_per_new_customer_by_date",
-                    "label": "Facebook Ads Cost Per New Customer",
+                    "label": "Meta Ads Cost Per New Customer",
                     "icon": "facebook",
                     "color": "blue",
                     "data_source": "facebook_campaigns",
@@ -575,7 +575,7 @@
                   },
                   {
                     "metric": "facebook_campaigns.data_by_date.campaign_conversion_rate_by_date",
-                    "label": "Facebook Ads Conversion Rate",
+                    "label": "Meta Ads Conversion Rate",
                     "icon": "facebook",
                     "color": "purple",
                     "data_source": "facebook_campaigns",
@@ -720,7 +720,7 @@
               "id": "widget_1758104033478_cjp2u8q3v",
               "type": "data_table",
               "config": {
-                "title": "Facebook Campaigns",
+                "title": "Meta Campaigns",
                 "metric": "facebook_campaigns.data_table.campaigns",
                 "selected_columns": [
                   "campaign_name",
@@ -943,7 +943,7 @@
       ]
     }
   ],
-  "report_category": "sales_reports",
+  "report_category": "marketing",
   "version_number": "1.0",
   "appear_in_menu": true,
   "realtime_data": false,

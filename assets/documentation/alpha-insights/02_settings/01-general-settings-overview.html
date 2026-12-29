@@ -1,198 +1,44 @@
-<h2>General Settings Overview</h2>
-<p>The General Settings page is your central hub for configuring how Alpha Insights calculates profit, tracks costs, and integrates with your WooCommerce store. This guide explains every setting available and helps you optimize your configuration for accurate profit tracking.</p>
+<!--
+title: Settings Overview
+seo_title: Alpha Insights Settings Overview: Where Everything Is
+description: A map of every Alpha Insights setting for WooCommerce: General, Costs, Tracking, AI, Modules, Emails, Tools and License, and what each page controls.
+-->
+<h2>Settings Overview</h2>
+<p>Open <strong>Alpha Insights → Settings</strong>. Settings are split into pages, shown as tabs along the top. Cost settings are under <strong>Costs → Settings</strong>, next to the Cost Of Goods manager.</p>
 
-<h3>Accessing General Settings</h3>
-<ol>
-<li>Go to <strong>Alpha Insights → Settings</strong> in your WordPress dashboard</li>
-<li>You'll land on the <strong>General Settings</strong> tab by default</li>
-<li>Use <strong>Save Changes</strong> (at the top or bottom of the page) after editing any section</li>
-</ol>
-
-<h3>Initial Configuration - Default Costs</h3>
-<p>These settings provide fallback values for costs when you haven't entered specific values for products or orders. They help ensure every order has cost data for accurate profit calculations.</p>
-
-<h4>Default Product Cost Price (%)</h4>
-<p><strong>What it does:</strong> Sets a fallback cost for products that don't have a specific cost price entered. It is calculated as a percentage of the product's retail price.</p>
-<p><strong>Cost price hierarchy (in order):</strong></p>
-<ol>
-<li>Value saved for the product in the <strong>Alpha Insights Cost of Goods Manager</strong> (recommended)</li>
-<li>WooCommerce Native COGS if set (WooCommerce 10.0+)</li>
-<li>Parent variable product meta, if the product is a variation and a value is found on the parent</li>
-<li>Default Cost Price (this setting), e.g. 30% of RRP, when no other value is found</li>
-</ol>
-<p><strong>Configure COGS per product:</strong> Use the <strong>Configure COGS Per Product</strong> button to open the Cost of Goods Manager and enter costs per product. See the <a href='/documentation/alpha-insights/cost-of-goods-manager/using-cost-of-goods-manager.html'>Cost of Goods Manager</a> documentation for details.</p>
-
-<h4>Payment Gateway Costs</h4>
-<p><strong>What it does:</strong> Defines the costs associated with each of your payment gateways. Orders start with this cost, but you can override it on the order admin page.</p>
-<p><strong>How it works:</strong> Alpha Insights detects all enabled payment gateways from WooCommerce and shows them in a table.</p>
-<p><strong>Configuration (per gateway):</strong></p>
+<h3>General</h3>
 <ul>
-<li><strong>Percent Of Order Value:</strong> Percentage charged by the processor (e.g. 2.9 for 2.9%)</li>
-<li><strong>Static Fee:</strong> Fixed fee per transaction (e.g. 0.30)</li>
-</ul>
-<p><strong>Formula:</strong> Payment fee = (Order total × Percent) + Static fee</p>
-<p><strong>Actual fee override:</strong> If your payment plugin stores the actual fee (e.g. in order meta), Alpha Insights will use that value instead of the calculated one when available.</p>
-
-<h4>Default Shipping Cost</h4>
-<p><strong>What it does:</strong> Fallback for the shipping fees you pay to your carrier. Orders start with this cost; you can override it per order when the actual cost is known.</p>
-<p><strong>How it works:</strong> Alpha Insights lists your available shipping methods (with instance IDs). For each method you can set:</p>
-<ul>
-<li><strong>Percent Of Order Value:</strong> Cost as a percentage of total order value</li>
-<li><strong>Percent Of Shipping Charged:</strong> What percentage of the shipping amount you charge is your actual cost (e.g. if you charge $10 and it costs $7, enter 70)</li>
-<li><strong>Static Fee:</strong> Fixed fee per shipment (e.g. 6.00)</li>
-</ul>
-<p><strong>Tip:</strong> Override these on individual orders when you have the final carrier cost (or use integrations like ShipStation or StarShipIt to sync real shipping costs).</p>
-
-<h3>Report Settings</h3>
-<p>Controls which orders are included in profitability and how the report cache is built.</p>
-
-<h4>Paid Order Status For Reporting</h4>
-<p><strong>What it does:</strong> Defines which WooCommerce order statuses are considered <strong>paid</strong> for report calculations. Only these statuses are included when reviewing profitability.</p>
-<p><strong>Important:</strong> Refunded status is required; Alpha Insights uses it for refund handling. Include the statuses that represent confirmed, paid orders (e.g. Processing, Completed) and leave out Pending payment, Cancelled, Failed unless you have a specific need.</p>
-
-<h4>Cache Build Batch Size</h4>
-<p><strong>What it does:</strong> Number of orders processed at a time when building the report cache. Default is 250 (min 1, max 10000).</p>
-<p><strong>When to change:</strong> Lower this if you see errors or timeouts during cache building; processing may take longer. Increase only if you have strong server resources and want faster cache rebuilds.</p>
-
-<h3>Profit Calculation Settings</h3>
-<p>Fine-tunes how costs are treated when orders are refunded.</p>
-
-<h4>Costs to include when an order is fully refunded</h4>
-<p><strong>What it does:</strong> By default, when an order is fully refunded, all costs are set to 0. These checkboxes let you choose which costs are still counted as expenses when an order is fully refunded.</p>
-<p><strong>Options:</strong></p>
-<ul>
-<li><strong>Product Cost Of Goods</strong></li>
-<li><strong>Product Custom Costs</strong></li>
-<li><strong>Shipping Costs</strong></li>
-<li><strong>Payment Gateway Fees</strong></li>
-<li><strong>Custom Order Costs</strong></li>
-</ul>
-<p><strong>Note:</strong> Partially refunded orders use separate logic: only costs for the refunded items are adjusted.</p>
-<p><strong>Recommendation:</strong> Often you still incur shipping and payment fees on refunds; enabling Shipping Costs and Payment Gateway Fees is common.</p>
-
-<h3>Custom Order &amp; Product Costs</h3>
-<p>Add extra cost types with default values. Each new cost appears on the order (and product) edit screens and can be overridden per order or product.</p>
-
-<h4>Create Custom Order Costs</h4>
-<p><strong>What it does:</strong> Creates additional order-level costs with default values. Each cost has a <strong>Name</strong>, <strong>Percent Of Order Value</strong>, and <strong>Static Fee</strong>. New costs show on the order edit page in the admin.</p>
-<p><strong>To add:</strong> Fill in the "new" row (Name, % Of Order Value, Static Fee), then click Save Changes. A unique key is generated from the name.</p>
-<p><strong>To remove:</strong> Click <strong>Delete</strong> next to the cost row, then Save Changes.</p>
-<p>See the <a href='/documentation/alpha-insights/additional-features/custom-order-costs/setting-up-custom-order-costs.html'>Custom Order Costs</a> guide for examples.</p>
-
-<h4>Create Custom Product Costs</h4>
-<p><strong>What it does:</strong> Creates additional product-level costs with default values. Each has a <strong>Name</strong>, <strong>Percent Of Sell Price</strong>, and <strong>Static Fee</strong>. These show on the product edit page and in the order admin area.</p>
-<p><strong>To add:</strong> Fill in the "new" row and Save Changes.</p>
-<p><strong>To remove:</strong> Click Delete next to the cost, then Save Changes.</p>
-<p>See the <a href='/documentation/alpha-insights/additional-features/custom-product-costs/setting-up-custom-product-costs.html'>Custom Product Costs</a> guide for examples.</p>
-
-<h3>Alpha Analytics &amp; Event Tracking</h3>
-<p>Full WooCommerce analytics for event tracking and session data. Controls what is tracked and how attribution is stored.</p>
-
-<h4>Enable WooCommerce Event Tracking</h4>
-<p><strong>What it does:</strong> Enables product analytics: product clicks, add to carts, purchases, and related tracking. Adds a small additional load to your server.</p>
-<p><strong>Options:</strong> True (enabled) or False (disabled). When False, only order-level profit tracking runs; no session or event data is collected.</p>
-
-<h4>Exclude These Roles From Tracking</h4>
-<p><strong>What it does:</strong> Prevents the selected WordPress user roles from being tracked. Useful so staff (e.g. Administrator, Shop Manager) don’t inflate analytics.</p>
-<p><strong>Configuration:</strong> Select one or more roles from the multi-select. Logged-in users with those roles won’t have their sessions or events tracked.</p>
-
-<h4>Only Track &amp; Report On Engaged Sessions</h4>
-<p><strong>What it does:</strong> When enabled, page views are only tracked if there is mouse movement or clicks, and reporting only includes sessions that are marked as engaged or have duration greater than 0 seconds.</p>
-<p><strong>Options:</strong> True or False. Use True to focus on meaningful engagement and reduce noise from bots or quick bounces.</p>
-
-<h4>Attribution Window</h4>
-<p><strong>What it does:</strong> How long the landing page and referral source are remembered. Session Only resets attribution whenever a new session starts (after the session inactivity timeout, default 30 minutes). Multi-day options keep first-touch attribution across return visits within the selected period.</p>
-<p><strong>Options:</strong> Session Only, or 1, 2, 3, 4, 5, 6, 7, 14, or 30 days. The default is 3 days. Choose based on your typical sales cycle (for example 7 or 14 days for most stores).</p>
-<p>See the <a href='/documentation/alpha-insights/website-traffic/attribution-window.html'>Attribution Window</a> guide for examples.</p>
-
-<h4>Override Attribution on New UTM Visit</h4>
-<p><strong>What it does:</strong> When a returning visitor starts a new session with UTM tags or click IDs (<code>gclid</code>, <code>fbclid</code>, and similar), replace the stored landing page and referral. Leave this off to keep first-touch attribution for the attribution window.</p>
-<p><strong>Options:</strong> True (default) or False.</p>
-
-<h4>Cookie Storage Mode</h4>
-<p><strong>What it does:</strong> Cache-safe analytics stores session identity in the browser. Checkout Only keeps analytics data in <code>localStorage</code> until cart or checkout for best page-cache performance. Immediate writes cookies on first visit.</p>
-<p><strong>Options:</strong> Checkout Only (recommended) or Immediate. See <a href='/documentation/alpha-insights/website-traffic/cache-safe-tracking-beta.html'>Cache-Safe Event Tracking</a>.</p>
-
-<h3>WordPress Admin Display Extensions</h3>
-<p>These options control which Alpha Insights columns appear in the standard WordPress admin list tables. The checkboxes display or hide extensions to the default columns.</p>
-
-<h4>Product Admin Columns</h4>
-<p><strong>What it does:</strong> Choose which columns to show on the <strong>Products → All Products</strong> list.</p>
-<p><strong>Available columns:</strong></p>
-<ul>
-<li>Cost Of Goods</li>
-<li>Margin (%)</li>
-<li>Total Qty Sold</li>
-<li>Total Revenue</li>
-<li>Total Profit</li>
-</ul>
-<p>Select the columns you want; only selected ones appear in the products list.</p>
-
-<h4>Order Admin Columns</h4>
-<p><strong>What it does:</strong> Choose which columns to show on the <strong>WooCommerce → Orders</strong> list.</p>
-<p><strong>Available columns:</strong></p>
-<ul>
-<li>New vs Returning</li>
-<li>Traffic Source</li>
-<li>Campaign</li>
+<li><strong>Paid Order Status For Reporting:</strong> which order statuses count as sales, such as Processing and Completed.</li>
+<li><strong>Cache Build Batch Size:</strong> how many orders are calculated per batch in the background. Lower it on small servers.</li>
+<li><strong>Whitelabel Report Logo:</strong> your logo on exported PDFs and live share links (not in the WordPress admin).</li>
+<li><strong>Plugin Access Permissions:</strong> which user roles can use Alpha Insights. New stores allow administrators and shop managers.</li>
+<li><strong>WordPress Admin Display Extensions:</strong> profit columns in the WooCommerce product, order and user lists.</li>
 </ul>
 
-<h4>User Admin Columns</h4>
-<p><strong>What it does:</strong> Choose which columns to show on the <strong>Users</strong> list in the WordPress dashboard.</p>
-<p><strong>Available columns:</strong></p>
+<h3>Costs (Costs → Settings)</h3>
 <ul>
-<li>Sessions</li>
-<li>Orders</li>
-<li>Lifetime Value</li>
-<li>Average Order Value</li>
-<li>Conversion Rate</li>
-<li>Registration Date</li>
+<li><strong>Default Product Cost Price:</strong> a percentage of price for products without their own cost.</li>
+<li><strong>Payment Gateway Fees:</strong> percentage and fixed fee per payment method. Fees from Stripe, PayPal and WooPayments are read from each order automatically.</li>
+<li><strong>Default Shipping Cost:</strong> what you pay to ship an order.</li>
+<li><strong>Costs to include when an order is fully refunded.</strong></li>
+<li><strong>Custom Order &amp; Product Costs:</strong> packaging, handling, commissions and more. See <a href="/documentation/alpha-insights/additional-features/custom-order-costs/setting-up-custom-order-costs/">Custom Order Costs</a> and <a href="/documentation/alpha-insights/additional-features/custom-product-costs/setting-up-custom-product-costs/">Custom Product Costs</a>.</li>
 </ul>
+<p>Changing a cost setting recalculates the affected orders in the background.</p>
 
-<h3>Other Settings</h3>
+<h3>Tracking</h3>
+<p>Alpha Insights' own first-party website analytics: turn event tracking on or off, exclude roles (such as administrators), only report engaged sessions, set the <strong>Attribution Window</strong> and whether a new UTM visit overrides it, and choose the <strong>Cookie Storage Mode</strong>. See <a href="/documentation/alpha-insights/website-traffic/understanding-website-analytics/">Understanding Website Analytics</a> and <a href="/documentation/alpha-insights/website-traffic/attribution-window/">Attribution Window</a>.</p>
 
-<h4>Plugin Access Permissions</h4>
-<p><strong>What it does:</strong> Controls which user roles can view and use Alpha Insights. Users with roles not selected will not see any part of the plugin.</p>
-<p><strong>Note:</strong> Administrators always have access regardless of this setting.</p>
-<p><strong>Configuration:</strong> Select which roles should have access using the multi-select.</p>
+<h3>AI</h3>
+<p>Who can use AI, whether customer details are shared, the request limit, your Ask AI API key, and connecting AI apps over MCP. See <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/setting-up-ai-agents/">Connect an AI App to WooCommerce</a> and <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/ask-ai-in-reports/">Ask AI in Your Reports</a>.</p>
 
-<h4>Load Modern WP Admin Skin</h4>
-<p><strong>What it does:</strong> Loads a custom stylesheet that overrides core admin appearance to modernize the Alpha Insights admin experience.</p>
-<p><strong>Options:</strong> True or False. Disable if it conflicts with other plugins or you prefer default WordPress styling.</p>
+<h3>Modules</h3>
+<p>Turn optional features on or off: Meta Ads, Google Ads, A/B Testing and Inventory Planning. See <a href="/documentation/alpha-insights/settings/integrations/">Modules</a>.</p>
 
-<h4>Prevent annoying WordPress notices</h4>
-<p><strong>What it does:</strong> Hides update notices, license notices, and similar admin clutter when viewing Alpha Insights pages.</p>
-<p><strong>Options:</strong> True or False. Alpha Insights’ own notices still display when relevant.</p>
+<h3>Emails</h3>
+<p>Scheduled report emails and the profit and expense summary emails. See <a href="/documentation/alpha-insights/settings/email-settings/">Email Settings</a>.</p>
 
-<h3>Debugging, Tools &amp; Cache</h3>
-<p>Maintenance and troubleshooting tools.</p>
+<h3>Tools</h3>
+<p>Clear caches, recalculate orders, upgrade the database, restore report backups, read logs and debug an order's calculation. See <a href="/documentation/alpha-insights/settings/debug-settings/">Tools</a>.</p>
 
-<h4>Delete All Report Caches</h4>
-<p><strong>What it does:</strong> Deletes all cached order and product data used for reports so the next report run uses fresh data. Non-destructive; recommended when you’ve updated costs or settings and want reports to reflect the latest data.</p>
-<p><strong>Button:</strong> <strong>Delete Cache</strong></p>
-
-<h4>Delete All Order Calculation Overrides</h4>
-<p><strong>What it does:</strong> Removes all manual overrides you’ve entered on order admin pages (e.g. shipping cost, payment fee, custom costs). Does not change WooCommerce order data itself.</p>
-<p><strong>Warning:</strong> This permanently deletes those overrides. There is no undo.</p>
-<p><strong>Button:</strong> <strong>Delete All Order Calculation Overrides</strong></p>
-
-<h4>Delete All Order Line Item COGS Overrides</h4>
-<p><strong>What it does:</strong> Removes cost-of-goods overrides made at the line item level on orders. Does not change WooCommerce order or product data.</p>
-<p><strong>Warning:</strong> This permanently deletes line item COGS overrides.</p>
-<p><strong>Button:</strong> <strong>Delete All Order Line Item COGS</strong></p>
-
-<h4>Upgrade Database</h4>
-<p><strong>What it does:</strong> Manually runs the database upgrade to match the version required by the plugin. The page shows <strong>Installed Version</strong> and <strong>Required Version</strong>.</p>
-<p><strong>When to use:</strong> If support suggests it, or after an update if you see errors about missing tables or columns. Upgrades usually run automatically.</p>
-<p><strong>Button:</strong> <strong>Update Database</strong></p>
-
-<h3>Saving Your Settings</h3>
-<p>After making changes:</p>
-<ol>
-<li>Click <strong>Save Changes</strong> (at the top or bottom of the page)</li>
-<li>Wait for the confirmation message</li>
-<li>Some changes (e.g. cost defaults, refund settings) may trigger cache clearance or recalculation in the background</li>
-</ol>
-
-<h3>Settings That Affect Reports</h3>
-<p>Changing default costs, custom order/product costs, or refunded-order cost options can trigger cache clearance and recalculation. Depending on order volume, this may take a few minutes.</p>
+<h3>License (Pro)</h3>
+<p>Activate, refresh or deactivate your licence. See <a href="/documentation/alpha-insights/settings/license-manager/">License Manager</a>.</p>

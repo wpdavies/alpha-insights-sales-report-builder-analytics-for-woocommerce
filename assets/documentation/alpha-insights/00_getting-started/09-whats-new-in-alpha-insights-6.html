@@ -1,0 +1,61 @@
+<!--
+title: What's New in Alpha Insights 6.0
+seo_title: What's New in Alpha Insights 6.0: Reports, AI & MCP
+description: Alpha Insights 6.0 (free 3.0) rebuilds reports metric-first, adds a Store Health dashboard, Ask AI, AI-built reports, a WooCommerce MCP server, simpler menus and scheduled report emails.
+-->
+<h2>What's New in Alpha Insights 6.0</h2>
+<p>Alpha Insights Pro 6.0 (and free 3.0) is the biggest update since launch. Reports were rebuilt from the ground up, the menu was simplified, and AI is now built in. Your reports, costs and settings come with you. This page explains what changed and where things moved.</p>
+
+<h3>A Simpler Menu</h3>
+<p>The menu is now <strong>Dashboard · Profit &amp; Loss · Reports · Costs · Inventory · A/B Tests · Settings · Help</strong>.</p>
+<ul>
+<li>Reports are grouped by question: Sales &amp; Profit, Products, Customers, Marketing and Website. Hover a group to see its reports.</li>
+<li>Cost Of Goods, Expenses and cost settings live together under <strong>Costs</strong>.</li>
+<li>Settings are split into <strong>General</strong>, <strong>Tracking</strong>, <strong>AI</strong>, <strong>Modules</strong>, <strong>Emails</strong> and <strong>Tools</strong>.</li>
+<li>Optional features (Meta Ads, Google Ads, A/B Testing and Inventory Planning) are switched on in <strong>Settings → Modules</strong>, so you only see what you use.</li>
+<li>Meta Ads is now called <strong>Meta Ads</strong>.</li>
+</ul>
+<p>Old links redirect to the new pages.</p>
+
+<h3>The Store Health Dashboard</h3>
+<p>A new Dashboard shows how the whole store is doing, health by area, and anything that needs your attention, with a <strong>Data confidence</strong> checklist for setup gaps. See <a href="/documentation/alpha-insights/getting-started/the-store-health-dashboard/">The Store Health Dashboard</a>.</p>
+
+<h3>Reports, Rebuilt</h3>
+<ul>
+<li><strong>Metric-first editor:</strong> pick what you want to see, then how to show it. See <a href="/documentation/alpha-insights/report-builder/creating-custom-reports/">Creating Custom Reports</a>.</li>
+<li><strong>Drafts:</strong> edit without changing the live report, then Publish.</li>
+<li><strong>New widgets:</strong> number cards with targets and sparklines, ranked bars, funnels, waterfalls, notes and AI summaries. Pie and doughnut charts merged; data and simple tables merged. See <a href="/documentation/alpha-insights/report-builder/widgets/">Report Widgets</a>.</li>
+<li><strong>Formula metrics</strong> (Pro): build your own KPIs, such as profit per order.</li>
+<li><strong>New reports:</strong> Marketing Overview (MER, blended CAC, profit after ad spend), Customer Retention (cohorts and repeat rates) and Inventory (Pro). Every default report was reworked. See <a href="/documentation/alpha-insights/report-builder/understanding-pre-built-reports/">The Built-In WooCommerce Reports</a>.</li>
+<li><strong>Report updates:</strong> built-in reports update themselves when we improve them, unless you've changed them; then you choose.</li>
+<li><strong>Realtime</strong> reports show the last 30 minutes by minute, refreshed every 5 seconds.</li>
+<li><strong>Faster:</strong> a much smaller app, and heavy pages such as Store Overview load several times faster.</li>
+</ul>
+
+<h3>AI Built In</h3>
+<ul>
+<li><strong>Ask AI</strong> (Pro): chat with any report using your own Anthropic or OpenAI key. See <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/ask-ai-in-reports/">Ask AI in Your Reports</a>.</li>
+<li><strong>AI-built reports</strong> (Pro): AI drafts reports and widgets for you to review and publish. See <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/ai-report-drafts/">Let AI Build Your Reports</a>.</li>
+<li><strong>WooCommerce MCP server</strong> (free and Pro): connect Claude, Cursor or VS Code in a few clicks from <strong>Settings → AI</strong>. See <a href="/documentation/alpha-insights/integrations/ai-agents-mcp/woocommerce-mcp-server/">WooCommerce MCP Server Explained</a>.</li>
+<li>Customer details are kept private from AI by default.</li>
+</ul>
+
+<h3>Also New</h3>
+<ul>
+<li><strong>Scheduled report emails</strong> (Pro): any report as a PDF, daily, weekly or monthly, from <strong>Settings → Emails</strong>.</li>
+<li><strong>PDF layouts:</strong> portrait, landscape or continuous.</li>
+<li>A redesigned <strong>Getting Started</strong> wizard that detects payment fees automatically.</li>
+<li>A <strong>Setting up your profit data</strong> notice shows progress while orders are calculated.</li>
+<li>Security hardening for expenses, logs and live share passwords.</li>
+</ul>
+
+<h3>What Happens to My Reports?</h3>
+<p>Every report is converted to the new format the first time it loads, and the 5.x version is kept as a backup. A few 5.x default reports were merged into others; installed copies stay, with a note pointing to the replacement. If something looks wrong after converting, restore the 5.x version in <strong>Settings → Tools</strong> and let us know.</p>
+<p>If you roll back to 5.18.6 or later, your 5.x reports are restored, and your 6.0 reports come back when you update again.</p>
+
+<h3>For Developers</h3>
+<ul>
+<li>Reports are stored in a new format (schema 2). Custom data sources keep working; metrics without a catalogue entry show under their old names.</li>
+<li>Some unused hooks and functions were removed or deprecated. Check the <a href="/documentation/alpha-insights/developers/">developer reference</a>.</li>
+<li>New abilities for AI apps: <a href="/documentation/alpha-insights/developers/ai-agents-api/abilities-rest-and-mcp-reference/">Abilities, REST and MCP Reference</a>.</li>
+</ul>

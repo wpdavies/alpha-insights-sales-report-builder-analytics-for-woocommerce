@@ -1,4 +1,9 @@
-<h2>Facebook Ads Order Attribution</h2>
+<!--
+title: Meta Ads Order Attribution
+seo_title: How Meta Ads Orders Are Attributed in WooCommerce | Alpha Insights
+description: How Alpha Insights links WooCommerce orders to Meta campaigns with click IDs and UTMs, why it differs from Meta's own attribution, and how to improve matching.
+-->
+<h2>Meta Ads Order Attribution</h2>
 
 <p>Understanding how Alpha Insights attributes your actual WooCommerce orders to specific Facebook advertising campaigns is crucial for accurate profit analysis and campaign optimization. This guide explains the technical details of how order attribution works and how to set it up correctly.</p>
 
@@ -13,7 +18,7 @@
 <li>Synced from Facebook Marketing API</li>
 <li>Shows: Ad spend, impressions, clicks, purchases tracked by Facebook Pixel</li>
 <li>Uses Facebook's attribution model (typically 7-day click, 1-day view)</li>
-<li>Good for: Quick performance overview, comparing to Facebook Ads Manager</li>
+<li>Good for: Quick performance overview, comparing to Meta Ads Manager</li>
 <li>Limitation: Doesn't include your actual costs (COGS, shipping, fees)</li>
 </ul>
 
@@ -78,7 +83,7 @@ Report: Order #5001 attributed to Campaign 123456789
 
 <h4>How to Add the Parameter</h4>
 
-<p><strong>In Facebook Ads Manager:</strong></p>
+<p><strong>In Meta Ads Manager:</strong></p>
 
 <ol>
 <li>Go to your ad or ad set settings</li>
@@ -168,7 +173,7 @@ https://yourstore.com/products?utm_source=facebook&meta_cid={{campaign.id}}
 <ul>
 <li>The landing page URL doesn't contain <code>meta_cid</code> parameter</li>
 <li>The <code>meta_cid</code> value is not numeric (malformed)</li>
-<li>The customer came from a source other than Facebook ads</li>
+<li>The customer came from a source other than Meta ads</li>
 <li>The order was created manually in WP Admin</li>
 <li>The landing page cookie was missing at checkout</li>
 </ul>
@@ -186,11 +191,11 @@ https://yourstore.com/products?utm_source=facebook&meta_cid={{campaign.id}}
 
 <p>Once orders are attributed to Facebook campaigns, you can view them in Alpha Insights reports to analyze performance and profitability.</p>
 
-<h4>Facebook Ads Report</h4>
+<h4>Meta Ads Report</h4>
 
-<p>The primary way to view attributed orders is through the dedicated Facebook Ads report:</p>
+<p>The primary way to view attributed orders is through the dedicated Meta Ads report:</p>
 
-<p><strong>Access: Alpha Insights → Reports → Facebook Ads</strong></p>
+<p><strong>Access: Alpha Insights → Reports → Marketing → Meta Ads</strong></p>
 
 <p><strong>What you'll see:</strong></p>
 <ul>
@@ -225,7 +230,7 @@ https://yourstore.com/products?utm_source=facebook&meta_cid={{campaign.id}}
 
 <h4>Individual Campaign View</h4>
 
-<p>Click on any campaign in the Facebook Ads report to see detailed attribution:</p>
+<p>Click on any campaign in the Meta Ads report to see detailed attribution:</p>
 
 <ul>
 <li><strong>Order List:</strong> All orders attributed to this specific campaign</li>
@@ -239,9 +244,9 @@ https://yourstore.com/products?utm_source=facebook&meta_cid={{campaign.id}}
 
 <p>You can also create custom reports to analyze Facebook attribution:</p>
 
-<p><strong>Access: Alpha Insights → Reports → Create New Report</strong></p>
+<p><strong>Access: Alpha Insights → Reports → Manage Reports → Create New Report</strong></p>
 
-<p><strong>Select Entity:</strong> Facebook Campaigns</p>
+<p><strong>Select Entity:</strong> Meta Ads Campaigns</p>
 
 <p><strong>Available Data:</strong></p>
 <ul>
@@ -254,7 +259,7 @@ https://yourstore.com/products?utm_source=facebook&meta_cid={{campaign.id}}
 <ul>
 <li>Build a dashboard showing only profitable campaigns (filter by Net Profit > 0)</li>
 <li>Compare campaign performance by month</li>
-<li>Analyze which products perform best in Facebook ads</li>
+<li>Analyze which products perform best in Meta ads</li>
 <li>Track customer acquisition cost over time</li>
 </ul>
 
@@ -305,7 +310,7 @@ https://yourstore.com/products?utm_source=facebook&meta_cid={{campaign.id}}
 <ol>
 <li><strong>Missing meta_cid parameter in ad URLs</strong>
 <ul>
-<li><strong>Check:</strong> Go to Facebook Ads Manager → Your Ad → Destination URL</li>
+<li><strong>Check:</strong> Go to Meta Ads Manager → Your Ad → Destination URL</li>
 <li><strong>Fix:</strong> Add <code>?meta_cid={{campaign.id}}</code> to all ad URLs</li>
 <li><strong>Note:</strong> Only affects new clicks after you add it (won't retroactively attribute old clicks)</li>
 </ul>
@@ -379,7 +384,7 @@ https://yourstore.com/products?utm_source=facebook&meta_cid={{campaign.id}}
 
 <h3>Best Practices for Accurate Attribution</h3>
 
-<h4>1. Use meta_cid on ALL Facebook Ads</h4>
+<h4>1. Use meta_cid on ALL Meta Ads</h4>
 
 <p>Consistency is key:</p>
 <ul>
@@ -528,7 +533,7 @@ AND order_status IN ('completed', 'processing')
 </tr>
 <tr>
 <td>Data Shown In</td>
-<td>Facebook Ads Manager, Alpha Insights campaign metrics</td>
+<td>Meta Ads Manager, Alpha Insights campaign metrics</td>
 <td>Alpha Insights order reports</td>
 </tr>
 <tr>
@@ -552,7 +557,7 @@ AND order_status IN ('completed', 'processing')
 
 <p>You'll often see different order/revenue numbers between:</p>
 <ul>
-<li><strong>Facebook Ads Manager</strong> (Pixel attribution)</li>
+<li><strong>Meta Ads Manager</strong> (Pixel attribution)</li>
 <li><strong>Alpha Insights Campaign Metrics</strong> (API data from Facebook)</li>
 <li><strong>Alpha Insights Order Attribution</strong> (meta_cid tracking)</li>
 </ul>

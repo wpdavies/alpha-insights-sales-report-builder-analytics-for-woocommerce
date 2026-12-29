@@ -1,0 +1,51 @@
+<!--
+title: wpd_ai_store_health_insights
+seo_title: wpd_ai_store_health_insights Filter | Alpha Insights Developer Docs
+description: Add or remove Needs attention items on the Alpha Insights Store Health dashboard with wpd_ai_store_health_insights, plus the areas and data filters.
+-->
+<h2>Filter: wpd_ai_store_health_insights</h2>
+
+<p>Add, change or remove items in the Dashboard's Needs your attention list.</p>
+
+<h3>Description</h3>
+
+<p>Store Health checks the period and builds a list of things that need attention, such as falling margin or a campaign below break-even. Use this filter to add your own checks or remove ones you don't want. Two related filters work the same way: <code>wpd_ai_store_health_areas</code> (the health-by-area cards) and <code>wpd_ai_store_health_data</code> (the whole Dashboard payload before it is cached for 15 minutes).</p>
+
+<h4>Location</h4>
+
+<p><strong>File:</strong> <code>includes/classes/WPDAI_Store_Health.php</code></p>
+<p><strong>Method:</strong> <code>WPDAI_Store_Health::get_data()</code></p>
+<p><strong>Since:</strong> 6.0.0</p>
+
+<h3>Parameters</h3>
+
+<table>
+    <tr>
+        <th>Parameter</th>
+        <th>Type</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td>$items</td>
+        <td>array</td>
+        <td>Items found. Each has <code>id</code>, <code>area</code> (sales, products, customers, marketing, website or inventory), <code>severity</code> (critical, warning or info), <code>title</code>, <code>text</code>, <code>action_label</code>, <code>action_url</code> and <code>impact</code> (a money value that ranks items of equal severity).</td>
+    </tr>
+    <tr>
+        <td>$context</td>
+        <td>array</td>
+        <td>The period, current and previous warehouse data, and the inventory summary.</td>
+    </tr>
+</table>
+
+<h3>Return</h3>
+
+<p><strong>array</strong>: the items to show.</p>
+
+<h3>Example</h3>
+
+<pre><code>add_filter( 'wpd_ai_store_health_insights', function( $items, $context ) {
+    // Hide the checkout errors check.
+    return array_values( array_filter( $items, function( $item ) {
+        return 'checkout_errors' !== $item['id'];
+    } ) );
+}, 10, 2 );</code></pre>

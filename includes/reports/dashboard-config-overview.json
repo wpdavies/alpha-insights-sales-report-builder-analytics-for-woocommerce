@@ -1,6 +1,6 @@
 {
   "dashboard_id": "overview",
-  "name": "Store Dashboard",
+  "name": "Store Overview",
   "widgets": [],
   "filters": {
     "date_from": null,
@@ -1274,7 +1274,7 @@
     }
   ],
   "menu_order": 0,
-  "report_category": "sales_reports",
+  "report_category": "sales",
   "version_number": "1.0",
   "appear_in_menu": true,
   "realtime_data": false,

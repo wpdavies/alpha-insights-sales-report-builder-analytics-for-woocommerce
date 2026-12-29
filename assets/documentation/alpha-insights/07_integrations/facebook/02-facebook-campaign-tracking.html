@@ -1,10 +1,15 @@
-﻿<h2>Facebook Campaign Tracking and ROAS Analysis</h2>
-<p>Once Facebook Ads is connected, Alpha Insights automatically tracks your campaign performance and calculates profitability metrics. This guide shows you how to view campaign data, understand metrics from Facebook's API, and analyze your ad performance.</p>
+<!--
+title: Meta Ads Campaign Tracking and ROAS
+seo_title: Meta Ads Campaign Profit & ROAS Tracking | Alpha Insights
+description: Track Facebook and Instagram campaigns to WooCommerce orders and profit in Alpha Insights Pro, set up UTMs, and compare profit ROAS with Meta's reported ROAS.
+-->
+<h2>Meta Ads Campaign Tracking and ROAS</h2>
+<p>Once Meta Ads is connected, Alpha Insights automatically tracks your campaign performance and calculates profitability metrics. This guide shows you how to view campaign data, understand metrics from Facebook's API, and analyze your ad performance.</p>
 <h3>Accessing Facebook Campaign Data</h3>
 <h4>Campaign List View</h4>
 <p>The primary way to view your Facebook campaigns:</p>
 <ol>
-<li>Go to <strong>Alpha Insights → Facebook Campaigns</strong> in your WordPress admin</li>
+<li>Go to <strong>Alpha Insights → Reports → Marketing → Meta Ads</strong> in your WordPress admin</li>
 <li>See all campaigns in a sortable table with key metrics</li>
 <li>Columns display: Campaign Name, Start Date, Ad Spend, Website Views (Outbound Clicks), Leads, Orders, Conversion Rate, Revenue, and ROAS</li>
 <li>Click any campaign title to view detailed campaign data</li>
@@ -14,9 +19,9 @@
 <h4>Expenses View</h4>
 <p>View daily ad spend as expenses:</p>
 <ol>
-<li>Go to <strong>Alpha Insights → Expenses</strong>
+<li>Go to <strong>Alpha Insights → Costs → Expenses</strong>
 </li>
-<li>Filter by "Facebook Ads" category to see only ad spend</li>
+<li>Filter by "Meta Ads" category to see only ad spend</li>
 <li>Each entry represents one day of ad spend</li>
 <li>These expenses are automatically included in your profit calculations</li>
 </ol>
@@ -178,7 +183,7 @@
 </p>
 <h3>Viewing Campaign Details</h3>
 <h4>Individual Campaign Page</h4>
-<p>Click any campaign title in the Facebook Campaigns list to view detailed campaign data:</p>
+<p>Click any campaign title in the Meta Ads Campaigns list to view detailed campaign data:</p>
 <p><strong>Campaign Information Displayed:</strong></p>
 <ul>
 <li><strong>Account Name:</strong> Which Facebook ad account this campaign belongs to</li>
@@ -213,7 +218,7 @@
 <p><strong>Note:</strong> Daily data is available in the database and can be used for custom reports or analytics. The individual campaign page shows aggregate totals.</p>
 <h3>Analyzing Campaign Performance</h3>
 <h4>Sorting and Filtering Campaigns</h4>
-<p>On the Facebook Campaigns list page, you can:</p>
+<p>On the Meta Ads Campaigns list page, you can:</p>
 <ul>
 <li><strong>Sort by any column:</strong> Click column headers to sort campaigns by that metric (Start Date, Ad Spend, Website Views, Leads, Orders, Conversion Rate, Revenue, or ROAS)</li>
 <li><strong>Filter by Ad Account:</strong> Use the dropdown at the top to filter campaigns by specific ad account</li>
@@ -222,18 +227,18 @@
 <h4>Identifying Top Performers</h4>
 <p>To find your best campaigns:</p>
 <ol>
-<li>Go to <strong>Facebook Campaigns</strong></li>
+<li>Go to <strong>Meta Ads Campaigns</strong></li>
 <li>Click the <strong>ROAS</strong> column header to sort by ROAS (highest first)</li>
 <li>Look for campaigns with ROAS > 3.0 and significant revenue</li>
-<li>These are your winners - consider scaling budget in Facebook Ads Manager</li>
+<li>These are your winners - consider scaling budget in Meta Ads Manager</li>
 </ol>
 <h4>Identifying Poor Performers</h4>
 <p>To find underperforming campaigns:</p>
 <ol>
-<li>Go to <strong>Facebook Campaigns</strong></li>
+<li>Go to <strong>Meta Ads Campaigns</strong></li>
 <li>Click the <strong>ROAS</strong> column header twice to sort ascending (lowest first)</li>
 <li>Look for campaigns with ROAS < 2.0 or negative profit</li>
-<li>Consider pausing these campaigns or optimizing them in Facebook Ads Manager</li>
+<li>Consider pausing these campaigns or optimizing them in Meta Ads Manager</li>
 </ol>
 <h4>Understanding the Data Storage</h4>
 <p><strong>Database Schema:</strong></p>
@@ -252,7 +257,7 @@
 <li>Conversion rates by campaign</li>
 <li>Days active for each campaign</li>
 </ul>
-<p><strong>Action in Facebook Ads Manager:</strong></p>
+<p><strong>Action in Meta Ads Manager:</strong></p>
 <ol>
 <li>Note the campaign characteristics (audience, creative theme, offer)</li>
 <li>Increase budget gradually (10-20% increases)</li>
@@ -267,7 +272,7 @@
 <li>Total spend on unprofitable campaigns</li>
 <li>Conversion rates (identify traffic vs. conversion issues)</li>
 </ul>
-<p><strong>Action in Facebook Ads Manager:</strong></p>
+<p><strong>Action in Meta Ads Manager:</strong></p>
 <ol>
 <li>Pause the campaign to stop spending</li>
 <li>Analyze why it failed:
@@ -287,7 +292,7 @@
 <li>Daily performance trends (some days better than others?)</li>
 <li>Comparison to other campaigns</li>
 </ul>
-<p><strong>Actions to test in Facebook Ads Manager:</strong></p>
+<p><strong>Actions to test in Meta Ads Manager:</strong></p>
 <ul>
 <li><strong>Narrow audience:</strong> Target more specific interests or demographics</li>
 <li><strong>Improve creative:</strong> Test new images, videos, or ad copy</li>
@@ -367,7 +372,7 @@
 <li>Wait for next sync (data updates based on your API call schedule)</li>
 <li>For Alpha Insights order attribution, verify <code>meta_cid={{campaign.id}}</code> is in your ad URLs</li>
 </ol>
-<h4>Issue: Revenue doesn't match Facebook Ads Manager</h4>
+<h4>Issue: Revenue doesn't match Meta Ads Manager</h4>
 <p><strong>Why they differ:</strong></p>
 <ul>
 <li>Facebook uses "view-through" attribution (saw ad but didn't click), Alpha Insights shows only what Facebook's API reports</li>
@@ -376,7 +381,7 @@
 <li>Currency conversion if your ad account uses different currency than your store</li>
 </ul>
 <p><strong>This is normal!</strong> Small discrepancies (5-10%) are expected. Large differences indicate a tracking issue.</p>
-<h4>Issue: Spend amounts don't match Facebook Ads Manager</h4>
+<h4>Issue: Spend amounts don't match Meta Ads Manager</h4>
 <p><strong>Check:</strong></p>
 <ul>
 <li>Verify you're comparing the same date ranges</li>
@@ -387,9 +392,9 @@
 <h3>Best Practices</h3>
 <h4>Review Campaign Performance Regularly</h4>
 <ol>
-<li>Weekly: Review campaigns in Alpha Insights → Facebook Campaigns</li>
+<li>Weekly: Review campaigns in Alpha Insights → Reports → Marketing → Meta Ads</li>
 <li>Sort by ROAS to identify top and bottom performers</li>
-<li>Make budget adjustments in Facebook Ads Manager based on data</li>
+<li>Make budget adjustments in Meta Ads Manager based on data</li>
 <li>Monitor how changes affect performance in subsequent syncs</li>
 </ol>
 <h4>Set ROAS Goals by Campaign Type</h4>

@@ -1,7 +1,13 @@
-﻿<h2>Function: wpd_calculate_cost_profit_by_order
+<!--
+title: wpdai_calculate_cost_profit_by_order
+seo_title: wpdai_calculate_cost_profit_by_order | Alpha Insights Developer Docs
+description: Alpha Insights wpdai_calculate_cost_profit_by_order: Calculate and retrieve complete cost and profit data for a WooCommerce order.
+-->
+<h2>Function: wpdai_calculate_cost_profit_by_order
 </h2>
 <p>Calculate and retrieve complete cost and profit data for a WooCommerce order.
 </p>
+<p><strong>Renamed in 5.0:</strong> this function was called <code>wpd_calculate_cost_profit_by_order()</code> before Alpha Insights 5.0. The old name still works but is deprecated, and logs a notice when <code>WP_DEBUG</code> is on.</p>
 <h3>Description
 </h3>
 <p>This is the primary function for retrieving order profit calculations. It calculates all costs (products, shipping, fees, custom costs) and returns a comprehensive array of profit data. Use this when you need to get profit information for an order programmatically.
@@ -14,7 +20,7 @@
 </p>
 <h3>Function Signature
 </h3>
-<pre><code>wpd_calculate_cost_profit_by_order( $order_id_or_object = null, $update_values = false )</code>
+<pre><code>wpdai_calculate_cost_profit_by_order( $order_id_or_object = null, $update_values = false )</code>
 </pre>
 <h3>Parameters
 </h3>
@@ -92,7 +98,7 @@
 <h3>Basic Usage - Get Profit for Order
 </h3>
 <pre><code>// By order ID
-$profit_data = wpd_calculate_cost_profit_by_order( 12345 );
+$profit_data = wpdai_calculate_cost_profit_by_order( 12345 );
 
 if ( $profit_data ) {
     $profit = $profit_data['gross_profit'];
@@ -107,7 +113,7 @@ if ( $profit_data ) {
 $order = wc_get_order( 12345 );
 
 if ( $order ) {
-    $profit_data = wpd_calculate_cost_profit_by_order( $order );
+    $profit_data = wpdai_calculate_cost_profit_by_order( $order );
     
     // Access specific values
     $revenue = $profit_data['order_total_ex_tax'];
@@ -118,7 +124,7 @@ if ( $order ) {
 <h3>Calculate and Save to Database
 </h3>
 <pre><code>// Recalculate and save results
-$profit_data = wpd_calculate_cost_profit_by_order( 12345, true );
+$profit_data = wpdai_calculate_cost_profit_by_order( 12345, true );
 
 // Results are now saved to order meta and database
 // Future calls will use cached values</code>
@@ -129,7 +135,7 @@ $profit_data = wpd_calculate_cost_profit_by_order( 12345, true );
 
 function custom_profit_check( $order_id ) {
     // Calculate profit when order completes
-    $profit_data = wpd_calculate_cost_profit_by_order( $order_id );
+    $profit_data = wpdai_calculate_cost_profit_by_order( $order_id );
     
     if ( $profit_data && $profit_data['gross_profit'] < 0 ) {
         // Order is unprofitable - send alert
@@ -151,7 +157,7 @@ $order_ids = array( 100, 101, 102, 103, 104 );
 $total_profit = 0;
 
 foreach ( $order_ids as $order_id ) {
-    $profit_data = wpd_calculate_cost_profit_by_order( $order_id );
+    $profit_data = wpdai_calculate_cost_profit_by_order( $order_id );
     if ( $profit_data ) {
         $total_profit += $profit_data['gross_profit'];
     }
@@ -175,7 +181,7 @@ echo 'Total profit: $' . number_format( $total_profit, 2 );</code>
     $total_profit = 0;
     
     foreach ( $orders as $order ) {
-        $profit_data = wpd_calculate_cost_profit_by_order( $order );
+        $profit_data = wpdai_calculate_cost_profit_by_order( $order );
         if ( $profit_data ) {
             $total_revenue += $profit_data['order_total_ex_tax'];
             $total_costs += $profit_data['total_costs'];
@@ -272,7 +278,7 @@ echo 'Total profit: $' . number_format( $total_profit, 2 );</code>
 </ul>
 <h3>Error Handling
 </h3>
-<pre><code>$profit_data = wpd_calculate_cost_profit_by_order( $order_id );
+<pre><code>$profit_data = wpdai_calculate_cost_profit_by_order( $order_id );
 
 if ( false === $profit_data ) {
     // Order doesn't exist or calculation failed
@@ -290,10 +296,10 @@ $profit = $profit_data['gross_profit'];</code>
 <pre><code>add_action( 'woocommerce_admin_order_data_after_order_details', 'display_order_profit' );
 
 function display_order_profit( $order ) {
-    $profit_data = wpd_calculate_cost_profit_by_order( $order );
+    $profit_data = wpdai_calculate_cost_profit_by_order( $order );
     
     if ( $profit_data ) {
-        echo '<p><strong>Order Profit:</strong> ' . wc_price( $profit_data['gross_profit'] ) . '</p>';
+        echo '&lt;p&gt;&lt;strong&gt;Order Profit:&lt;/strong&gt; ' . wc_price( $profit_data['gross_profit'] ) . '&lt;/p&gt;';
     }
 }</code>
 </pre>
@@ -307,7 +313,7 @@ function display_order_profit( $order ) {
     $csv_data[] = array( 'Order ID', 'Date', 'Revenue', 'Costs', 'Profit', 'Margin %' );
     
     foreach ( $orders as $order ) {
-        $profit_data = wpd_calculate_cost_profit_by_order( $order );
+        $profit_data = wpdai_calculate_cost_profit_by_order( $order );
         if ( $profit_data ) {
             $csv_data[] = array(
                 $order->get_id(),
@@ -338,7 +344,7 @@ function display_order_profit( $order ) {
 <ul>
 <li><a href='/documentation/alpha-insights/developers/filters/wpd_ai_calculate_cost_profit_by_order.html'>wpd_ai_calculate_cost_profit_by_order</a> filter
 </li>
-<li><strong>wpd_get_cost_price_by_product_id()</strong> function
+<li><strong>wpdai_get_cost_price_by_product_id()</strong> function
 </li>
 </ul>
 </p>

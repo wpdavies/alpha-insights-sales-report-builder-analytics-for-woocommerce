@@ -79,9 +79,9 @@
       ]
     }
   ],
-  "report_category": "sales_reports",
+  "report_category": "products",
   "version_number": "1.0",
-  "appear_in_menu": false,
+  "appear_in_menu": true,
   "realtime_data": false,
   "icon": "inventory_2",
   "color": "blue"

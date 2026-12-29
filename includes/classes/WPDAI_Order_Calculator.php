@@ -802,6 +802,28 @@ class WPDAI_Order_Calculator {
 
         }
 
+        // Tax with no WooCommerce tax line (some imported, POS and marketplace orders): keep it as its own
+        // line, so the breakdown by rate still adds up to the tax collected.
+        if ( empty( $tax_breakdown ) && (float) $this->order->get_total_tax() > 0 ) {
+
+            $tax_total    = (float) $this->order->get_total_tax();
+            $refunded_tax = $this->results['full_refund'] ? $tax_total : abs( (float) $this->order->get_total_tax_refunded() );
+
+            if ( $this->multi_currency_order ) {
+                $tax_total    = $this->convert_currency( $tax_total );
+                $refunded_tax = $this->convert_currency( $refunded_tax );
+            }
+
+            $tax_breakdown['unassigned'] = array(
+                'name'            => __( 'Tax (no rate recorded)', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' ),
+                'rate'            => 0,
+                'amount'          => $tax_total - $refunded_tax,
+                'original_amount' => $tax_total,
+                'refunded_amount' => $refunded_tax,
+            );
+
+        }
+
         // Store results
         $this->results['tax_data'] = $tax_breakdown;
 

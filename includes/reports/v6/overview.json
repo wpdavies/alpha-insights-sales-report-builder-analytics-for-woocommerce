@@ -1,0 +1,644 @@
+{
+    "template_id": "overview",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "Rebuilt as the editable companion to the Dashboard: sales, profit after expenses, where net sales go, top products, new vs returning, website and refunds.",
+                "New: ad spend and marketing efficiency across every ad platform, 90-day repeat rate and stock value.",
+                "Removed the 5.x order, device and query parameter tables: each has its own report."
+            ]
+        }
+    ],
+    "schema": 2,
+    "dashboard_id": "overview",
+    "name": "Store Overview",
+    "filters": {
+        "date_preset": "last_30_days",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": "previous_period",
+        "data_filters": []
+    },
+    "menu_order": 0,
+    "report_category": "sales",
+    "appear_in_menu": true,
+    "realtime_data": false,
+    "pro_report": true,
+    "icon": "dashboard",
+    "color": "purple",
+    "widgets": [
+        {
+            "id": "tpl_4bac8e230c7e",
+            "display": "number",
+            "title": "Net Sales",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.total_order_revenue_ex_tax",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "orders.total_order_count",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_e9ff4e2fe7bc",
+            "display": "number",
+            "title": "Gross Profit",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.total_order_profit",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "orders.average_order_margin",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_e001a4d78fab",
+            "display": "number",
+            "title": "Net Profit",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "store_profit.total_store_profit",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "store_profit.average_store_margin",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_aeef9ec822de",
+            "display": "number",
+            "title": "Average Order Value",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.average_order_revenue",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "orders.average_order_profit",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_0c86527f8823",
+            "display": "line",
+            "title": "Net Sales & Gross Profit",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.total_order_revenue_ex_tax",
+                        "shape": "over_time"
+                    },
+                    {
+                        "metric": "orders.total_order_profit",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 2,
+                    "w": 12,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "tpl_7f1125c8d23b",
+            "display": "waterfall",
+            "title": "Where Net Sales Go",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.total_order_revenue_ex_tax",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "orders.total_product_cost_of_goods",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "orders.total_custom_product_costs",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "orders.total_freight_cost",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "orders.total_payment_gateway_costs",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "orders.total_custom_order_costs",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "orders.total_order_profit",
+                        "shape": "total"
+                    }
+                ],
+                "compare": false
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 8,
+                    "w": 6,
+                    "h": 4
+                }
+            }
+        },
+        {
+            "id": "tpl_e2ed02f066a8",
+            "display": "ranked_bars",
+            "title": "Revenue By Channel",
+            "data": {
+                "metrics": [],
+                "split_by": "orders.acquisition_traffic_type",
+                "columns": [
+                    "total_revenue"
+                ]
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 8,
+                    "w": 6,
+                    "h": 4
+                }
+            }
+        },
+        {
+            "id": "tpl_877e7429c940",
+            "display": "heading",
+            "title": "Products & Customers",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 12,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "tpl_5dee3e292c85",
+            "display": "table",
+            "title": "Top Products",
+            "data": {
+                "metrics": [],
+                "list": "products.products",
+                "columns": [
+                    "product_display",
+                    "total_quantity_sold",
+                    "total_product_revenue",
+                    "total_product_profit",
+                    "average_margin"
+                ],
+                "sort": {
+                    "by": "total_product_revenue",
+                    "direction": "desc"
+                },
+                "limit": 10
+            },
+            "options": {
+                "compact": true,
+                "searchable": false,
+                "page_size": 25
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 13,
+                    "w": 8,
+                    "h": 8
+                }
+            }
+        },
+        {
+            "id": "tpl_abb2ed7d1267",
+            "display": "doughnut",
+            "title": "Revenue: New vs Returning",
+            "data": {
+                "metrics": [],
+                "split_by": "customers.new_vs_returning_data",
+                "columns": [
+                    "total_revenue"
+                ]
+            },
+            "options": {
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 8,
+                    "y": 13,
+                    "w": 4,
+                    "h": 8
+                }
+            }
+        },
+        {
+            "id": "tpl_197e567bddb2",
+            "display": "heading",
+            "title": "Marketing & Customers",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 21,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "tpl_e9005bbfb5a9",
+            "display": "number",
+            "title": "Ad Spend",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "marketing.total_ad_spend",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "marketing.ad_spend_percent_of_revenue",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 22,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_71b698c49b24",
+            "display": "number",
+            "title": "Marketing Efficiency (MER)",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "marketing.marketing_efficiency_ratio",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "marketing.blended_cost_per_new_customer",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 22,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_ef752d1cb283",
+            "display": "number",
+            "title": "Repeat Within 90 Days",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "retention.repeat_rate_90",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "retention.customer_value_90",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 22,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_d7ee1e66c217",
+            "display": "number",
+            "title": "New Customers",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "customers.new_customer_count",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "customers.new_customer_percentage",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 22,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_009f127e5899",
+            "display": "heading",
+            "title": "Website & Refunds",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 24,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "tpl_3a315775eb18",
+            "display": "number",
+            "title": "Sessions",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "analytics.sessions",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "analytics.users",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 25,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_f141937ec1d6",
+            "display": "number",
+            "title": "Conversion Rate",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "analytics.conversion_rate",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "analytics.sessions_with_transaction",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 25,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_59d55e2c32e1",
+            "display": "number",
+            "title": "Refunds",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "refunds.total_refund_amount",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "refunds.refund_rate_percentage",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 25,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_88e5564bb848",
+            "display": "number",
+            "title": "Expenses Paid",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "expenses.total_amount_paid",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "store_profit.expense_percentage_of_order_profit",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 25,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_e1c795ec4be1",
+            "display": "note",
+            "title": "Go deeper",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "text": "Each area has its own report.",
+                "links": [
+                    {
+                        "label": "Sales Overview",
+                        "report": "orders"
+                    },
+                    {
+                        "label": "Profit & Loss",
+                        "report": "profit-loss-statement"
+                    },
+                    {
+                        "label": "Products",
+                        "report": "products"
+                    },
+                    {
+                        "label": "Customers",
+                        "report": "customers"
+                    },
+                    {
+                        "label": "Customer Retention",
+                        "report": "retention"
+                    },
+                    {
+                        "label": "Marketing Overview",
+                        "report": "marketing-overview"
+                    },
+                    {
+                        "label": "Inventory",
+                        "report": "inventory"
+                    }
+                ]
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 27,
+                    "w": 12,
+                    "h": 2
+                }
+            }
+        }
+    ],
+    "description": "The whole store at a glance: sales, profit after costs and expenses, products, customers and marketing."
+}

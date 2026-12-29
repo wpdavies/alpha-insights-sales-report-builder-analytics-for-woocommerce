@@ -1,0 +1,48 @@
+<!--
+title: wpd_ai_google_ads_request_timeout
+seo_title: wpd_ai_google_ads_request_timeout Filter | Alpha Insights Developer Docs
+description: Change the Google Ads API request timeout used by Alpha Insights Pro with the wpd_ai_google_ads_request_timeout filter.
+-->
+<h2>Filter: wpd_ai_google_ads_request_timeout</h2>
+
+<p>Change how long Alpha Insights waits for a Google Ads API response.</p>
+
+<h3>Description</h3>
+
+<p>Google Ads API requests use a 15 second connect timeout and a 60 second total timeout, so a slow API can't hold up background tasks. Raise it if large accounts time out during syncs. Pro only.</p>
+
+<h4>Location</h4>
+
+<p><strong>File:</strong> <code>includes/classes/pro/WPDAI_Google_Ads_API.php</code></p>
+<p><strong>Method:</strong> <code>WPDAI_Google_Ads_API::make_request()</code></p>
+<p><strong>Since:</strong> 6.0.0</p>
+
+<h3>Parameters</h3>
+
+<table>
+    <tr>
+        <th>Parameter</th>
+        <th>Type</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td>$timeout</td>
+        <td>int</td>
+        <td>Total timeout in seconds. Default 60.</td>
+    </tr>
+    <tr>
+        <td>$url</td>
+        <td>string</td>
+        <td>The request URL.</td>
+    </tr>
+</table>
+
+<h3>Return</h3>
+
+<p><strong>int</strong>: seconds.</p>
+
+<h3>Example</h3>
+
+<pre><code>add_filter( 'wpd_ai_google_ads_request_timeout', function( $timeout, $url ) {
+    return 120;
+}, 10, 2 );</code></pre>

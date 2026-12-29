@@ -1,0 +1,533 @@
+{
+    "template_id": "orders",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "Rebuilt around one question: how are sales and profit doing.",
+                "New: best days and busiest hours, shipping charged vs paid, order status.",
+                "The orders table lists every order, with search, and replaces the All Orders report.",
+                "Removed the channel, device and query parameter charts (in Attribution) and the products table (in Products)."
+            ]
+        }
+    ],
+    "schema": 2,
+    "dashboard_id": "orders",
+    "name": "Sales Overview",
+    "description": "Sales, orders and profit over time, the best days and hours, and every order listed.",
+    "filters": {
+        "date_preset": "last_30_days",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": "previous_period",
+        "data_filters": []
+    },
+    "menu_order": 10,
+    "report_category": "sales",
+    "appear_in_menu": true,
+    "realtime_data": false,
+    "icon": "attach_money",
+    "color": "indigo",
+    "widgets": [
+        {
+            "id": "tpl_46fea178633a",
+            "display": "number",
+            "title": "Net Sales (Excl. Tax)",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.total_order_revenue_ex_tax",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "orders.daily_average_order_revenue",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_16be31030ae1",
+            "display": "number",
+            "title": "Gross Profit",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.total_order_profit",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "orders.average_order_margin",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_fe83a650744d",
+            "display": "number",
+            "title": "Orders",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.total_order_count",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "orders.daily_average_order_count",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_34bc32875f05",
+            "display": "number",
+            "title": "Average Order Value",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.average_order_revenue",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true,
+                "secondary": {
+                    "metric": "orders.average_line_items_per_order",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_3689f3515ed9",
+            "display": "line",
+            "title": "Net Sales & Gross Profit",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.total_order_revenue_ex_tax",
+                        "shape": "over_time"
+                    },
+                    {
+                        "metric": "orders.total_order_profit",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": true
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 2,
+                    "w": 12,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "tpl_4c808f072bc2",
+            "display": "bar",
+            "title": "Orders",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.total_order_count",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": false
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": false
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 8,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "tpl_ce9a6bebc3ae",
+            "display": "line",
+            "title": "Gross Margin",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.average_order_margin",
+                        "shape": "over_time"
+                    }
+                ],
+                "compare": false
+            },
+            "options": {
+                "date_grouping": "auto",
+                "legend": false
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 8,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "tpl_77ad74dc8707",
+            "display": "heading",
+            "title": "When Customers Buy",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 13,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "tpl_b962b6c765f5",
+            "display": "ranked_bars",
+            "title": "Best Days",
+            "data": {
+                "metrics": [],
+                "split_by": "orders.revenue_by_day_of_week",
+                "limit": 7
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 14,
+                    "w": 6,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "tpl_19ad963d54a8",
+            "display": "ranked_bars",
+            "title": "Busiest Hours",
+            "data": {
+                "metrics": [],
+                "split_by": "orders.revenue_by_hour_of_day",
+                "limit": 8
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 14,
+                    "w": 6,
+                    "h": 6
+                }
+            }
+        },
+        {
+            "id": "tpl_978a057f188c",
+            "display": "heading",
+            "title": "Costs & Margin",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 20,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "tpl_cfb0bc3b7226",
+            "display": "waterfall",
+            "title": "Where Net Sales Go",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.total_order_revenue_ex_tax",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "orders.total_product_cost_of_goods",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "orders.total_custom_product_costs",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "orders.total_freight_cost",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "orders.total_payment_gateway_costs",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "orders.total_custom_order_costs",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "orders.total_order_profit",
+                        "shape": "total"
+                    }
+                ],
+                "compare": false
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 21,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "tpl_3cdd02a5884e",
+            "display": "doughnut",
+            "title": "Order Costs",
+            "data": {
+                "metrics": [],
+                "split_by": "orders.order_cost_breakdown"
+            },
+            "options": {
+                "legend": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 21,
+                    "w": 6,
+                    "h": 5
+                }
+            }
+        },
+        {
+            "id": "tpl_9016992b6750",
+            "display": "metric_list",
+            "title": "Shipping",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "orders.total_freight_recovery",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "orders.total_freight_cost",
+                        "shape": "total"
+                    }
+                ],
+                "compare": true
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 26,
+                    "w": 4,
+                    "h": 4
+                }
+            }
+        },
+        {
+            "id": "tpl_7218bdf4330e",
+            "display": "table",
+            "title": "Order Status",
+            "data": {
+                "metrics": [],
+                "split_by": "orders.order_status_data",
+                "columns": [
+                    "total_order_count",
+                    "total_revenue",
+                    "total_profit",
+                    "percent_of_orders"
+                ],
+                "sort": {
+                    "by": "total_revenue",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "compact": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 4,
+                    "y": 26,
+                    "w": 8,
+                    "h": 4
+                }
+            }
+        },
+        {
+            "id": "tpl_affdf704c507",
+            "display": "heading",
+            "title": "Orders",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 30,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "tpl_40d48af6ab09",
+            "display": "table",
+            "title": "Orders",
+            "data": {
+                "metrics": [],
+                "list": "orders.orders",
+                "columns": [
+                    "order_id",
+                    "date_created_local",
+                    "order_status",
+                    "billing_first_name",
+                    "billing_last_name",
+                    "billing_country",
+                    "new_returning_customer",
+                    "total_qty_sold",
+                    "total_order_revenue_excluding_tax",
+                    "total_order_profit",
+                    "total_order_margin",
+                    "traffic_source"
+                ],
+                "sort": {
+                    "by": "date_created_local",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "compact": true,
+                "searchable": true,
+                "page_size": 25
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 31,
+                    "w": 12,
+                    "h": 9
+                }
+            }
+        },
+        {
+            "id": "tpl_dfbee78405bb",
+            "display": "note",
+            "title": "More reports",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "text": "Channels, products, refunds, discounts and taxes have their own reports.",
+                "links": [
+                    {
+                        "label": "Attribution",
+                        "report": "acquisitions"
+                    },
+                    {
+                        "label": "Products",
+                        "report": "products"
+                    },
+                    {
+                        "label": "Refunds",
+                        "report": "refunds"
+                    },
+                    {
+                        "label": "Discounts & Coupons",
+                        "report": "coupons"
+                    },
+                    {
+                        "label": "Taxes",
+                        "report": "taxes"
+                    }
+                ]
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 40,
+                    "w": 12,
+                    "h": 2
+                }
+            }
+        }
+    ]
+}

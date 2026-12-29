@@ -42,8 +42,10 @@ function wpdai_is_wc_subscriptions_active() {
  * 
  * 	@return bool Returns true if active on date, otherwise false
  * 
- **/
+ * * @deprecated 6.0.0 No longer used by Alpha Insights; will be removed in a future version.
+*/
 function wpdai_is_subscription_active_on_date( $date_created_timestamp, $date_cancelled_timestamp, $date_to_check_timestamp = null ) {
+	_deprecated_function( __FUNCTION__, '6.0.0' );
 
 	// Normalize all inputs to start-of-day in the site timezone.
 	$date_created_timestamp = wpdai_normalize_to_local_day_start_timestamp( $date_created_timestamp );

@@ -1,0 +1,44 @@
+<!--
+title: wpd_ai_report_categories
+seo_title: wpd_ai_report_categories Filter | Alpha Insights Developer Docs
+description: Add or rename Alpha Insights report menu groups with the wpd_ai_report_categories and wpd_ai_builtin_report_category_map filters.
+-->
+<h2>Filter: wpd_ai_report_categories</h2>
+
+<p>Change the report groups shown in the Reports menu.</p>
+
+<h3>Description</h3>
+
+<p>Reports are grouped in the menu as Sales &amp; Profit, Products, Customers, Marketing and Website. Add a group for your own reports, or rename one. The companion filter <code>wpd_ai_builtin_report_category_map</code> sets which group each built-in report falls in when it has none.</p>
+
+<h4>Location</h4>
+
+<p><strong>File:</strong> <code>includes/functions/wpd-report-functions.php</code></p>
+<p><strong>Function:</strong> <code>wpdai_get_report_categories()</code></p>
+<p><strong>Since:</strong> 6.0.0</p>
+
+<h3>Parameters</h3>
+
+<table>
+    <tr>
+        <th>Parameter</th>
+        <th>Type</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td>$categories</td>
+        <td>array</td>
+        <td>Group labels keyed by group key: <code>sales</code>, <code>products</code>, <code>customers</code>, <code>marketing</code>, <code>website</code>.</td>
+    </tr>
+</table>
+
+<h3>Return</h3>
+
+<p><strong>array</strong>: labels keyed by group key.</p>
+
+<h3>Example</h3>
+
+<pre><code>add_filter( 'wpd_ai_report_categories', function( $categories ) {
+    $categories['wholesale'] = __( 'Wholesale', 'my-plugin' );
+    return $categories;
+} );</code></pre>

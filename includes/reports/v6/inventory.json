@@ -1,0 +1,432 @@
+{
+    "template_id": "inventory",
+    "template_version": 1,
+    "changes": [
+        {
+            "version": 1,
+            "date": "2026-12-28",
+            "notes": [
+                "New in 6.0: stock value at cost, stock-outs, reorders due, stock that is not selling and days of cover, from the Stock Planner."
+            ]
+        }
+    ],
+    "schema": 2,
+    "name": "Inventory",
+    "menu_order": "25",
+    "filters": {
+        "date_preset": "last_30_days",
+        "date_from": null,
+        "date_to": null,
+        "comparison_date_selection": null,
+        "data_filters": []
+    },
+    "report_category": "products",
+    "appear_in_menu": true,
+    "realtime_data": false,
+    "icon": "database",
+    "color": "teal",
+    "widgets": [
+        {
+            "id": "tpl_95635334364a",
+            "display": "number",
+            "title": "Stock Value at Cost",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "inventory.stock_value_at_cost",
+                        "shape": "total"
+                    }
+                ],
+                "compare": false,
+                "secondary": {
+                    "metric": "inventory.total_stock_units",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": false
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_beb91ab32cf2",
+            "display": "number",
+            "title": "Out of Stock",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "inventory.out_of_stock_count",
+                        "shape": "total"
+                    }
+                ],
+                "compare": false,
+                "secondary": {
+                    "metric": "inventory.low_stock_count",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": false
+            },
+            "layout": {
+                "desktop": {
+                    "x": 3,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_3655a21dde19",
+            "display": "number",
+            "title": "Reorder Needed",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "inventory.reorder_needed_count",
+                        "shape": "total"
+                    }
+                ],
+                "compare": false,
+                "secondary": {
+                    "metric": "inventory.incoming_stock_units",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": false
+            },
+            "layout": {
+                "desktop": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_8e92fea51457",
+            "display": "number",
+            "title": "Stock Not Selling",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "inventory.no_sales_stock_value",
+                        "shape": "total"
+                    }
+                ],
+                "compare": false,
+                "secondary": {
+                    "metric": "inventory.no_sales_count",
+                    "shape": "total"
+                }
+            },
+            "options": {
+                "show_previous": false
+            },
+            "layout": {
+                "desktop": {
+                    "x": 9,
+                    "y": 0,
+                    "w": 3,
+                    "h": 2
+                }
+            }
+        },
+        {
+            "id": "tpl_fd5a78be6823",
+            "display": "table",
+            "title": "By Stock Status",
+            "data": {
+                "metrics": [],
+                "split_by": "inventory.stock_status_data",
+                "columns": [
+                    "product_count",
+                    "stock_units",
+                    "stock_value_at_cost",
+                    "percent_of_stock_value",
+                    "units_sold"
+                ],
+                "sort": {
+                    "by": "stock_value_at_cost",
+                    "direction": "desc"
+                },
+                "compare": false
+            },
+            "options": {
+                "compact": true
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 2,
+                    "w": 8,
+                    "h": 4
+                }
+            }
+        },
+        {
+            "id": "tpl_ec57a4f855e2",
+            "display": "metric_list",
+            "title": "Stock Health",
+            "data": {
+                "metrics": [
+                    {
+                        "metric": "inventory.average_days_of_cover",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "inventory.sell_through_rate",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "inventory.units_sold_in_window",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "inventory.tracked_product_count",
+                        "shape": "total"
+                    },
+                    {
+                        "metric": "inventory.sales_window_days",
+                        "shape": "total"
+                    }
+                ],
+                "compare": false
+            },
+            "options": [],
+            "layout": {
+                "desktop": {
+                    "x": 8,
+                    "y": 2,
+                    "w": 4,
+                    "h": 4
+                }
+            }
+        },
+        {
+            "id": "tpl_ae1b2542b631",
+            "display": "heading",
+            "title": "Running Low",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 6,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "tpl_576ed159d431",
+            "display": "table",
+            "title": "Selling Products by Days of Cover",
+            "data": {
+                "metrics": [],
+                "list": "inventory.inventory",
+                "columns": [
+                    "product_name",
+                    "product_sku",
+                    "stock_on_hand",
+                    "incoming_stock",
+                    "daily_sales",
+                    "days_of_cover",
+                    "stockout_date",
+                    "reorder_date",
+                    "suggested_qty",
+                    "status"
+                ],
+                "sort": {
+                    "by": "days_of_cover",
+                    "direction": "asc"
+                },
+                "limit": 15,
+                "row_filters": [
+                    {
+                        "column": "daily_sales",
+                        "operator": "greater_than",
+                        "value": "0"
+                    }
+                ],
+                "max_records": 1000
+            },
+            "options": {
+                "compact": true,
+                "searchable": false,
+                "page_size": 25
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 7,
+                    "w": 12,
+                    "h": 7
+                }
+            }
+        },
+        {
+            "id": "tpl_edbf7e0148e0",
+            "display": "heading",
+            "title": "Not Selling",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 14,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "tpl_dfc8782e84ed",
+            "display": "table",
+            "title": "Stock With No Recent Sales",
+            "data": {
+                "metrics": [],
+                "list": "inventory.inventory",
+                "columns": [
+                    "product_name",
+                    "product_sku",
+                    "stock_on_hand",
+                    "cost_price",
+                    "stock_value_at_cost"
+                ],
+                "sort": {
+                    "by": "stock_value_at_cost",
+                    "direction": "desc"
+                },
+                "limit": 15,
+                "row_filters": [
+                    {
+                        "column": "units_sold",
+                        "operator": "equals",
+                        "value": "0"
+                    },
+                    {
+                        "column": "stock_on_hand",
+                        "operator": "greater_than",
+                        "value": "0"
+                    }
+                ],
+                "max_records": 1000
+            },
+            "options": {
+                "compact": true,
+                "searchable": false,
+                "page_size": 25
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 15,
+                    "w": 12,
+                    "h": 7
+                }
+            }
+        },
+        {
+            "id": "tpl_0ae55dbbba95",
+            "display": "heading",
+            "title": "All Stock",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "level": "h3"
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 22,
+                    "w": 12,
+                    "h": 1
+                }
+            }
+        },
+        {
+            "id": "tpl_39b67d09d345",
+            "display": "table",
+            "title": "Stock",
+            "data": {
+                "metrics": [],
+                "list": "inventory.inventory",
+                "columns": [
+                    "product_name",
+                    "product_sku",
+                    "stock_on_hand",
+                    "units_sold",
+                    "days_of_cover",
+                    "status",
+                    "cost_price",
+                    "stock_value_at_cost"
+                ],
+                "sort": {
+                    "by": "stock_value_at_cost",
+                    "direction": "desc"
+                }
+            },
+            "options": {
+                "compact": true,
+                "searchable": true,
+                "page_size": 25
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 23,
+                    "w": 12,
+                    "h": 9
+                }
+            }
+        },
+        {
+            "id": "tpl_63bec8698dc1",
+            "display": "note",
+            "title": "How stock is measured",
+            "data": {
+                "metrics": []
+            },
+            "options": {
+                "text": "Stock is what is on hand today, for products that manage stock. The sales rate uses the Stock Planner window closest to the report period (7, 14, 28, 56 or 90 days, ending today). Lead times and incoming stock come from the Stock Planner.",
+                "links": [
+                    {
+                        "label": "Products",
+                        "report": "products"
+                    }
+                ]
+            },
+            "layout": {
+                "desktop": {
+                    "x": 0,
+                    "y": 32,
+                    "w": 12,
+                    "h": 2
+                }
+            }
+        }
+    ],
+    "description": "Stock on hand, what it is worth, how fast it sells and when it runs out.",
+    "pro_report": true,
+    "dashboard_id": "inventory"
+}

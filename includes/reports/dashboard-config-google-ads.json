@@ -1,6 +1,6 @@
 {
   "dashboard_id": "google-ads",
-  "name": "Google Campaigns",
+  "name": "Google Ads",
   "description": "",
   "filters": {
     "date_from": null,
@@ -12,7 +12,7 @@
   "created_at": 1761040032,
   "updated_at": 1761040032,
   "menu_order": "70",
-  "report_category": "sales_reports",
+  "report_category": "marketing",
   "version_number": "1.0",
   "appear_in_menu": true,
   "realtime_data": false,

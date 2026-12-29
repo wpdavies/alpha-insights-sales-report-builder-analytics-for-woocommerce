@@ -1,0 +1,119 @@
+{
+	"entity": "taxes",
+	"label": "Taxes",
+	"group": "sales",
+	"pro": false,
+	"metrics": {
+		"tax_as_percentage_of_revenue": {
+			"label": "Taxes As A Percentage Of Gross Revenue",
+			"description": "Percentage of total revenue that was taxed",
+			"format": "percentage",
+			"good": "neutral",
+			"shapes": {
+				"total": "taxes.totals.tax_as_percentage_of_revenue"
+			}
+		},
+		"total_revenue_where_tax_was_collected": {
+			"label": "Total Revenue Where Tax Was Collected",
+			"description": "Total revenue where tax was collected",
+			"format": "currency",
+			"good": "neutral",
+			"shapes": {
+				"total": "taxes.totals.total_revenue_where_tax_was_collected"
+			}
+		},
+		"orders_with_tax": {
+			"label": "Orders With Tax",
+			"description": "Number of orders that had tax",
+			"format": "integer",
+			"good": "neutral",
+			"shapes": {
+				"total": "taxes.totals.orders_with_tax"
+			}
+		},
+		"taxes_collected_by_date": {
+			"label": "Sales Tax Collected",
+			"description": "Total sales tax collected by date.",
+			"format": "currency",
+			"good": "neutral",
+			"shapes": {
+				"over_time": "taxes.data_by_date.taxes_collected_by_date"
+			}
+		},
+		"tax_rates_collected_by_date": {
+			"label": "Breakdown of Taxes Collected By Rate",
+			"description": "Breakdown of taxes collected by tax rate.",
+			"format": "currency",
+			"good": "neutral",
+			"shapes": {
+				"over_time": "taxes.data_by_date.tax_rates_collected_by_date"
+			},
+			"multi_series": true
+		}
+	},
+	"dimensions": {
+		"tax_rate_summaries": {
+			"id": "tax_rate",
+			"label": "Tax rate",
+			"description": "Breakdown of tax rates and amounts.",
+			"source": "taxes.categorized_data.tax_rate_summaries",
+			"fields": {
+				"total_amount": {
+					"label": "Total Amount",
+					"format": "currency"
+				},
+				"order_count": {
+					"label": "Order Count",
+					"format": "integer"
+				},
+				"average_per_order": {
+					"label": "Average Per Order",
+					"format": "currency"
+				},
+				"percent_of_total_tax": {
+					"label": "Percent Of Total Tax",
+					"format": "percentage"
+				}
+			}
+		}
+	},
+	"lists": {
+		"taxes": {
+			"label": "Tax Rates",
+			"source": "taxes.data_table.taxes",
+			"columns": {
+				"name": {
+					"label": "Tax Name",
+					"description": "Name of the tax (e.g., GST, VAT, Sales Tax)",
+					"format": "text"
+				},
+				"rate": {
+					"label": "Tax Rate",
+					"description": "Tax rate percentage",
+					"format": "percentage"
+				},
+				"total_amount": {
+					"label": "Total Tax Amount",
+					"description": "Total tax amount collected",
+					"format": "currency"
+				},
+				"order_count": {
+					"label": "Order Count",
+					"description": "Number of orders with this tax applied",
+					"format": "integer"
+				},
+				"average_per_order": {
+					"label": "Average Per Order",
+					"description": "Average tax amount per order",
+					"format": "currency"
+				},
+				"percent_of_total_tax": {
+					"label": "% of Total Tax",
+					"description": "Percentage of total tax revenue from this tax",
+					"format": "percentage"
+				}
+			}
+		}
+	},
+	"filters": {}
+}
