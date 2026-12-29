@@ -855,3 +855,54 @@ function wpdai_get_report_category( $config ) {
 function wpdai_get_reports_shown_elsewhere() {
 	return apply_filters( 'wpd_ai_reports_shown_elsewhere', array( 'profit-loss-statement', 'expenses', 'experiments' ) );
 }
+
+/**
+ * Load translations for a React bundle and the screens it loads on demand.
+ *
+ * wp_set_script_translations() covers the bundle file only. WordPress.org builds a JSON file for
+ * every JavaScript file that holds strings, so the screens split into their own files (the report
+ * view and editor) have JSON files of their own that core never loads. This registers each of those
+ * files under a handle that is never enqueued, looks up its translations the same way core does
+ * (language packs first, then the plugin's languages folder), and passes them to wp.i18n before the
+ * bundle runs.
+ *
+ * @param string $handle Registered handle of the bundle.
+ * @param string $bundle Bundle path relative to the plugin root, e.g. assets/js/react-dashboard/dist/react-dashboard.js.
+ * @param string $domain Text domain.
+ */
+function wpdai_set_react_script_translations( $handle, $bundle, $domain ) {
+	$languages = WPD_AI_PATH . 'languages';
+	wp_set_script_translations( $handle, $domain, $languages );
+
+	if ( 'en_US' === determine_locale() ) {
+		return;
+	}
+
+	$dir    = dirname( $bundle );
+	$prefix = basename( $bundle, '.js' ) . '.';
+	$chunks = glob( WPD_AI_PATH . $dir . '/' . $prefix . '*.js' );
+	if ( empty( $chunks ) ) {
+		return;
+	}
+
+	foreach ( $chunks as $chunk ) {
+		$file         = basename( $chunk );
+		$chunk_handle = $handle . '-i18n-' . substr( md5( $file ), 0, 10 );
+		if ( ! wp_script_is( $chunk_handle, 'registered' ) ) {
+			wp_register_script( $chunk_handle, WPD_AI_URL_PATH . $dir . '/' . $file, array(), WPD_AI_VER, true );
+		}
+		$json = load_script_textdomain( $chunk_handle, $domain, $languages );
+		if ( ! $json ) {
+			continue;
+		}
+		wp_add_inline_script(
+			$handle,
+			sprintf(
+				'( function( domain, translations ) { var localeData = translations.locale_data[ domain ] || translations.locale_data.messages; localeData[""].domain = domain; wp.i18n.setLocaleData( localeData, domain ); } )( "%s", %s );',
+				esc_js( $domain ),
+				$json
+			),
+			'before'
+		);
+	}
+}

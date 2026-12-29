@@ -137,8 +137,7 @@
 					"format": "percentage",
 					"metric": "store_profit.average_store_margin"
 				}
-			},
-			"pro": true
+			}
 		}
 	},
 	"lists": {},

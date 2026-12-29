@@ -261,7 +261,7 @@ class WPDAI_Report_Builder {
             true
         );
 
-        wp_set_script_translations( 'wpd-react-dashboard-integration', 'alpha-insights-sales-report-builder-analytics-for-woocommerce', WPD_AI_PATH . 'languages' );
+        wpdai_set_react_script_translations( 'wpd-react-dashboard-integration', 'assets/js/react-dashboard/dist/react-dashboard.js', 'alpha-insights-sales-report-builder-analytics-for-woocommerce' );
 
         $localized_variables = array(
             'locale'                        => get_user_locale(),

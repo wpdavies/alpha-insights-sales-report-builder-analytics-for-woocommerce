@@ -232,6 +232,7 @@ Default WooCommerce reports focus primarily on revenue. Alpha Insights adds cost
 * New - Filter chips beside the date range, and a Last 12 months date preset
 * New - Charts over time have a Daily / Weekly / Monthly / Quarterly / Yearly dropdown that redraws straight away and is remembered in your browser
 * Tweak - The Profit & Loss statement grows to fit all its lines instead of scrolling inside the widget
+* Fix - The report screens now use the translations for your language from WordPress.org
 * Improved - New stores let administrators and shop managers use Alpha Insights. Existing stores keep their setting
 * Improved - Website reports load two to four times faster, and the order calculation progress banner stays in view while a report loads
 * Fix - Numbers in tables were cut off instead of rounded, and counts and percentages now use the store's separators
