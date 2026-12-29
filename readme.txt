@@ -230,6 +230,7 @@ Default WooCommerce reports focus primarily on revenue. Alpha Insights adds cost
 * New - Ask AI panel on every report, with prompts for that report to paste into an AI app connected over MCP
 * New - A one-time What's new in 3.0 card for stores updating from 2.x
 * New - Filter chips beside the date range, and a Last 12 months date preset
+* New - Charts over time have a Daily / Weekly / Monthly / Quarterly / Yearly dropdown that redraws straight away and is remembered in your browser
 * Improved - New stores let administrators and shop managers use Alpha Insights. Existing stores keep their setting
 * Improved - Website reports load two to four times faster, and the order calculation progress banner stays in view while a report loads
 * Fix - Numbers in tables were cut off instead of rounded, and counts and percentages now use the store's separators

@@ -2,14 +2,14 @@
 # This file is distributed under the Proprietary.
 msgid ""
 msgstr ""
-"Project-Id-Version: Alpha Insights Pro 5.18.6\n"
+"Project-Id-Version: Alpha Insights Pro 6.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-davies-alpha-insights\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T04:29:55+00:00\n"
+"POT-Creation-Date: 2026-12-29T05:45:06+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: Alpha Insights make-pot (scripts/make-pot.mjs)\n"
 "X-Domain: alpha-insights-pro\n"
@@ -292,7 +292,7 @@ msgid "Pro reports"
 msgstr ""
 
 #: assets/js/react-dashboard/src/App.jsx:1005
-#: includes/classes/WPDAI_Admin_Menu.php:655
+#: includes/classes/WPDAI_Admin_Menu.php:671
 msgid "Manage Reports"
 msgstr ""
 
@@ -888,7 +888,7 @@ msgstr ""
 #: assets/js/react-expense-management/src/App.jsx:319
 #: assets/js/react-expense-management/src/App.jsx:322
 #: includes/classes/pro/WPDAI_Live_Share_Handler.php:468
-#: includes/classes/WPDAI_Admin_Menu.php:122
+#: includes/classes/WPDAI_Admin_Menu.php:123
 #: includes/classes/WPDAI_Getting_Started.php:118
 #: includes/mcp/WPDAI_MCP_Abilities.php:53
 #: includes/mcp/WPDAI_MCP_Server.php:57
@@ -1377,9 +1377,9 @@ msgid "Where the money went"
 msgstr ""
 
 #: assets/js/react-dashboard/src/components/StoreHealth.jsx:173
-#: includes/classes/WPDAI_Admin_Menu.php:166
 #: includes/classes/WPDAI_Admin_Menu.php:167
-#: includes/classes/WPDAI_Admin_Menu.php:695
+#: includes/classes/WPDAI_Admin_Menu.php:168
+#: includes/classes/WPDAI_Admin_Menu.php:711
 msgid "Profit & Loss"
 msgstr ""
 
@@ -4273,24 +4273,24 @@ msgid "Visit your account area on WP Davies to manage your license."
 msgstr ""
 
 #: includes/admin/wpd-admin-page-content.php:191
-#: includes/classes/WPDAI_Admin_Menu.php:176
 #: includes/classes/WPDAI_Admin_Menu.php:177
-#: includes/classes/WPDAI_Admin_Menu.php:715
+#: includes/classes/WPDAI_Admin_Menu.php:178
+#: includes/classes/WPDAI_Admin_Menu.php:731
 #: includes/classes/WPDAI_Getting_Started.php:87
 msgid "Costs"
 msgstr ""
 
 #: includes/admin/wpd-admin-page-content.php:191
-#: includes/classes/WPDAI_Admin_Menu.php:186
 #: includes/classes/WPDAI_Admin_Menu.php:187
-#: includes/classes/WPDAI_Admin_Menu.php:732
-#: includes/classes/WPDAI_Admin_Menu.php:745
+#: includes/classes/WPDAI_Admin_Menu.php:188
+#: includes/classes/WPDAI_Admin_Menu.php:748
+#: includes/classes/WPDAI_Admin_Menu.php:761
 #: wpd-alpha-insights.php:1409
 msgid "Settings"
 msgstr ""
 
 #: includes/admin/wpd-settings-ai.php:18
-#: includes/classes/WPDAI_Admin_Menu.php:766
+#: includes/classes/WPDAI_Admin_Menu.php:782
 msgid "AI"
 msgstr ""
 
@@ -4401,7 +4401,7 @@ msgid "You can use this setting to create additional product costs with default 
 msgstr ""
 
 #: includes/admin/wpd-settings-debug.php:15
-#: includes/classes/WPDAI_Admin_Menu.php:752
+#: includes/classes/WPDAI_Admin_Menu.php:768
 #: includes/integrations/register/WPDAI_Integration_Register_MCP.php:134
 msgid "General"
 msgstr ""
@@ -4428,7 +4428,7 @@ msgid "Migrations"
 msgstr ""
 
 #: includes/admin/wpd-settings-debug.php:65
-#: includes/classes/WPDAI_Admin_Menu.php:787
+#: includes/classes/WPDAI_Admin_Menu.php:803
 msgid "Tools"
 msgstr ""
 
@@ -4798,7 +4798,7 @@ msgid "Use as logo"
 msgstr ""
 
 #: includes/admin/wpd-settings-tracking.php:22
-#: includes/classes/WPDAI_Admin_Menu.php:759
+#: includes/classes/WPDAI_Admin_Menu.php:775
 #: includes/integrations/providers/pro/shipstation/WPDAI_ShipStation.php:3016
 msgid "Tracking"
 msgstr ""
@@ -10456,7 +10456,7 @@ msgid "Website Sessions"
 msgstr ""
 
 #: includes/catalogue/catalogue-strings.php:1440
-#: includes/classes/WPDAI_Admin_Menu.php:157
+#: includes/classes/WPDAI_Admin_Menu.php:158
 msgid "Website Traffic"
 msgstr ""
 
@@ -11193,10 +11193,10 @@ msgstr ""
 
 #: includes/classes/pro/WPDAI_Pro_Loader.php:449
 #: includes/classes/reports/WPDAI_Report_Tools.php:38
-#: includes/classes/WPDAI_Admin_Menu.php:146
 #: includes/classes/WPDAI_Admin_Menu.php:147
-#: includes/classes/WPDAI_Admin_Menu.php:156
-#: includes/classes/WPDAI_Admin_Menu.php:705
+#: includes/classes/WPDAI_Admin_Menu.php:148
+#: includes/classes/WPDAI_Admin_Menu.php:157
+#: includes/classes/WPDAI_Admin_Menu.php:721
 #: includes/classes/WPDAI_Getting_Started.php:94
 msgid "Reports"
 msgstr ""
@@ -11568,64 +11568,64 @@ msgstr ""
 msgid "The report data could not be loaded."
 msgstr ""
 
-#: includes/classes/WPDAI_Admin_Menu.php:121
-#: includes/classes/WPDAI_Admin_Menu.php:136
+#: includes/classes/WPDAI_Admin_Menu.php:122
 #: includes/classes/WPDAI_Admin_Menu.php:137
-#: includes/classes/WPDAI_Admin_Menu.php:685
+#: includes/classes/WPDAI_Admin_Menu.php:138
+#: includes/classes/WPDAI_Admin_Menu.php:701
 #: includes/classes/WPDAI_Getting_Started.php:93
 msgid "Dashboard"
 msgstr ""
 
-#: includes/classes/WPDAI_Admin_Menu.php:196
 #: includes/classes/WPDAI_Admin_Menu.php:197
+#: includes/classes/WPDAI_Admin_Menu.php:198
 msgid "Getting Started"
 msgstr ""
 
-#: includes/classes/WPDAI_Admin_Menu.php:345
+#: includes/classes/WPDAI_Admin_Menu.php:361
 msgid "Alpha Insights navigation"
 msgstr ""
 
-#: includes/classes/WPDAI_Admin_Menu.php:347
-#: includes/classes/WPDAI_Admin_Menu.php:403
+#: includes/classes/WPDAI_Admin_Menu.php:363
+#: includes/classes/WPDAI_Admin_Menu.php:419
 msgid "Main Menu"
 msgstr ""
 
-#: includes/classes/WPDAI_Admin_Menu.php:348
+#: includes/classes/WPDAI_Admin_Menu.php:364
 msgid "Close navigation menu"
 msgstr ""
 
 #. translators: %s: menu item title
-#: includes/classes/WPDAI_Admin_Menu.php:372
+#: includes/classes/WPDAI_Admin_Menu.php:388
 #, php-format
 msgid "Toggle %s submenu"
 msgstr ""
 
-#: includes/classes/WPDAI_Admin_Menu.php:402
+#: includes/classes/WPDAI_Admin_Menu.php:418
 msgid "Open navigation menu"
 msgstr ""
 
-#: includes/classes/WPDAI_Admin_Menu.php:505
+#: includes/classes/WPDAI_Admin_Menu.php:521
 msgid "Reports in this group"
 msgstr ""
 
-#: includes/classes/WPDAI_Admin_Menu.php:722
+#: includes/classes/WPDAI_Admin_Menu.php:738
 msgid "Cost Of Goods"
 msgstr ""
 
-#: includes/classes/WPDAI_Admin_Menu.php:773
+#: includes/classes/WPDAI_Admin_Menu.php:789
 #: includes/functions/wpd-module-functions.php:280
 msgid "Modules"
 msgstr ""
 
-#: includes/classes/WPDAI_Admin_Menu.php:780
+#: includes/classes/WPDAI_Admin_Menu.php:796
 msgid "Emails"
 msgstr ""
 
-#: includes/classes/WPDAI_Admin_Menu.php:798
+#: includes/classes/WPDAI_Admin_Menu.php:814
 msgid "Help"
 msgstr ""
 
-#: includes/classes/WPDAI_Admin_Menu.php:799
+#: includes/classes/WPDAI_Admin_Menu.php:815
 msgid "Help and documentation"
 msgstr ""
 
